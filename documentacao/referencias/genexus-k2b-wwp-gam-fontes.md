@@ -3,7 +3,8 @@
 Este arquivo reune a camada humana de leitura das fontes externas usadas como base para interpretar a KB em modo somente leitura.
 Ele cobre integralmente o nucleo canonico do manifest oficial e pode acrescentar observacoes ou referencias suplementares de forma explicitamente separada.
 O manifest canonico e machine-readable do corpus oficial fica em `documentacao/referencias/corpus-docs-oficiais-manifest.json`.
-O JSON regeneravel sai de `python utilitarios/ingestar_docs_oficiais.py --json`, e a consulta local para agentes ou troubleshooting fica disponivel em `python utilitarios/buscar_docs_oficiais.py --query "<termo>" --json`.
+O JSON regeneravel sai de `python utilitarios/ingestar_docs_oficiais.py --json`, incluindo `chunks`, `indexes` e `knowledge_packs`, e a consulta local para agentes ou troubleshooting fica disponivel em `python utilitarios/buscar_docs_oficiais.py --query "<termo>" --json`.
+No estado atual, essa camada tambem pode ser filtrada por `framework_role` e `compatibility`, o que ajuda a alimentar catalogo, planner e validadores sem depender de internet em runtime.
 
 ## GeneXus
 

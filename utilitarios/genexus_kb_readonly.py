@@ -13,6 +13,11 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
+try:
+    from .cli_common import run_cli_entrypoint
+except ImportError:
+    from cli_common import run_cli_entrypoint
+
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_KB_ROOT = Path(r"C:\KBs")
@@ -453,6 +458,23 @@ def classify_navigation_object(name: str, navigation_path: str) -> tuple[list[st
     return families, primary
 
 
+def navigation_context(navigation_path: str) -> dict[str, str]:
+    normalized = (navigation_path or "").replace("\\", "/").strip("/")
+    segments = [segment for segment in normalized.split("/") if segment]
+    module = ""
+    if "NVG" in segments:
+        nvg_index = segments.index("NVG")
+        if len(segments) > nvg_index + 2:
+            module = segments[nvg_index + 1]
+        elif segments:
+            module = Path(segments[-1]).stem
+    return {
+        "normalized_path": normalized,
+        "module": module or (segments[-2] if len(segments) >= 2 else ""),
+        "hotspot": "/".join(segments[:4]) if len(segments) >= 4 else normalized,
+    }
+
+
 def parse_navigation_index(kb_dir: Path, warnings: list[str]) -> list[dict[str, Any]]:
     path = kb_dir / "nav_objs.xml"
     if not path.exists():
@@ -465,12 +487,16 @@ def parse_navigation_index(kb_dir: Path, warnings: list[str]) -> list[dict[str, 
         name = (obj.findtext("ObjName") or "").strip()
         navigation_path = (obj.findtext("ObjNavig") or "").strip()
         families, primary_kind = classify_navigation_object(name, navigation_path)
+        context = navigation_context(navigation_path)
         entries.append(
             {
                 "name": name,
                 "navigation_path": navigation_path,
+                "module": context["module"],
+                "hotspot": context["hotspot"],
                 "families": families,
                 "primary_kind": primary_kind,
+                "selectors": {"name": name, "navigation_path": navigation_path},
             }
         )
     return entries
@@ -710,6 +736,7 @@ def write_output_file(kb_dir: Path, output_path: Path, content: str) -> Path:
 
 def build_inspect_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Inspect a GeneXus KB directory in read-only mode.")
+    parser.add_argument("--json", action="store_true", help="Emit JSON to stdout instead of the plain-text summary")
     parser.add_argument("kb_dir", help="Path to the GeneXus KB directory")
     parser.add_argument("--json-out", help="Optional JSON output path inside documentacao/analises or artefatos/relatorios")
     parser.add_argument("--md-out", help="Optional Markdown output path inside documentacao/analises or artefatos/relatorios")
@@ -741,7 +768,10 @@ def inspect_main(argv: list[str] | None = None) -> int:
     if args.md_out:
         write_output_file(kb_target.actual_path, Path(args.md_out), render_markdown_report(report))
 
-    print(render_text_report(report))
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=True))
+    else:
+        print(render_text_report(report))
     if args.json_out:
         print(f"JSON report saved to: {resolve_path(Path(args.json_out))}")
     if args.md_out:

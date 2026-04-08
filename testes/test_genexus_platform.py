@@ -181,6 +181,7 @@ def write_strong_catalog_xpz(path: Path) -> None:
             <Reference Package="" Type="Object" Id="WMPTYPE"><Properties Name="Web Master Panel" PackageName="" /></Reference>
             <Reference Package="" Type="Object" Id="SDTTYPE"><Properties Name="Structured Data Type" PackageName="" /></Reference>
             <Reference Package="" Type="Object" Id="DOMTYPE"><Properties Name="Domain" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="MENUTYPE"><Properties Name="Pattern Settings" PackageName="" /></Reference>
             <Reference Package="" Type="Part" Id="PARTSOURCE"><Properties Name="Source" PackageName="" /></Reference>
             <Reference Package="" Type="Part" Id="PARTRULES"><Properties Name="Rules" PackageName="" /></Reference>
             <Reference Package="" Type="Part" Id="PARTSTRUCT"><Properties Name="Structure" PackageName="" /></Reference>
@@ -235,6 +236,10 @@ def write_strong_catalog_xpz(path: Path) -> None:
             </Object>
             <Object name="WWPBaseObjects.LoadMenu_GAMMenu" description="Loads menu from GAM" guid="wwp-gam-menu-guid" type="WPTYPE" fullyQualifiedName="WWPBaseObjects.LoadMenu_GAMMenu" lastUpdate="2026-04-08T00:00:00">
               <Part type="PARTSOURCE"><Source><![CDATA[call(GAMWWAppMenus); call(LoadMenu_GAMMenu);]]></Source></Part>
+            </Object>
+            <Object name="K2BMenu.PatternSettings" description="Pattern settings for application menu" guid="menu-guid" type="MENUTYPE" fullyQualifiedName="K2BMenu.PatternSettings" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[MenuItem('Orders'); MenuItem('Customers');]]></Source></Part>
+              <Part type="PARTLAYOUT"><Source><![CDATA[MenuLayout]]></Source></Part>
             </Object>
             <Object name="GAMApplicationOrders" description="GAM application manager" guid="gam-app-guid" type="PROCTYPE" fullyQualifiedName="GAMApplicationOrders" lastUpdate="2026-04-08T00:00:00">
               <Part type="PARTSOURCE"><Source><![CDATA[// GAM Application and permissions bootstrap]]></Source></Part>
@@ -315,6 +320,37 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertEqual(payload["semantic_coverage"]["supported_families"], [])
         self.assertEqual(payload["semantic_coverage"]["structural_only_families"], ["procedure"])
         self.assertEqual(payload["semantic_coverage"]["objects_with_semantic_support"], 0)
+
+    def test_snapshot_genexus_input_cli_emits_kb_evidence_pack(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            kb_dir = temp_dir / "kb-evidence"
+            kb_dir.mkdir()
+            write_fake_kb(
+                kb_dir,
+                theme="AriesCustom",
+                k2b_status="Active",
+                navigation_objects=[
+                    ("K2BFSG.FastStartGAMMenu", r"GXSPC002\GEN41\NVG\K2BFSG\FastStartGAMMenu.xml"),
+                    ("WWPedido", r"GXSPC002\GEN41\NVG\WWPedido.xml"),
+                ],
+            )
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "snapshot_genexus_input.py"), str(kb_dir), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        evidence_pack = payload["metadata"]["evidence_pack"]
+        self.assertEqual(evidence_pack["support_model"], "kb_read_only_support")
+        self.assertTrue(evidence_pack["indexes_detected"]["nav_objs"])
+        self.assertTrue(evidence_pack["candidate_targets"])
+        self.assertTrue(evidence_pack["support_limits"])
+        self.assertTrue(all(item in evidence_pack["compatibility_targets"] for item in ["gx16", "gx17", "gx18"]))
 
     def test_snapshot_genexus_input_cli_detects_xpz(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -442,6 +478,29 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertIn("repository_or_backend_support", entries["GAMRepositoryAdmin"]["framework_profile"]["framework_roles"])
         self.assertGreaterEqual(payload["semantic_coverage"]["framework_role_counts"]["menu_gam_bridge"], 1)
 
+    def test_catalogar_objetos_genexus_cli_emits_menu_or_pattern_semantics(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "catalogo-menu-pattern.xpz"
+            write_strong_catalog_xpz(xpz_path)
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "catalogar_objetos_genexus.py"), str(xpz_path), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        entries = {item["name"]: item for item in payload["objects"]}
+        menu = entries["K2BMenu.PatternSettings"]
+        self.assertEqual(menu["semantic_family"], "menu_or_pattern")
+        self.assertEqual(menu["semantic_status"], "semantic")
+        self.assertEqual(menu["classification"]["confidence"], "high")
+        self.assertEqual(menu["semantic_profile"]["extractor_id"], "menu_or_pattern")
+        self.assertIn("k2btools:patterns", menu["semantic_profile"]["reference_topics"])
+
     def test_catalogar_objetos_genexus_cli_does_not_promote_name_only_api_to_high_semantics(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             xpz_path = temp_dir / "catalogo-regressao.xpz"
@@ -504,6 +563,63 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertTrue(payload["supported"])
         self.assertEqual(payload["target_object"]["name"], "GenericLoadRoutine")
         self.assertEqual(payload["operations"][0]["kind"], "replace_source")
+
+    def test_planejar_mudanca_genexus_cli_accepts_natural_language_request(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "planejar-nl.xpz"
+            write_sample_xpz(xpz_path, procedure_source="msg('old');")
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "planejar_mudanca_genexus.py"),
+                    str(xpz_path),
+                    "--request",
+                    "No objeto GenericLoadRoutine, substitua o source por msg('new');",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertTrue(payload["supported"])
+        self.assertEqual(payload["ambiguity_status"], "resolved")
+        self.assertEqual(payload["resolved_intent"]["target"], "GenericLoadRoutine")
+        self.assertEqual(payload["operations"][0]["kind"], "replace_source")
+        self.assertTrue(payload["request_id"])
+        self.assertTrue(payload["input_snapshot_ref"])
+        self.assertIn("genexus-procedure-source", payload["reference_doc_ids"])
+        self.assertTrue(payload["evidence_refs"])
+
+    def test_planejar_mudanca_genexus_cli_blocks_ambiguous_natural_language_request(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "planejar-menu.xpz"
+            write_strong_catalog_xpz(xpz_path)
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "planejar_mudanca_genexus.py"),
+                    str(xpz_path),
+                    "--request",
+                    "Atualize o source do menu para call(LoadMenu);",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertFalse(payload["supported"])
+        self.assertEqual(payload["ambiguity_status"], "ambiguous")
+        self.assertTrue(any("ambiguous" in error.lower() for error in payload["errors"]))
 
     def test_planejar_mudanca_genexus_cli_treats_kb_as_readonly_support(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -620,6 +736,184 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertNotIn("<Name>Description</Name>", xml_text)
         self.assertEqual(payload["changed_objects"], ["GenericLoadRoutine"])
 
+    def test_aplicar_mudanca_xpz_cli_generates_complete_bundle_with_certification(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "entrada-bundle.xpz"
+            plan_path = temp_dir / "plan-bundle.json"
+            bundle_dir = temp_dir / "bundle"
+            write_sample_xpz(xpz_path, procedure_source="msg('old');")
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "supported": True,
+                        "input_kind": "xpz",
+                        "request_id": "req-bundle",
+                        "input_snapshot_ref": "xpz:entrada-bundle.xpz",
+                        "resolved_intent": {
+                            "target": "GenericLoadRoutine",
+                            "source_kind": "structured_intent",
+                        },
+                        "target_object": {"name": "GenericLoadRoutine"},
+                        "operations": [
+                            {
+                                "kind": "replace_source",
+                                "target": "GenericLoadRoutine",
+                                "source_text": "parm(in:&Mode); for each Customer call(SubProcess); endfor",
+                            }
+                        ],
+                        "postconditions": ["object source updated"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "aplicar_mudanca_xpz.py"),
+                    str(xpz_path),
+                    "--plan-file",
+                    str(plan_path),
+                    "--bundle-dir",
+                    str(bundle_dir),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+            bundle_exists = bundle_dir.exists()
+            payload = json.loads(result.stdout) if result.stdout else {}
+            bundle_file_exists = {
+                key: Path(path).exists()
+                for key, path in (payload.get("bundle_files") or {}).items()
+            }
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["certification"]["proof_class"], "structural_verified")
+        self.assertTrue(bundle_exists)
+        for key in [
+            "output_xpz",
+            "rollback_xpz",
+            "resolved_plan",
+            "diff",
+            "validation_report",
+            "certification_report",
+        ]:
+            self.assertTrue(bundle_file_exists.get(key, False), msg=key)
+
+    def test_aplicar_mudanca_xpz_cli_rejects_output_collision_with_input(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "entrada-colisao.xpz"
+            plan_path = temp_dir / "plan-colisao.json"
+            rollback_path = temp_dir / "rollback-colisao.xpz"
+            write_sample_xpz(xpz_path, procedure_source="msg('old');")
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "supported": True,
+                        "input_kind": "xpz",
+                        "target_object": {"name": "GenericLoadRoutine"},
+                        "operations": [
+                            {
+                                "kind": "replace_source",
+                                "target": "GenericLoadRoutine",
+                                "source_text": "msg('new');",
+                            }
+                        ],
+                        "postconditions": ["object source updated"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "aplicar_mudanca_xpz.py"),
+                    str(xpz_path),
+                    "--plan-file",
+                    str(plan_path),
+                    "--out",
+                    str(xpz_path),
+                    "--rollback-out",
+                    str(rollback_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+            from utilitarios.edit_xpz import read_export_xml
+
+            _, xml_text = read_export_xml(xpz_path)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must differ from the input XPZ path", result.stderr)
+        self.assertIn("msg('old');", xml_text)
+        self.assertNotIn("msg('new');", xml_text)
+
+    def test_aplicar_mudanca_xpz_cli_rejects_output_outside_workspace(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "entrada-fora-workspace.xpz"
+            plan_path = temp_dir / "plan-fora-workspace.json"
+            rollback_path = temp_dir / "rollback-fora-workspace.xpz"
+            outside_output = Path(r"C:\fora-workspace\saida.xpz")
+            write_sample_xpz(xpz_path, procedure_source="msg('old');")
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "supported": True,
+                        "input_kind": "xpz",
+                        "target_object": {"name": "GenericLoadRoutine"},
+                        "operations": [
+                            {
+                                "kind": "replace_source",
+                                "target": "GenericLoadRoutine",
+                                "source_text": "msg('new');",
+                            }
+                        ],
+                        "postconditions": ["object source updated"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "aplicar_mudanca_xpz.py"),
+                    str(xpz_path),
+                    "--plan-file",
+                    str(plan_path),
+                    "--out",
+                    str(outside_output),
+                    "--rollback-out",
+                    str(rollback_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must stay inside the workspace", result.stderr)
+
+    def test_default_bundle_dir_stays_inside_workspace_exports(self) -> None:
+        from utilitarios.genexus_platform import WORKSPACE_ROOT, default_bundle_dir
+
+        input_xpz = Path(r"C:\qualquer-lugar\fora-do-workspace\entrada.xpz")
+        bundle_dir = default_bundle_dir(input_xpz)
+
+        self.assertTrue(str(bundle_dir).startswith(str(WORKSPACE_ROOT / "artefatos" / "exportacoes")))
+        self.assertEqual(bundle_dir.name.endswith("-bundle"), True)
+
     def test_validar_mudanca_genexus_cli_reports_postconditions(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             before_path = temp_dir / "antes.xpz"
@@ -667,6 +961,56 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertIn("GenericLoadRoutine", payload["changed_objects"])
         self.assertGreaterEqual(payload["diff"]["changed_object_count"], 1)
 
+    def test_validar_mudanca_genexus_cli_reports_request_consistency_and_proof(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            before_path = temp_dir / "antes-consistencia.xpz"
+            after_path = temp_dir / "depois-consistencia.xpz"
+            plan_path = temp_dir / "plan-consistencia.json"
+            write_sample_xpz(before_path, procedure_source="msg('old');")
+            write_sample_xpz(after_path, procedure_source="parm(in:&Mode); for each Customer call(SubProcess); endfor")
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "supported": True,
+                        "request_id": "req-consistency",
+                        "request_text": "No objeto GenericLoadRoutine, substitua o source por um loop com call.",
+                        "resolved_intent": {
+                            "target": "GenericLoadRoutine",
+                            "source_kind": "natural_language",
+                        },
+                        "target_object": {"name": "GenericLoadRoutine"},
+                        "operations": [
+                            {"kind": "replace_source", "target": "GenericLoadRoutine"},
+                        ],
+                        "postconditions": ["object source updated"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "validar_mudanca_genexus.py"),
+                    str(before_path),
+                    str(after_path),
+                    "--plan-file",
+                    str(plan_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["certification"]["proof_class"], "structural_verified")
+        self.assertTrue(payload["request_consistency"]["target_resolved"])
+        self.assertTrue(payload["request_consistency"]["operations_backed_by_diff"])
+
     def test_validar_mudanca_genexus_cli_rejects_unverifiable_postconditions(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             before_path = temp_dir / "antes.xpz"
@@ -707,6 +1051,53 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertFalse(payload["ok"])
         self.assertTrue(any("Unsupported postcondition" in error for error in payload["errors"]))
 
+    def test_validar_mudanca_genexus_cli_marks_unresolved_target_as_request_consistency_failure(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            before_path = temp_dir / "antes-alvo-inexistente.xpz"
+            after_path = temp_dir / "depois-alvo-inexistente.xpz"
+            plan_path = temp_dir / "plan-alvo-inexistente.json"
+            write_sample_xpz(before_path, procedure_source="msg('old');")
+            write_sample_xpz(after_path, procedure_source="msg('new');")
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "supported": True,
+                        "target_object": {"name": "ObjetoInexistente"},
+                        "operations": [
+                            {"kind": "replace_source", "target": "ObjetoInexistente"},
+                        ],
+                        "postconditions": ["object source updated"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "validar_mudanca_genexus.py"),
+                    str(before_path),
+                    str(after_path),
+                    "--plan-file",
+                    str(plan_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 1, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertFalse(payload["ok"])
+        self.assertFalse(payload["request_consistency"]["target_resolved"])
+        self.assertFalse(payload["request_consistency"]["operations_backed_by_diff"])
+        request_consistency_steps = [step for step in payload["certification"]["trail"] if step["name"] == "request_consistency"]
+        self.assertEqual(len(request_consistency_steps), 1)
+        self.assertEqual(request_consistency_steps[0]["status"], "failed")
+        self.assertFalse(any("idempotent" in error.lower() for error in payload["errors"]))
+
     def test_comparar_snapshots_genexus_cli_reports_structural_diff(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             before_path = temp_dir / "antes.xpz"
@@ -733,6 +1124,35 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertEqual(payload["before"]["input_kind"], "xpz")
         self.assertEqual(payload["after"]["input_kind"], "xpz")
         self.assertIn("GenericLoadRoutine", payload["diff"]["changed_objects"])
+
+    def test_comparar_snapshots_genexus_cli_reports_semantic_diff_by_family(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            before_path = temp_dir / "antes-semantico.xpz"
+            after_path = temp_dir / "depois-semantico.xpz"
+            write_sample_xpz(before_path, procedure_source="msg('old');")
+            write_sample_xpz(after_path, procedure_source="parm(in:&Mode); for each Customer call(SubProcess); endfor")
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "comparar_snapshots_genexus.py"),
+                    str(before_path),
+                    str(after_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        semantic_diff = payload["diff"]["changed_details"]["GenericLoadRoutine"]["semantic_diff"]
+        self.assertEqual(semantic_diff["family"], "procedure")
+        self.assertTrue(semantic_diff["before_summary"])
+        self.assertTrue(semantic_diff["after_summary"])
+        self.assertIn("for each", semantic_diff["markers_added"])
 
     def test_ingestar_docs_oficiais_cli_builds_local_corpus(self) -> None:
         with make_workspace_tempdir() as temp_dir:

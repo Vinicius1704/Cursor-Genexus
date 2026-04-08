@@ -44,6 +44,7 @@ Ele nao substitui os artefatos originais; ele cria uma camada de navegacao, deci
 
 O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferramenta, e quando confiar em um sinal local, em uma fonte oficial ou em um caso da comunidade.
 Na plataforma atual, o `KB` entra como fonte de leitura, catalogacao e suporte ao raciocinio. A superficie canonica para artefatos editaveis, criacao, mutacao e validacao continua sendo `XPZ`.
+Nesta fase forte, o `KB` tambem pode ser projetado como `evidence_pack`, com candidatos a alvo, compatibilidade, limites explicitos e contexto de navegacao para preparar o trabalho em `XPZ`.
 
 Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/analises/`, com destaque para `2026-04-08-auditoria-completa-do-repositorio.md`.
 O contrato editorial e tecnico que agora governa skills, portal e catalogos fica em `documentacao/guias/plataforma-de-contratos-do-workspace.md`.
@@ -103,6 +104,11 @@ A nova camada universal de snapshot, catalogacao, planejamento, mutacao `XPZ-fir
 - O manifest canonico do corpus oficial fica em `documentacao/referencias/corpus-docs-oficiais-manifest.json`.
 - Os utilitarios em `utilitarios/` produzem evidencias reproduziveis.
 - `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py`, `ingestar_docs_oficiais.py` e `buscar_docs_oficiais.py` formam a base da nova plataforma universal `KB/XPZ`.
+- o planner da plataforma universal agora aceita `intent.json` e tambem pedido em linguagem natural, com bloqueio explicito de ambiguidade e justificativas rastreaveis
+- a aplicacao `XPZ-first` agora devolve bundle completo com `output.xpz`, `rollback.xpz`, `bundle-manifest.json`, `diff.json`, `validation-report.json` e `certification-report.json`
+- a saida editavel do fluxo `XPZ-first` deve permanecer dentro do workspace, preferencialmente em `artefatos/exportacoes/`, e o CLI agora bloqueia colisao entre `input`, `out` e `rollback`
+- o diff da plataforma deixou de ser apenas estrutural e passou a expor delta semantico por familia e por papel de framework
+- o corpus oficial local agora inclui `knowledge_packs`, filtros por `compatibility` e `framework_role` e validacao cruzada entre manifest canonico e projecoes humanas
 - As skills em `habilidades-em-preparacao/` continuam como a camada de uso operacional, mesmo que o portal seja a porta de entrada humana.
 - `utilitarios/validar_contratos_workspace.py` valida portal, skills e relacoes cruzadas.
 - `utilitarios/exportar_catalogo_workspace.py` gera o catalogo normalizado para humanos e agentes.

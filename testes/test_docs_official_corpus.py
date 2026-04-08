@@ -172,6 +172,36 @@ class DocsOfficialCorpusTests(unittest.TestCase):
         self.assertIn("genexus:business_component_property", top_match["reference_topics"])
         self.assertTrue(top_match["why"])
 
+    def test_buscar_docs_oficiais_cli_filters_by_framework_role_and_compatibility(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            manifest_path = temp_dir / "docs-manifest.json"
+            write_docs_manifest(manifest_path)
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "buscar_docs_oficiais.py"),
+                    "--manifest",
+                    str(manifest_path),
+                    "--query",
+                    "prompt",
+                    "--framework-role",
+                    "prompt_or_filter",
+                    "--compatibility",
+                    "wwp-web",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["match_count"], 1)
+        self.assertEqual(payload["matches"][0]["doc_id"], "workwithplus-filter-prompt")
+
     def test_ingestar_docs_oficiais_cli_rejects_manifest_with_duplicate_doc_and_unknown_topic(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             manifest_path = temp_dir / "docs-manifest-invalid.json"
@@ -374,6 +404,31 @@ class DocsOfficialCorpusTests(unittest.TestCase):
         self.assertIn("genexus:api_object", api["semantic_profile"]["reference_topics"])
         self.assertTrue(api["semantic_profile"]["reference_doc_ids"])
         self.assertIn("genexus-api-object", api["semantic_profile"]["reference_doc_ids"])
+
+    def test_ingestar_docs_oficiais_cli_emits_knowledge_packs(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            manifest_path = temp_dir / "docs-manifest.json"
+            write_docs_manifest(manifest_path)
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "ingestar_docs_oficiais.py"),
+                    "--source",
+                    str(manifest_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertIn("knowledge_packs", payload)
+        self.assertIn("transaction", payload["knowledge_packs"])
+        self.assertIn("web_panel", payload["knowledge_packs"])
 
     def test_validate_human_projection_flags_missing_manifest_document(self) -> None:
         from utilitarios.docs_official_corpus import validate_human_docs_projection

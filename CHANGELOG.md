@@ -2,6 +2,26 @@
 
 ## 2026-04-08
 
+### Strong-total phase 1 of the XPZ-first universal program
+
+- eleva `utilitarios/genexus_platform.py` para a primeira fase forte do programa universal `XPZ-first`, com roundtrip mais robusto, bundle auditavel e contratos mais claros entre snapshot, plano, mutacao e validacao
+- fortalece o catalogo `XPZ` para `Procedure`, `Transaction`, `Data Provider`, `API`, `Web Panel`, `Web Master Panel`, `SDT`, `Domain` e `Menu/Pattern`, preservando `GAM`, `K2BTools` e `WorkWithPlus` como papeis de framework aditivos
+- faz `snapshot_genexus_input.py` emitir `evidence_pack`, `candidate_targets`, `support_limits`, `compatibility_targets`, `source_coverage` e contexto de navegacao mais rico para entradas `KB`
+- faz `planejar_mudanca_genexus.py` aceitar `intent.json`, `--request-text` e `--request-file`, com `resolved_intent`, `ambiguity_status`, `evidence_refs`, `reference_doc_ids`, `risk_summary` e schema version explicita
+- faz `aplicar_mudanca_xpz.py` gerar o bundle padrao com `output.xpz`, `rollback.xpz`, `bundle-manifest.json`, `resolved-plan.json`, `diff.json`, `validation-report.json` e `certification-report.json`
+- amplia `validar_mudanca_genexus.py` e `comparar_snapshots_genexus.py` para expor consistencia do pedido, invariantes locais, classe de prova estrutural, schema version e diff semantico por familia com delta de papeis de framework
+- endurece a prova automatizada para manter `proof_class` consistente entre `apply` e `validate`, e faz o `apply` falhar com codigo de saida nao zero quando a validacao ou a prova estrutural falham
+- adiciona harness local configuravel de certificacao real por import/build, consumido por `apply` e `validate` via `--real-cert-config` ou `CURSOR_GENEXUS_REAL_CERT_CONFIG`, promovendo a `proof_class` para `certified_real_import` ou `certified_real_build` quando a infraestrutura GeneXus real esta disponivel
+- faz `apply` validar caminhos de `out`, `rollback` e `bundle` contra o workspace, mover o bundle padrao para `artefatos/exportacoes/` e bloquear colisao com o XPZ de entrada
+- corrige `request_consistency` e a trilha de prova para falharem de forma honesta quando o alvo do plano nao resolve ou nao produz diff observavel
+- fortalece os CLIs de `KB` com `--json` em stdout, erro amigavel sem traceback cru e payloads de navegacao mais uteis para handoff em `XPZ`
+- expande o corpus oficial local com `knowledge_packs`, filtros por `framework_role` e `compatibility`, mantendo operacao offline e projecoes humanas validadas
+
+### Verificacao
+
+- `python -m unittest discover -s testes -v` -> `97/97` testes OK
+- `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais, com `21` documentos e `25` topicos no corpus oficial
+
 ### Workspace contract platform and skill retrofit
 
 - introduz `utilitarios/workspace_contracts.py` como biblioteca interna para parser, validacao e exportacao de catalogos do workspace

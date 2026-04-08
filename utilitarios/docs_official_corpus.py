@@ -428,6 +428,7 @@ def reference_doc_ids_for_topics(
     *,
     object_family: str | None = None,
     frameworks: list[str] | None = None,
+    compatibility: list[str] | None = None,
     manifest_path: Path | None = None,
 ) -> list[str]:
     manifest = manifest_for_queries(manifest_path)
@@ -436,16 +437,21 @@ def reference_doc_ids_for_topics(
     if not wanted_topics:
         return []
     frameworks = frameworks or []
+    compatibility = [item.lower() for item in (compatibility or []) if item]
     ranked: list[tuple[int, str]] = []
     for document in documents:
         doc_topics = set(document["reference_topics"])
         overlap = wanted_topics & doc_topics
         if not overlap:
             continue
+        if compatibility and set(compatibility).isdisjoint(item.lower() for item in document["compatibility"]):
+            continue
         score = len(overlap) * 100
         if frameworks and not set(frameworks).isdisjoint(document["frameworks"]):
             score += 10
         if object_family and object_family in document["object_families"]:
+            score += 5
+        if compatibility:
             score += 5
         ranked.append((score, document["doc_id"]))
     return [doc_id for _, doc_id in sorted(ranked, key=lambda item: (-item[0], item[1]))]
@@ -481,6 +487,7 @@ def build_chunks(documents: list[dict[str, Any]], topic_titles: dict[str, str]) 
 def build_indexes(documents: list[dict[str, Any]]) -> dict[str, Any]:
     products: defaultdict[str, list[str]] = defaultdict(list)
     frameworks: defaultdict[str, list[str]] = defaultdict(list)
+    compatibility: defaultdict[str, list[str]] = defaultdict(list)
     object_families: defaultdict[str, list[str]] = defaultdict(list)
     framework_roles: defaultdict[str, list[str]] = defaultdict(list)
     topics: defaultdict[str, list[str]] = defaultdict(list)
@@ -492,6 +499,8 @@ def build_indexes(documents: list[dict[str, Any]]) -> dict[str, Any]:
         products[document["product"]].append(doc_id)
         for framework in document["frameworks"]:
             frameworks[framework].append(doc_id)
+        for compatibility_tag in document["compatibility"]:
+            compatibility[compatibility_tag].append(doc_id)
         for family in document["object_families"]:
             object_families[family].append(doc_id)
         for role in document["framework_roles"]:
@@ -505,11 +514,62 @@ def build_indexes(documents: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "products": normalize_mapping(products),
         "frameworks": normalize_mapping(frameworks),
+        "compatibility": normalize_mapping(compatibility),
         "object_families": normalize_mapping(object_families),
         "framework_roles": normalize_mapping(framework_roles),
         "topics": normalize_mapping(topics),
         "documents": dict(sorted(documents_index.items())),
     }
+
+
+def build_knowledge_packs(documents: list[dict[str, Any]], topics: list[dict[str, Any]]) -> dict[str, Any]:
+    topic_names = {topic["topic_id"]: topic["name"] for topic in topics}
+    packs: dict[str, Any] = {}
+    family_ids = sorted(
+        {
+            family
+            for document in documents
+            for family in document["object_families"]
+            if family
+        }
+    )
+    for family in family_ids:
+        family_documents = [document for document in documents if family in document["object_families"]]
+        packs[family] = {
+            "pack_id": f"family:{family}",
+            "object_family": family,
+            "doc_ids": [document["doc_id"] for document in family_documents],
+            "reference_topics": sorted(
+                {
+                    topic_id
+                    for document in family_documents
+                    for topic_id in document["reference_topics"]
+                }
+            ),
+            "frameworks": sorted(
+                {
+                    framework
+                    for document in family_documents
+                    for framework in document["frameworks"]
+                }
+            ),
+            "framework_roles": sorted(
+                {
+                    role
+                    for document in family_documents
+                    for role in document["framework_roles"]
+                }
+            ),
+            "topic_titles": sorted(
+                {
+                    topic_names[topic_id]
+                    for document in family_documents
+                    for topic_id in document["reference_topics"]
+                    if topic_id in topic_names
+                }
+            ),
+        }
+    return packs
 
 
 def build_semantic_corpus(manifest_path: Path | None = None) -> dict[str, Any]:
@@ -521,6 +581,7 @@ def build_semantic_corpus(manifest_path: Path | None = None) -> dict[str, Any]:
     documents = manifest["documents"]
     chunks = build_chunks(documents, topic_titles)
     indexes = build_indexes(documents)
+    knowledge_packs = build_knowledge_packs(documents, manifest["topics"])
     topic_entries = [
         {
             **topic,
@@ -541,6 +602,7 @@ def build_semantic_corpus(manifest_path: Path | None = None) -> dict[str, Any]:
         "topics": topic_entries,
         "chunks": chunks,
         "indexes": indexes,
+        "knowledge_packs": knowledge_packs,
         "coverage": coverage,
         "warnings": report["warnings"],
     }
@@ -586,7 +648,9 @@ def search_semantic_corpus(
     reference_topic: str | None = None,
     product: str | None = None,
     framework: str | None = None,
+    framework_role: str | None = None,
     object_family: str | None = None,
+    compatibility: str | None = None,
     limit: int = 10,
     manifest_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -604,7 +668,11 @@ def search_semantic_corpus(
             continue
         if framework and framework.lower() not in document["frameworks"]:
             continue
+        if framework_role and framework_role.lower() not in document["framework_roles"]:
+            continue
         if object_family and object_family.lower() not in document["object_families"]:
+            continue
+        if compatibility and compatibility.lower() not in [item.lower() for item in document["compatibility"]]:
             continue
 
         score, reasons = _match_score(query_tokens, query_text, document, topic_titles)
@@ -620,6 +688,7 @@ def search_semantic_corpus(
                 "product": document["product"],
                 "frameworks": document["frameworks"],
                 "compatibility": document["compatibility"],
+                "framework_roles": document["framework_roles"],
                 "reference_topics": document["reference_topics"],
                 "score": score,
                 "why": ", ".join(reasons[:4]) or "metadata match",
@@ -642,7 +711,9 @@ def search_semantic_corpus(
         "reference_topic": reference_topic,
         "product": product,
         "framework": framework,
+        "framework_role": framework_role,
         "object_family": object_family,
+        "compatibility": compatibility,
         "match_count": len(matches),
         "matches": matches,
         "related_topics": related_topic_entries,
@@ -672,7 +743,9 @@ def docs_search_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reference-topic", help="Optional exact topic filter.")
     parser.add_argument("--product", help="Optional product filter.")
     parser.add_argument("--framework", help="Optional framework filter.")
+    parser.add_argument("--framework-role", help="Optional framework role filter.")
     parser.add_argument("--object-family", help="Optional object family filter.")
+    parser.add_argument("--compatibility", help="Optional compatibility filter such as gx18, gam, k2btools, or wwp-web.")
     parser.add_argument("--manifest", help="Optional manifest JSON path.")
     parser.add_argument("--limit", type=int, default=10, help="Maximum number of matches to return.")
     parser.add_argument("--json", action="store_true", help="Emit JSON to stdout")
@@ -683,7 +756,9 @@ def docs_search_main(argv: list[str] | None = None) -> int:
         reference_topic=args.reference_topic,
         product=args.product,
         framework=args.framework,
+        framework_role=args.framework_role,
         object_family=args.object_family,
+        compatibility=args.compatibility,
         limit=args.limit,
         manifest_path=Path(args.manifest) if args.manifest else DEFAULT_DOC_MANIFEST,
     )

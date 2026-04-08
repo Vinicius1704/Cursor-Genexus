@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
+from cli_common import run_cli_entrypoint
 from genexus_kb_readonly import inspect_main
 
 
 if __name__ == "__main__":
-    raise SystemExit(inspect_main())
+    raise SystemExit(run_cli_entrypoint(lambda: inspect_main(), failure_prefix="inspect_genexus_kb failed"))

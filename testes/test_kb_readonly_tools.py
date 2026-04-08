@@ -54,6 +54,41 @@ class InspectGeneXusKbTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_safe_output_path(KB_FAKE, forbidden)
 
+    def test_inspect_kb_cli_supports_json_stdout(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilitarios" / "inspect_genexus_kb.py"),
+                "--json",
+                str(KB_FAKE),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["genexus_version"]["product_version"], "18")
+        self.assertEqual(payload["design_system"]["active_theme"], "AriesCustom")
+
+    def test_inspect_kb_cli_reports_friendly_error_for_invalid_path(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilitarios" / "inspect_genexus_kb.py"),
+                "--json",
+                "inexistente-kb",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("inspect_genexus_kb failed", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 class SearchNavObjectsTests(unittest.TestCase):
     def test_search_nav_objects_filters_by_kind(self) -> None:
@@ -89,6 +124,28 @@ class SearchNavObjectsTests(unittest.TestCase):
         self.assertEqual(payload["query"], "ExportWWPedido")
         self.assertEqual(payload["kind"], "wwp")
         self.assertEqual(payload["matches"][0]["name"], "ExportWWPedido")
+        self.assertTrue(payload["matches"][0]["module"])
+        self.assertIn("hotspot", payload["matches"][0])
+        self.assertIn("selectors", payload["matches"][0])
+
+    def test_search_nav_objects_cli_reports_friendly_error_for_invalid_path(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilitarios" / "search_nav_objects.py"),
+                "inexistente-kb",
+                "--query",
+                "Pedido",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("search_nav_objects failed", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

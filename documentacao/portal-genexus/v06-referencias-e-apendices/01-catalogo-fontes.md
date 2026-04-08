@@ -1,7 +1,7 @@
 ---
 id: portal-genexus-v06-01
 titulo: Catalogo de Fontes
-data_referencia: 2026-04-07
+data_referencia: 2026-04-08
 snapshot: ExternalProject
 escopo: catalogo padronizado de fontes e camada de confianca
 tipo: apendice
@@ -35,7 +35,7 @@ tags:
 Este catalogo consolida as fontes do portal com a mesma classificacao de camada, compatibilidade e data de consulta. Ele existe para separar base normativa, pratica validada e apoio comunitario sem misturar pesos.
 Ele tambem sustenta o catalogo forte de `XPZ`, porque cada regra de classificacao, papel de framework e extracao semantica precisa apontar para uma fonte versionada e rastreavel.
 No estado atual, a fonte de verdade machine-readable e `../../referencias/corpus-docs-oficiais-manifest.json`. Este apendice e a projecao humana do nucleo oficial canonico e pode incluir material suplementar fora do manifest, desde que isso fique explicito nas tabelas.
-O JSON regeneravel sai de `python utilitarios/ingestar_docs_oficiais.py --json`, a busca local fica disponivel em `python utilitarios/buscar_docs_oficiais.py --query "<termo>" --json` e o validador contratual agora confere se toda entrada canonica aparece nas projecoes humanas obrigatorias.
+O JSON regeneravel sai de `python utilitarios/ingestar_docs_oficiais.py --json`, a busca local fica disponivel em `python utilitarios/buscar_docs_oficiais.py --query "<termo>" --json`, com filtros por `framework_role` e `compatibility`, e o validador contratual agora confere se toda entrada canonica aparece nas projecoes humanas obrigatorias.
 
 ## Camadas de fonte
 

@@ -12,7 +12,7 @@ Esta auditoria revisa o estado tecnico do workspace `Cursor-GeneXus` com foco em
 
 ## Evidencia executada
 
-- `python -m unittest discover -s testes -v` -> `55/55` testes OK
+- `python -m unittest discover -s testes -v` -> `97/97` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` confirmados como prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> leitura read-only confirmada
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack k2b ...` -> catalogo `k2b` regenerado
@@ -21,6 +21,8 @@ Esta auditoria revisa o estado tecnico do workspace `Cursor-GeneXus` com foco em
 - `python utilitarios\exportar_corpus_treinamento.py --stack all ...` -> corpus local regenerado
 - `python utilitarios\validar_contratos_workspace.py --json` -> contrato estrutural do workspace validado
 - `python utilitarios\exportar_catalogo_workspace.py --stack all --json` -> catalogo unificado de portal, skills e matrizes gerado
+- `python utilitarios\planejar_mudanca_genexus.py <xpz> --request-text "Troque o source de GenericLoadRoutine para msg('novo');" --json` -> planner NL com `resolved_intent`, `ambiguity_status` e `reference_doc_ids`
+- `python utilitarios\aplicar_mudanca_xpz.py <xpz> --plan-file plan.json --bundle-dir bundle --real-cert-config real-cert.json --json` -> bundle completo com `output.xpz`, `rollback.xpz`, `bundle-manifest.json`, `validation-report.json`, `certification-report.json` e promocao de `proof_class` quando a certificacao real passa
 
 ## Correcoes aplicadas nesta rodada
 
@@ -142,7 +144,7 @@ Correcao:
 
 - foi criada a biblioteca `utilitarios/genexus_platform.py` com IR canonica para `KnowledgeBaseSnapshot`, `XpzSnapshot`, `GeneXusObject`, `ChangeIntent`, `ChangePlan`, `MutationResult` e `ValidationReport`
 - os CLIs `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py` passaram a compartilhar a mesma base
-- a mutacao inicial agora segue fluxo `XPZ-first`, com `KB` mantida apenas como leitura e suporte para orientar `XPZ`, snapshot de entrada, plano explicito, artefato de rollback, diff estrutural com tags semanticas limitadas e validacao pos-mudanca com pos-condicoes controladas
+- a mutacao inicial agora segue fluxo `XPZ-first`, com `KB` mantida apenas como leitura e suporte para orientar `XPZ`, snapshot de entrada, plano explicito, bundle auditavel, diff estrutural mais diff semantico por familia e validacao pos-mudanca com pos-condicoes controladas
 - a camada nova tambem introduziu um corpus local forte de documentacao oficial, agora sustentado por manifest canônico, indices semanticos, `chunks` locais e busca offline
 
 Cobertura:
@@ -188,6 +190,38 @@ Cobertura:
 - `test_aplicar_mudanca_xpz_cli_generates_output_and_rollback`
 - `test_planejar_mudanca_genexus_cli_reports_user_friendly_error_for_missing_intent`
 
+### 8. Fase forte do programa universal `XPZ-first`
+
+Problema:
+
+- a fundacao da plataforma universal ja unificava snapshot, catalogo, planner e mutacao, mas ainda faltava endurecer prova, bundle, schema version, `KB Evidence Pack` e CLIs read-only para considerar as areas principais realmente fortes
+
+Impacto:
+
+- o repositorio precisava subir de uma base promissora para uma base forte em leitura `KB`, planejamento por linguagem natural, mutacao auditavel de `XPZ`, diff semantico e integracao do corpus oficial com todo o ecossistema
+
+Correcao:
+
+- `snapshot_genexus_input.py` passou a emitir `evidence_pack`, `candidate_targets`, `support_limits`, `source_coverage`, `compatibility_targets` e contexto de navegacao mais rico para entradas `KB`
+- `catalogar_objetos_genexus.py` reforcou a leitura de familias centrais em `XPZ`, incluindo `Menu/Pattern`, com evidencia, papeis de framework e `reference_doc_ids`
+- `planejar_mudanca_genexus.py` agora aceita `intent.json`, `--request-text` e `--request-file`, com `resolved_intent`, `ambiguity_status`, `risk_summary` e bloqueio explicito de ambiguidade
+- `aplicar_mudanca_xpz.py` passou a gerar bundle completo com `output.xpz`, `rollback.xpz`, `bundle-manifest.json`, `resolved-plan.json`, `diff.json`, `validation-report.json` e `certification-report.json`
+- `validar_mudanca_genexus.py` e `comparar_snapshots_genexus.py` passaram a expor consistencia do pedido, invariantes locais, schema version, classe de prova estrutural e diff semantico por familia
+- os CLIs de `KB` agora aceitam `--json` em stdout, devolvem erro amigavel sem traceback cru e publicam contexto de navegacao mais util para handoff em `XPZ`
+- o corpus oficial ganhou `knowledge_packs`, filtros por `framework_role` e `compatibility`, mantendo o manifest canonico como fonte de verdade offline
+
+Cobertura:
+
+- `test_snapshot_genexus_input_cli_emits_strong_kb_evidence_pack`
+- `test_snapshot_genexus_input_cli_keeps_kb_evidence_contract_consistent`
+- `test_planejar_mudanca_genexus_cli_accepts_natural_language_request`
+- `test_planejar_mudanca_genexus_cli_blocks_ambiguous_natural_language_request`
+- `test_aplicar_mudanca_xpz_cli_generates_complete_bundle_with_certification`
+- `test_aplicar_mudanca_xpz_cli_returns_nonzero_when_validation_fails`
+- `test_plan_validate_and_compare_emit_schema_versions`
+- `test_inspect_kb_cli_supports_json_stdout`
+- `test_search_nav_objects_cli_reports_friendly_error_for_invalid_path`
+
 ## Observacoes operacionais
 
 ### 1. Artefatos em `artefatos/relatorios/` sao majoritariamente locais
@@ -232,7 +266,10 @@ Foi alinhado:
 - guias e README alinhados com a regra de anonimizacao global do workspace
 - README e analises centrais alinhados com a nova plataforma universal de KB/XPZ
 - manifest canonico de docs oficiais e projecoes humanas agora alinhados e validados de forma cruzada
+- portal, referencias e analises centrais atualizados para a fase forte do programa `XPZ-first`, com planner NL, evidence pack de `KB`, bundle auditavel e diff semantico por familia
+- `apply` agora impede sobrescrever o XPZ de entrada, bloqueia escrita fora do workspace e move o bundle padrao para `artefatos/exportacoes/`
+- `validate` agora separa melhor `target_resolved` de `operations_backed_by_diff` e evita ruido de idempotencia quando o alvo do plano nem existe
 
 ## Resumo tecnico
 
-O nucleo do repositorio esta saudavel: a base de inspecao read-only, edicao de XPZ, wrappers e suites de teste passou integralmente na validacao atual. Os principais desvios encontrados nesta rodada foram corrigidos, inclusive o drift entre o manifest canonico do corpus oficial e suas projecoes humanas. O que resta em aberto hoje e mais sobre evolucao incremental de cobertura e operacao do que sobre quebra funcional imediata.
+O nucleo do repositorio esta saudavel: a base de inspecao read-only, edicao `XPZ-first`, bundle auditavel, corpus oficial local e suites de teste passou integralmente na validacao atual. Os principais desvios encontrados nesta rodada foram corrigidos, inclusive o drift entre o manifest canonico do corpus oficial e suas projecoes humanas e a ausencia de um harness configuravel para certificacao real. O que resta em aberto hoje e mais sobre ampliacao de cobertura semantica e profundidade de matriz por familia/stack do que sobre quebra funcional imediata.

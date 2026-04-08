@@ -17,12 +17,12 @@ fontes_principais:
   - ../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
-  - v01-fundamentos
-  - v02-atlas-externalproject-erp
-  - v03-frameworks-e-padroes
-  - v04-operacao-e-diagnostico
-  - v05-casos-guiados
-  - v06-referencias-e-apendices
+  - v01-fundamentos/README.md
+  - v02-atlas-externalproject-erp/README.md
+  - v03-frameworks-e-padroes/README.md
+  - v04-operacao-e-diagnostico/README.md
+  - v05-casos-guiados/README.md
+  - v06-referencias-e-apendices/README.md
 tags:
   - portal
   - kb-readonly
@@ -78,3 +78,4 @@ O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferrament
 - Para entender o projeto rapido, leia primeiro o v04 e o v05.
 - Para justificar uma conclusao, volte ao v02 e ao v06.
 - Para explicar um comportamento de framework, ancore a resposta em v03 e nas fontes oficiais.
+

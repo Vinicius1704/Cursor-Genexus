@@ -6,7 +6,7 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: design system, menus, entity services e estrutura Aries
 tipo: capitulo
 frameworks:
-  - K2BTools
+  - k2btools
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
@@ -51,3 +51,4 @@ Leia este capitulo quando a pergunta for sobre:
 - design system e master page
 - Entity Services e objetos gerados
 - notificacoes, comentarios e outros blocos K2B
+

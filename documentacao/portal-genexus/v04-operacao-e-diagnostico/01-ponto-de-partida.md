@@ -65,3 +65,4 @@ Toda investigacao no ExternalProject deve comecar pela mesma sequencia: `model.i
 
 - Use este capitulo como checklist curto antes de abrir qualquer leitura mais profunda da KB.
 - Se a decisao principal ainda estiver ambigua, siga para as matrizes operacionais.
+

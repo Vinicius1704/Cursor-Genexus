@@ -6,9 +6,9 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: leitura da costura entre menu, autenticacao e permissao
 tipo: capitulo
 frameworks:
-  - GAM
-  - K2BTools
-  - GeneXus
+  - gam
+  - k2btools
+  - genexus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
@@ -60,3 +60,4 @@ Quando a duvida for "quem controla acesso aqui?", este e o primeiro lugar a cons
 3. `K2B*` de menu
 4. objetos `GAM*`
 5. procedures customizadas de permissao
+

@@ -6,10 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: classificacao de evidencias e niveis de confianca
 tipo: capitulo
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
-  - WorkWithPlus
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
@@ -37,7 +37,7 @@ O criterio central e: se a fonte local confirma, o texto chama de `confirmado`; 
 
 - `model.ini` revela configuracao da KB, recursos e varias preferencias do ambiente.
 - `nav_objs.xml` mostra nomes de navegacao e a superficie mais acessivel para triagem rapida.
-- `iar_objs.xml` ajuda a cruzar a leitura quando a navegação nao basta.
+- `iar_objs.xml` ajuda a cruzar a leitura quando a navegaÃ§Ã£o nao basta.
 - `knowledgebase.connection` confirma como a KB se conecta ao ambiente e ao data store.
 - `UserControls` e `CSSLibraries` indicam extensoes e suporte visual.
 
@@ -47,7 +47,7 @@ O criterio central e: se a fonte local confirma, o texto chama de `confirmado`; 
 | --- | --- | --- |
 | `confirmado` | A fonte local mostra de forma direta | `K2BToolsStatus=Active` |
 | `sinal forte` | A fonte local sugere e a documentacao externa reforca | layout Aries com menu vertical |
-| `sinal fraco` | Ha indicio, mas ainda falta cruzamento | um objeto com nome de framework dentro de um caminho ambíguo |
+| `sinal fraco` | Ha indicio, mas ainda falta cruzamento | um objeto com nome de framework dentro de um caminho ambÃ­guo |
 | `desconhecido` | Nao ha base suficiente | ausencia de index ou arquivo base |
 
 ## Leituras erradas que este volume evita
@@ -65,3 +65,4 @@ Sempre escreva a conclusao final em duas camadas:
 2. O que e interpretacao com nivel de confianca.
 
 Esse simples corte melhora a confiabilidade do portal inteiro.
+

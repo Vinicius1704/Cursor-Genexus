@@ -6,10 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: perfil tecnico do projeto e hotspots centrais
 tipo: volume
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
-  - WorkWithPlus
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
@@ -59,3 +59,4 @@ Leitura sugerida:
 
 - Use este volume para localizar rapidamente hotspots, familias de objeto e areas de maior densidade.
 - Quando a duvida virar classificacao de framework, siga para o v03.
+

@@ -8,10 +8,14 @@ import json
 import re
 import sys
 import textwrap
-import zipfile
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
+
+try:
+    from edit_xpz import read_export_xml
+except ImportError:  # pragma: no cover - import path varies between CLI and package usage
+    from utilitarios.edit_xpz import read_export_xml
 
 
 def parse_args() -> argparse.Namespace:
@@ -38,20 +42,17 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def read_export_xml(path: Path) -> tuple[str, str, list[str]]:
-    if zipfile.is_zipfile(path):
-        with zipfile.ZipFile(path) as archive:
-            xml_entries = [info.filename for info in archive.infolist() if info.filename.lower().endswith(".xml")]
-            if not xml_entries:
-                raise ValueError("The XPZ archive does not contain any XML entry.")
+def list_archive_entries(path: Path, xml_name: str) -> list[str]:
+    if path.suffix.lower() != ".xpz":
+        return [xml_name]
 
-            preferred_name = f"{path.stem}.xml"
-            xml_name = preferred_name if preferred_name in xml_entries else xml_entries[0]
-            xml_text = archive.read(xml_name).decode("utf-8")
-            return xml_name, xml_text, xml_entries
+    import zipfile
 
-    xml_text = path.read_text(encoding="utf-8")
-    return path.name, xml_text, [path.name]
+    if not zipfile.is_zipfile(path):
+        return [xml_name]
+
+    with zipfile.ZipFile(path) as archive:
+        return [info.filename for info in archive.infolist()]
 
 
 def normalize_space(value: str) -> str:
@@ -444,7 +445,8 @@ def main() -> int:
     path = Path(args.xpz_path)
 
     try:
-        xml_name, xml_text, archive_entries = read_export_xml(path)
+        xml_name, xml_text = read_export_xml(path)
+        archive_entries = list_archive_entries(path, xml_name)
         root = ET.fromstring(xml_text)
         summary = build_summary(
             root,

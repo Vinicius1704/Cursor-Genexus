@@ -52,3 +52,4 @@ Ele transforma os sinais do ExternalProject em rotas de leitura e em matrizes de
 - Use `search_nav_objects.py` quando o problema for nome, familia ou caminho de navegacao.
 - Use `inspect_xpz.py` quando o foco for o export do XPZ e sua superficie de objetos.
 - Use o playbook quando a pergunta for "como ler sem mexer".
+

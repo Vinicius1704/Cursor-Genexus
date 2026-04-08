@@ -6,10 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: heuristicas para diferenciar padrao, extensao e customizacao
 tipo: capitulo
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
-  - WorkWithPlus
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
@@ -53,3 +53,4 @@ A pergunta mais importante em uma KB com frameworks fortes nao e "o que este obj
 ## Uso pratico
 
 Este e o capitulo que o leitor deve usar antes de decidir se algo entra em um dossie tecnico, em uma analise de risco ou em uma futura mudanca de codigo.
+

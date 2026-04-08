@@ -115,38 +115,92 @@ def file_size(path: Path) -> int | None:
     return path.stat().st_size
 
 
-def parse_data_stores(sections: dict[str, dict[str, str]]) -> list[dict[str, Any]]:
-    for section_name in sorted(sections):
-        if section_name.startswith("DataStores"):
-            stores: list[dict[str, Any]] = []
-            for key in sorted(sections[section_name]):
-                if not key.startswith("DataStore"):
-                    continue
-                raw_value = sections[section_name][key]
-                parts = raw_value.rsplit(" ", 1)
-                name = parts[0]
-                enabled_flag = parts[1] if len(parts) == 2 else ""
-                stores.append(
-                    {
-                        "slot": key,
-                        "name": name,
-                        "enabled_flag": enabled_flag,
-                        "confidence": "confirmed",
-                    }
-                )
-            return stores
-    return []
+def parse_data_stores_section(section: dict[str, str]) -> list[dict[str, Any]]:
+    stores: list[dict[str, Any]] = []
+    for key in sorted(section):
+        if not key.startswith("DataStore"):
+            continue
+        raw_value = section[key]
+        parts = raw_value.rsplit(" ", 1)
+        name = parts[0]
+        enabled_flag = parts[1] if len(parts) == 2 else ""
+        stores.append(
+            {
+                "slot": key,
+                "name": name,
+                "enabled_flag": enabled_flag,
+                "confidence": "confirmed",
+            }
+        )
+
+    return stores
+
+
+def section_numeric_suffix(section_name: str) -> int | None:
+    match = re.search(r"(\d+)$", section_name)
+    if match is None:
+        return None
+    return int(match.group(1))
+
+
+def select_data_store_section_name(sections: dict[str, dict[str, str]], model_section_name: str | None = None) -> str | None:
+    section_names = list(sections)
+    if not section_names:
+        return None
+
+    data_store_section_names = [name for name in section_names if name.startswith("DataStores")]
+    if not data_store_section_names:
+        return None
+
+    if not model_section_name or model_section_name not in sections:
+        return data_store_section_names[0]
+
+    model_index = section_names.index(model_section_name)
+    model_suffix = section_numeric_suffix(model_section_name)
+    if model_suffix is not None:
+        for section_name in data_store_section_names:
+            if section_numeric_suffix(section_name) == model_suffix:
+                return section_name
+
+    ranked_candidates = sorted(
+        (
+            (
+                abs(section_names.index(section_name) - model_index),
+                abs((section_numeric_suffix(section_name) or 0) - (model_suffix or 0)),
+                section_names.index(section_name),
+                section_name,
+            )
+            for section_name in data_store_section_names
+        )
+    )
+    return ranked_candidates[0][3]
+
+
+def parse_data_stores(sections: dict[str, dict[str, str]], model_section_name: str | None = None) -> list[dict[str, Any]]:
+    data_store_section_name = select_data_store_section_name(sections, model_section_name=model_section_name)
+    if data_store_section_name is None:
+        return []
+
+    return parse_data_stores_section(sections[data_store_section_name])
+
+
+def select_model_section_name(sections: dict[str, dict[str, str]]) -> str | None:
+    candidate_names = [name for name in sections if name.startswith("MODEL")]
+    if not candidate_names:
+        return None
+
+    for candidate_name in candidate_names:
+        candidate = sections[candidate_name]
+        if candidate.get("ModelType") == "Design" or candidate.get("Name") == "Design":
+            return candidate_name
+    return candidate_names[0]
 
 
 def select_model_section(sections: dict[str, dict[str, str]]) -> dict[str, str]:
-    candidates = [sections[name] for name in sorted(sections) if name.startswith("MODEL")]
-    if not candidates:
+    selected_name = select_model_section_name(sections)
+    if selected_name is None:
         return {}
-
-    for candidate in candidates:
-        if candidate.get("ModelType") == "Design" or candidate.get("Name") == "Design":
-            return candidate
-    return candidates[0]
+    return sections[selected_name]
 
 
 def parse_genexus_version(kb_dir: Path, warnings: list[str]) -> dict[str, Any]:
@@ -310,8 +364,9 @@ def inspect_kb(kb_dir: Path) -> dict[str, Any]:
         raise FileNotFoundError(f"model.ini not found in KB directory: {resolved_kb_dir}")
 
     sections = parse_ini_sections(model_ini_path)
-    model_section = select_model_section(sections)
-    data_stores = parse_data_stores(sections)
+    model_section_name = select_model_section_name(sections)
+    model_section = sections.get(model_section_name, {}) if model_section_name else {}
+    data_stores = parse_data_stores(sections, model_section_name=model_section_name)
     connection = parse_connection_info(resolved_kb_dir, warnings)
     genexus_version = parse_genexus_version(resolved_kb_dir, warnings)
     navigation_entries = parse_navigation_index(resolved_kb_dir, warnings)

@@ -51,3 +51,4 @@ Este glossario estabiliza o vocabulario do portal. Ele existe para reduzir ambig
 
 - Use este glossario quando um termo estiver sendo usado com sentidos concorrentes na KB, no XPZ ou na doc oficial.
 - Em respostas futuras, prefira o vocabulario definido aqui para manter consistencia.
+

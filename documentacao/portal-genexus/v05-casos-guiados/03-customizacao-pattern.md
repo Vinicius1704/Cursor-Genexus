@@ -51,3 +51,4 @@ Isso vale ainda mais para K2BTools e WorkWithPlus, onde a compatibilidade do pad
 
 Se a customizacao pode ser feita sem desligar o pattern, prefira isso.
 Se o ajuste exige sair do pattern, documente a ruptura explicitamente e mantenha o motivo visivel.
+

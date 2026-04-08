@@ -55,3 +55,4 @@ Ao final, a resposta deve dizer se o problema esta em:
 - permissao GAM
 - ponte K2B
 - extensao custom
+

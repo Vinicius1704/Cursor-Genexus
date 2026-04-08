@@ -42,3 +42,4 @@ Ele liga fontes, termos, perguntas recorrentes e heuristicas de uso com foco em 
 
 - Use este volume como fechamento rapido para consulta de termos, fontes e respostas repetidas.
 - Quando uma pagina do portal citar regra externa ou conceito curto, este e o volume de apoio imediato.
+

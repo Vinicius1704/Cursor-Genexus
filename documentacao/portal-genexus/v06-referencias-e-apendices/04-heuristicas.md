@@ -56,3 +56,4 @@ O portal existe para reduzir retrabalho, nao para aumentar a superficie de leitu
 
 - Use estas heuristicas como primeira triagem, nao como conclusao automatica.
 - Quando a resposta depender de ownership ou pattern, volte ao v03 antes de fechar a analise.
+

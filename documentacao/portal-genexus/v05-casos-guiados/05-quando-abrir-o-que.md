@@ -55,3 +55,4 @@ Registre o conflito, mostre a confianca e diga o que ainda falta verificar.
 
 - Use este capitulo como arbitro de fonte antes de aprofundar uma investigacao longa.
 - Quando houver conflito entre fontes, registre a divergencia e a proxima verificacao, nao a conclusao final.
+

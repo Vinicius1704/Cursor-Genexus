@@ -4,11 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import zipfile
 from pathlib import Path
 from xml.dom import minidom
 from xml.etree import ElementTree as ET
+
+
+XML_ENCODING_PATTERN = re.compile(br"<\?xml[^>]*encoding=[\"']([A-Za-z0-9._-]+)[\"']", re.IGNORECASE)
 
 
 def parse_args() -> argparse.Namespace:
@@ -47,6 +51,39 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def decode_xml_bytes(xml_bytes: bytes) -> str:
+    encodings: list[str] = []
+    declaration_match = XML_ENCODING_PATTERN.search(xml_bytes[:256])
+    if declaration_match is not None:
+        encodings.append(declaration_match.group(1).decode("ascii", errors="ignore"))
+
+    encodings.extend(
+        [
+            "utf-8",
+            "utf-8-sig",
+            "utf-16",
+            "utf-16-le",
+            "utf-16-be",
+            "iso-8859-1",
+            "latin-1",
+            "cp1252",
+        ]
+    )
+
+    tried: set[str] = set()
+    for encoding in encodings:
+        normalized = encoding.lower()
+        if not encoding or normalized in tried:
+            continue
+        tried.add(normalized)
+        try:
+            return xml_bytes.decode(encoding)
+        except (LookupError, UnicodeDecodeError):
+            continue
+
+    raise UnicodeDecodeError("utf-8", xml_bytes, 0, 1, "Unable to decode XPZ XML with declared or fallback encodings.")
+
+
 def read_export_xml(path: Path) -> tuple[str, str]:
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as archive:
@@ -56,10 +93,10 @@ def read_export_xml(path: Path) -> tuple[str, str]:
 
             preferred_name = f"{path.stem}.xml"
             xml_name = preferred_name if preferred_name in xml_entries else xml_entries[0]
-            xml_text = archive.read(xml_name).decode("utf-8")
+            xml_text = decode_xml_bytes(archive.read(xml_name))
             return xml_name, xml_text
 
-    return path.name, path.read_text(encoding="utf-8")
+    return path.name, decode_xml_bytes(path.read_bytes())
 
 
 def dependency_maps(root: ET.Element) -> tuple[dict[str, str], dict[str, str]]:

@@ -6,10 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: interpretacao de frameworks e padroes gerados
 tipo: volume
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
-  - WorkWithPlus
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
@@ -53,3 +53,4 @@ Para cada framework principal, o portal cruza:
 
 - Use este volume sempre que a pergunta for "isso parece K2B, WWP, GAM ou custom?".
 - Se o problema for decisao concreta de manutencao, continue para o v05.
+

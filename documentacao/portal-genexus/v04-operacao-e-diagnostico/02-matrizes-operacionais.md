@@ -78,3 +78,4 @@ Se a pergunta depende do significado do padrao, use a doc oficial para fechar a 
 
 - Use estas matrizes quando a escolha da fonte ou da trilha de investigacao ainda nao estiver clara.
 - Combine este capitulo com o v05 quando a pergunta vier em formato de caso real.
+

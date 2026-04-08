@@ -6,7 +6,7 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: leitura da camada WorkWithPlus e de seus limites
 tipo: capitulo
 frameworks:
-  - WorkWithPlus
+  - workwithplus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
@@ -50,3 +50,4 @@ Leia este capitulo quando a pergunta for sobre:
 - prompts para selecao de registros
 - seguranca em objetos gerados
 - backend empacotado e limites de customizacao
+

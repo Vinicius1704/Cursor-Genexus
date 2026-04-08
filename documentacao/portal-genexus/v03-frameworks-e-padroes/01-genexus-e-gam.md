@@ -6,8 +6,8 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: conceitos essenciais de KB, preferencias e GAM
 tipo: capitulo
 frameworks:
-  - GeneXus
-  - GAM
+  - genexus
+  - gam
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
@@ -42,3 +42,4 @@ GeneXus e a camada base da KB, mas o ExternalProject mostra que GAM nao e detalh
 ## Uso pratico
 
 Se o pedido e sobre autenticacao, autorizacao, aplicacao ou repositorio, este capitulo e a base. Se o pedido for sobre objeto de tela ou menu, siga para K2BTools e WorkWithPlus.
+

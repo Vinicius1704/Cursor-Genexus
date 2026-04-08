@@ -67,3 +67,4 @@ Este capitulo organiza sintomas comuns em uma linguagem curta de diagnostico. O 
 
 - Use este capitulo quando a pergunta vier como sintoma, estranheza ou risco, e nao como um objeto claramente delimitado.
 - Depois volte para as matrizes operacionais ou para o caso guiado que melhor encaixar o problema.
+

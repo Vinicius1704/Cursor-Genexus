@@ -6,10 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: retrato sintetico da KB e dos sinais mais fortes
 tipo: capitulo
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
-  - WorkWithPlus
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
@@ -47,7 +47,7 @@ O fato mais importante para o portal e que essa KB nao deve ser lida como "GeneX
 ## Interpretacao segura
 
 - `K2BTools` parece ser a camada organizadora principal.
-- `WorkWithPlus` aparece na superficie de navegacao e nos relatórios/exportacoes.
+- `WorkWithPlus` aparece na superficie de navegacao e nos relatÃ³rios/exportacoes.
 - `GAM` funciona como eixo de identidade e permissao.
 - O projeto mistura objetos gerados, objetos de suporte e areas customizadas de negocio.
 
@@ -59,3 +59,4 @@ Use este perfil como pagina de entrada para responder perguntas do tipo:
 - "Que frameworks dominam?"
 - "Onde provavelmente esta o menu?"
 - "Onde esta a linha entre padrao e customizacao?"
+

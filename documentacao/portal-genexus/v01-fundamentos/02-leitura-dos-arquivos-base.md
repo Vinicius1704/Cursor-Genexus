@@ -6,9 +6,9 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: arquivos canonicos para leitura inicial de uma KB GeneXus
 tipo: capitulo
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
+  - genexus
+  - gam
+  - k2btools
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../guias/genexus-kb-readonly-playbook.md
@@ -90,3 +90,4 @@ Ao abrir uma KB desconhecida, leia nessa ordem:
 6. `UserControls` e `CSSLibraries`
 
 Se algum desses itens faltar, registre a lacuna antes de continuar.
+

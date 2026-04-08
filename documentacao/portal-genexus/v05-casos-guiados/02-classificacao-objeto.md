@@ -56,3 +56,4 @@ Fale sempre em termos de:
 - `sinal forte`
 - `sinal fraco`
 - `desconhecido`
+

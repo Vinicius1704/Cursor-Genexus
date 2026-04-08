@@ -87,3 +87,4 @@ Este catalogo consolida as fontes do portal com a mesma classificacao de camada,
 
 - Antes de citar uma fonte externa, confira neste catalogo em que camada ela entra.
 - Se uma conclusao depender apenas de comunidade, marque a leitura como apoio contextual, nao como prova central.
+

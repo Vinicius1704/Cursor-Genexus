@@ -6,8 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: fundamentos metodologicos e fontes canonicas locais
 tipo: volume
 frameworks:
-  - GeneXus
-  - KB read-only
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
@@ -51,3 +53,4 @@ Este volume alimenta o atlas do ExternalProject e os capitulos de frameworks. Qu
 
 - Use este volume antes de qualquer conclusao sobre ownership, menu, permissao ou customizacao.
 - Se a resposta depender de decisao operacional, avance para o v04 depois de fechar o metodo.
+

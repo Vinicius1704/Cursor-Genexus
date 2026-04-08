@@ -46,3 +46,4 @@ Aqui a pergunta nao e "o que existe", mas "o que eu faco com isso".
 - Se a pergunta e operacional, comece aqui.
 - Se a pergunta e de interpretacao do framework, confira o v03 depois.
 - Se a pergunta e de fonte, faca a ponte com o v06.
+

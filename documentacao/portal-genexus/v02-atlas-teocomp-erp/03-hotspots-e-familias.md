@@ -6,10 +6,10 @@ snapshot: C:\\KBs\\ExternalProject
 escopo: mapa rapido das areas mais densas da KB
 tipo: capitulo
 frameworks:
-  - GeneXus
-  - GAM
-  - K2BTools
-  - WorkWithPlus
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
   - ../../analises/2026-04-06-externalproject-erp-xpz-dossie.md
@@ -68,3 +68,4 @@ O ExternalProject tem um grupo pequeno de objetos que aparecem repetidamente com
 - Se a pergunta for sobre listagens e telas de consulta, comece pelo bloco WorkWithPlus.
 - Se a pergunta for sobre integracao ou carga, comece pelo bloco de negocio e carga.
 - Se a pergunta for sobre recursos de framework, pesquise o objeto por familia antes de abrir conclusao tecnica.
+

@@ -1,0 +1,6 @@
+<ConnectionInformation>
+  <DBName>GX_KB_Fake</DBName>
+  <IntegratedSecurity>True</IntegratedSecurity>
+  <ServerInstance>LOCALHOST</ServerInstance>
+  <Directory>C:\KBs\Fake</Directory>
+</ConnectionInformation>

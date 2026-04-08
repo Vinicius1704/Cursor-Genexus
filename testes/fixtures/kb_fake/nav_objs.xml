@@ -1,0 +1,18 @@
+<Root>
+  <Object>
+    <ObjName>ExportWWPedido</ObjName>
+    <ObjNavig>GXSPC002\GEN41\NVG\ExportWWPedido.xml</ObjNavig>
+  </Object>
+  <Object>
+    <ObjName>K2BTools.Notifications.EventTypeParametersWC</ObjName>
+    <ObjNavig>GXSPC002\GEN41\NVG\K2BTools\Notifications\EventTypeParametersWC.xml</ObjNavig>
+  </Object>
+  <Object>
+    <ObjName>GAMExample</ObjName>
+    <ObjNavig>GXSPC002\GEN41\NVG\GAM\GAMExample.xml</ObjNavig>
+  </Object>
+  <Object>
+    <ObjName>CustomProcedure</ObjName>
+    <ObjNavig>GXSPC002\GEN41\NVG\CustomProcedure.xml</ObjNavig>
+  </Object>
+</Root>

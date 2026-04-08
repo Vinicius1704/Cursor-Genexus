@@ -1,0 +1,58 @@
+---
+id: portal-genexus-v06-04
+titulo: Heuristicas e Tabelas Rapidas
+data_referencia: 2026-04-07
+snapshot: ExternalProject
+escopo: atalhos de uso e heuristicas de leitura
+tipo: apendice
+frameworks:
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
+fontes_principais:
+  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../referencias/genexus-k2b-wwp-gam-fontes.md
+confianca_maxima: confirmado
+relacionados:
+  - 01-catalogo-fontes.md
+  - 02-glossario.md
+  - 03-faq.md
+tags:
+  - heuristica
+  - tabela-rapida
+---
+
+# Heuristicas e Tabelas Rapidas
+
+## Leitura executiva
+
+Este capitulo resume atalhos de classificacao e acao. Ele nao substitui a evidencia local, mas ajuda a iniciar a leitura certa com menos atrito.
+
+## Heuristicas
+
+- Se o nome e o caminho parecem framework, classifique como framework ate ver o contrario.
+- Se o comportamento parece negocio mas usa trilha K2B ou WWP, trate como hibrido.
+- Se a pergunta e sobre seguranca ou menu, comece no GAM e no K2B juntos.
+- Se a pergunta e sobre extensao segura, procure o ponto documentado pelo framework antes de editar qualquer coisa.
+
+## Tabela rapida de acao
+
+| Sintoma | Acao inicial |
+| --- | --- |
+| menu nao aparece | `nav_objs.xml` + `model.ini` + dossie |
+| permissao duvidosa | GAM + K2B + dossie |
+| objeto parece gerado | classificar pela familia antes de abrir o XPZ |
+| objeto de carga | XPZ + KB + utilitario read-only |
+| duvida sobre fonte | v06 + docs oficiais |
+
+## Regra final
+
+Se a pergunta pode ser respondida com a trilha mais curta e segura, nao abra camadas desnecessarias.
+O portal existe para reduzir retrabalho, nao para aumentar a superficie de leitura.
+
+## Uso pratico
+
+- Use estas heuristicas como primeira triagem, nao como conclusao automatica.
+- Quando a resposta depender de ownership ou pattern, volte ao v03 antes de fechar a analise.

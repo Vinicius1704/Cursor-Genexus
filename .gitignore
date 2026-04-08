@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local GitHub / IDE metadata
+.idea/
+.vscode/
+
+# Generated artifacts and temporary workspace outputs
+artefatos/exportacoes/*
+!artefatos/exportacoes/.gitkeep
+
+artefatos/temporarios/*
+!artefatos/temporarios/.gitkeep
+
+artefatos/relatorios/*
+!artefatos/relatorios/.gitkeep
+!artefatos/relatorios/externalproject-erp-kb-inspecao.json

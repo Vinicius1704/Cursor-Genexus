@@ -1,0 +1,69 @@
+---
+id: portal-genexus-v04-03
+titulo: Troubleshooting e Sintomas
+data_referencia: 2026-04-07
+snapshot: ExternalProject
+escopo: diagnostico por sintoma e leitura de risco
+tipo: capitulo
+frameworks:
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
+fontes_principais:
+  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../referencias/genexus-k2b-wwp-gam-fontes.md
+confianca_maxima: confirmado
+relacionados:
+  - 01-ponto-de-partida.md
+  - 02-matrizes-operacionais.md
+tags:
+  - troubleshooting
+  - sintomas
+  - risco
+---
+
+# Troubleshooting e Sintomas
+
+## Leitura executiva
+
+Este capitulo organiza sintomas comuns em uma linguagem curta de diagnostico. O objetivo nao e adivinhar a causa raiz, e sim reduzir hipoteses ruins e apontar a proxima verificacao com mais retorno.
+
+## Menu e permissao
+
+- Se o menu aparece misturado entre `custom`, `K2B` e `WWP`, nao conclua erro por si so.
+- Primeiro verifique se a ponte `GAM` esta presente e se o menu foi carregado por orquestracao K2B.
+- Depois busque o objeto especifico no `nav_objs.xml` e compare com o dossie.
+
+## Gerado ou custom
+
+- Se o objeto tem nome de framework, mas o comportamento ainda parece negocio, trate como hibrido ate prova em contrario.
+- Se a navegacao mostra `K2BTools.Comments.*` ou `K2BTools.Notifications.*`, isso e um forte sinal de area de plataforma.
+- Se o objeto aparece apenas em export ou nomenclatura, mas nao no index, a confianca cai.
+
+## Quando uma conclusao esta fraca
+
+- quando o sinal vem so de nome
+- quando o sinal vem de uma unica pagina ou fonte
+- quando o artefato local nao confirma o comportamento
+- quando o documento externo fala do padrao, mas nao da instancia local
+
+## Quando vale subir a profundidade
+
+- menu/permissao quebrando
+- duvida sobre onde customizar sem perder compatibilidade
+- conflito entre XPZ e KB
+- objeto de negocio com aparencia de framework
+
+## Saida padrao para um diagnostico bom
+
+1. O que foi confirmado localmente.
+2. O que foi inferido com boa confianca.
+3. Qual fonte oficial reforca a leitura.
+4. O que ainda precisa de verificacao manual.
+
+## Uso pratico
+
+- Use este capitulo quando a pergunta vier como sintoma, estranheza ou risco, e nao como um objeto claramente delimitado.
+- Depois volte para as matrizes operacionais ou para o caso guiado que melhor encaixar o problema.

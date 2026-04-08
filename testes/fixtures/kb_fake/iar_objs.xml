@@ -1,0 +1,9 @@
+<Root>
+  <Object>
+    <Table>
+      <TableId>1</TableId>
+      <TableName>Pedido</TableName>
+    </Table>
+    <ObjNavig>Data001\PedidoConversion.xml</ObjNavig>
+  </Object>
+</Root>

@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: jornada guiada para menu, permissao e GAM
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - gam
   - k2btools

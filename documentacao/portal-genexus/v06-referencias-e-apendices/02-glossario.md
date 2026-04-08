@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: termos e abreviacoes do portal
 tipo: apendice
+stack_profile: generic
 frameworks:
   - genexus
   - gam

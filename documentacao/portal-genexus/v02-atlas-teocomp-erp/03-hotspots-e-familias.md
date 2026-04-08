@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: mapa rapido das areas mais densas da KB
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam

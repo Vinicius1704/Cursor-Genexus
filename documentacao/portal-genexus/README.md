@@ -43,6 +43,7 @@ Ele nao substitui os artefatos originais; ele cria uma camada de navegacao, deci
 O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferramenta, e quando confiar em um sinal local, em uma fonte oficial ou em um caso da comunidade.
 
 Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/analises/`, com destaque para `2026-04-08-auditoria-completa-do-repositorio.md`.
+O contrato editorial e tecnico que agora governa skills, portal e catalogos fica em `documentacao/guias/plataforma-de-contratos-do-workspace.md`.
 
 ## Regras do portal
 
@@ -54,6 +55,8 @@ Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/a
 - As fontes externas ficam sempre separadas em `oficial`, `pratica validada` e `comunidade`.
 - Toda orientacao de autoria deve declarar a trilha: `generic`, `k2b` ou `wwp`.
 - `K2BTools` e `WorkWithPlus` nao devem ser misturados na mesma receita, laboratorio ou validacao.
+- Toda skill em `habilidades-em-preparacao/` deve usar front matter contratual e secoes obrigatorias.
+- O workspace deve permanecer validavel por `python utilitarios/validar_contratos_workspace.py --json`.
 
 ## Mapa de leitura
 
@@ -94,6 +97,8 @@ Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/a
 - As referencias em `documentacao/referencias/` sao a ponte para fontes externas.
 - Os utilitarios em `utilitarios/` produzem evidencias reproduziveis.
 - As skills em `habilidades-em-preparacao/` continuam como a camada de uso operacional, mesmo que o portal seja a porta de entrada humana.
+- `utilitarios/validar_contratos_workspace.py` valida portal, skills e relacoes cruzadas.
+- `utilitarios/exportar_catalogo_workspace.py` gera o catalogo normalizado para humanos e agentes.
 - `artefatos/relatorios/` guarda saidas locais regeneraveis; apenas um subconjunto muito pequeno e versionado no Git.
 
 ## Uso pratico
@@ -102,4 +107,5 @@ Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/a
 - Para justificar uma conclusao, volte ao v02 e ao v06.
 - Para explicar um comportamento de framework, ancore a resposta em v03 e nas fontes oficiais.
 - Para orientar criacao de objetos, comece sempre em v07 e so depois escolha v08 ou v09.
+- Para evoluir o proprio workspace com seguranca, leia `documentacao/guias/plataforma-de-contratos-do-workspace.md`.
 

@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: leitura da camada WorkWithPlus e de seus limites
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - workwithplus
 fontes_principais:

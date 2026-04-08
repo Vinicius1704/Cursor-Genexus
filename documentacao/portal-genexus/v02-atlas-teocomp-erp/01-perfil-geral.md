@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: retrato sintetico da KB e dos sinais mais fortes
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam

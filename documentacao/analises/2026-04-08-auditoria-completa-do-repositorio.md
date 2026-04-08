@@ -12,13 +12,15 @@ Esta auditoria revisa o estado tecnico do workspace `Cursor-GeneXus` com foco em
 
 ## Evidencia executada
 
-- `python -m unittest discover -s testes -v` -> `32/32` testes OK
+- `python -m unittest discover -s testes -v` -> `37/37` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` confirmados como prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> leitura read-only confirmada
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack k2b ...` -> catalogo `k2b` regenerado
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack wwp ...` -> catalogo `wwp` regenerado
 - `python utilitarios\montar_matriz_confianca.py --stack generic|k2b|wwp ...` -> matrizes regeneradas
 - `python utilitarios\exportar_corpus_treinamento.py --stack all ...` -> corpus local regenerado
+- `python utilitarios\validar_contratos_workspace.py --json` -> contrato estrutural do workspace validado
+- `python utilitarios\exportar_catalogo_workspace.py --stack all --json` -> catalogo unificado de portal, skills e matrizes gerado
 
 ## Correcoes aplicadas nesta rodada
 
@@ -75,6 +77,30 @@ Correcao:
 Cobertura:
 
 - `test_catalog_authoring_objects_keeps_wwp_catalog_curated`
+
+### 4. Plataforma de contratos para skills, portal e catalogos
+
+Problema:
+
+- o workspace tinha um portal com front matter parcialmente padronizado, mas as skills ainda dependiam de texto livre como `Stack target:` e nao havia uma camada unica para validar ou exportar o acervo como contrato consumivel por agentes.
+
+Impacto:
+
+- havia assimetria entre blocos antigos e novos, risco de drift editorial e necessidade de regras duplicadas entre testes, scripts e corpus.
+
+Correcao:
+
+- foi criada a biblioteca `utilitarios/workspace_contracts.py`, acompanhada dos CLIs `validar_contratos_workspace.py` e `exportar_catalogo_workspace.py`
+- as `18` skills foram migradas para front matter YAML contratual e secoes obrigatorias
+- as paginas legadas do portal receberam `stack_profile` coerente com o volume
+- `genexus_authoring_profiles.py` passou a consumir o catalogo normalizado do workspace
+
+Cobertura:
+
+- `test_workspace_contract_validator_reports_no_errors`
+- `test_workspace_catalog_export_includes_portal_skills_and_matrices`
+- `test_all_skills_follow_contract_schema`
+- `test_all_portal_documents_follow_contract_schema`
 
 ## Achados ainda abertos
 

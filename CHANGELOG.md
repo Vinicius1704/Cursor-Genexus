@@ -2,6 +2,16 @@
 
 ## 2026-04-08
 
+### Workspace contract platform and skill retrofit
+
+- introduz `utilitarios/workspace_contracts.py` como biblioteca interna para parser, validacao e exportacao de catalogos do workspace
+- adiciona os CLIs `utilitarios/validar_contratos_workspace.py` e `utilitarios/exportar_catalogo_workspace.py`
+- refatora `genexus_authoring_profiles.py` para consumir metadata normalizada de skills e portal, em vez de depender de `Stack target:` no corpo das skills
+- migra as `18` skills para front matter YAML contratual com `id`, `titulo`, `stack_profile`, `skill_type`, `kb_scope`, `frameworks`, `fontes_principais`, `relacionados`, `maturidade` e `tags`
+- padroniza as `18` skills com as secoes `Purpose`, `When to use`, `Primary references`, `Workflow`, `Guardrails`, `Outputs` e `Handoff`
+- adiciona `stack_profile` nas paginas legadas do portal e fecha a coerencia de volume em `v01` ate `v09`
+- cria o guia `documentacao/guias/plataforma-de-contratos-do-workspace.md` e o snapshot `documentacao/analises/2026-04-08-catalogo-workspace-contratual.md`
+
 ### Audit pass and documentation refresh (workspace)
 
 - corrige a validacao de caminho em `utilitarios/genexus_authoring_profiles.py` para usar ancestralidade real de `Path`, bloqueando escapes como `artefatos/relatorios-escape/...`
@@ -13,7 +23,9 @@
 
 ### Verificacao
 
-- `python -m unittest discover -s testes -v` -> `32/32` testes OK
+- `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais em skills e portal
+- `python utilitarios\exportar_catalogo_workspace.py --stack all --json` -> catalogo normalizado com portal, skills e matrizes
+- `python -m unittest discover -s testes -v` -> `37/37` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> executou em modo read-only
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack wwp ...` -> catalogo curado com `10` exemplares e `PessoaWW`/`SolicitacaoServicoWW` classificados como `workwithplus`

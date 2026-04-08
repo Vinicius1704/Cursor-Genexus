@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: ordem de leitura e base de evidencias
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam

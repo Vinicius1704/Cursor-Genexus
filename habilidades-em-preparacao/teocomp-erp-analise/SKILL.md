@@ -1,139 +1,72 @@
 ---
 name: externalproject-erp-analise
-description: Use when working on the ExternalProject GeneXus KB or XPZ inside the Cursor-GeneXus workspace and you need fast read-only context about objects, frameworks, architecture, menus, permissions, K2BTools, WorkWithPlus, or GAM before answering.
+description: Use when working on the ExternalProject GeneXus KB or XPZ inside this workspace and you need fast project-specific context before answering.
+id: externalproject-erp-analise
+titulo: ExternalProject KB Analysis
+stack_profile: k2b
+skill_type: analysis
+kb_scope: externalproject-erp
+frameworks:
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
+fontes_principais:
+  - ../../documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md
+  - ../../documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../documentacao/analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../../documentacao/portal-genexus/v05-casos-guiados/README.md
+relacionados:
+  - ../genexus-kb-readonly/SKILL.md
+  - ../externalproject-erp-kb-adapter/SKILL.md
+  - ../genexus-framework-triage/SKILL.md
+  - ../genexus-k2b-authoring/SKILL.md
+maturidade: audited
+tags:
+  - externalproject-erp
+  - analysis
+  - k2b
+  - hotspot
 ---
 
 # ExternalProject KB Analysis
 
-Stack target: k2b
+## Purpose
 
-Use this skill when the task is about understanding, explaining, querying, or safely preparing changes for the ExternalProject GeneXus knowledge base or its exported artifacts inside the `Cursor-GeneXus` workspace.
+Compress the ExternalProject-specific context that repeatedly matters during analysis, triage, and authoring discussions in this workspace.
 
-## Core rule
+## When to use
 
-- Treat `C:\KBs\ExternalProject` as read-only source material.
-- Never write into `C:\KBs\ExternalProject`.
-- Use the workspace as the only writable area for notes, exports, and reports.
+Use this skill when the KB or XPZ under discussion is ExternalProject and the answer benefits from the known project hotspots, framework slices, or vocabulary already mapped in the workspace.
 
-## Primary artifacts
+## Primary references
 
-- Portal central:
-  - `documentacao/portal-genexus/README.md`
-- Portal volumes:
-  - `documentacao/portal-genexus/v01-fundamentos/README.md`
-  - `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
-  - `documentacao/portal-genexus/v03-frameworks-e-padroes/README.md`
-  - `documentacao/portal-genexus/v04-operacao-e-diagnostico/README.md`
-  - `documentacao/portal-genexus/v05-casos-guiados/README.md`
-  - `documentacao/portal-genexus/v06-referencias-e-apendices/README.md`
-  - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
-- Dossier:
-  - `documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md`
-- Generated KB report:
-  - `documentacao/analises/2026-04-07-externalproject-erp-kb-inspecao.md`
-- Generated KB JSON:
-  - `artefatos/relatorios/externalproject-erp-kb-inspecao.json`
-- Reference map:
-  - `documentacao/referencias/genexus-k2b-wwp-gam-fontes.md`
-- Playbook:
-  - `documentacao/guias/genexus-kb-readonly-playbook.md`
-- KB read-only tools:
-  - `utilitarios/inspect_genexus_kb.py`
-  - `utilitarios/search_nav_objects.py`
-- XPZ generator:
-  - `utilitarios/analyze_externalproject_erp_xpz.py`
-- Workspace outputs:
-  - `artefatos/exportacoes/`
-  - `artefatos/relatorios/`
-  - `artefatos/temporarios/`
+- `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
+- `documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md`
+- `documentacao/analises/2026-04-07-externalproject-erp-kb-inspecao.md`
+- `documentacao/portal-genexus/v05-casos-guiados/README.md`
 
-## Fast workflow
+## Workflow
 
-1. Read the portal first, then the most relevant volume for the request.
-2. Check the generated KB report when the request is about KB structure rather than XPZ source.
-3. Use `genexus-kb-readonly` for the generic workflow and read-only rule set.
-4. Use `genexus-framework-triage` to classify the object or dependency chain.
-5. Use `genexus-menu-security` for access, menu, or startup questions.
-6. Only re-open source material if the request depends on fresh excerpts or verification.
-7. If the user asks to inspect or edit `GenericLoadRoutine`, pair this skill with:
-   - `habilidades-em-preparacao/genexus-xpz-dadoscarga/SKILL.md`
+1. Start from the portal and the ExternalProject atlas before reopening raw source.
+2. Anchor the answer in the known hotspots such as `GenericLoadRoutine`, `K2BFSG.FastStartGAMMenu`, `K2BListAll*`, and `prAPIClienteEmpresaCRUD`.
+3. Separate K2B orchestration, WorkWithPlus surfaces, GAM access, and domain objects.
+4. Say when the current dossier is enough and when a fresh KB or XPZ check is still needed.
 
-## What is already known
+## Guardrails
 
-- The project mixes `K2BTools`, `WorkWithPlus`, and `GAM`.
-- Recent critical areas are concentrated in:
-  - `GenericLoadRoutine`
-  - `K2BListAllMenusInitializations`
-  - `K2BListAllStaticMenus`
-  - `K2BFSG.FastStartGAMMenu`
-  - `prCargaSistema`
-  - `prAPIClienteEmpresaCRUD`
-  - `APIAtulizaClienteEmpresas`
-- Business center of gravity:
-  - `Pedido`
-  - `Cliente`
-  - `Produto`
-  - `Usuario`
-  - `Menu`
+- Treat ExternalProject as a `k2b` study case even when `WW*` objects appear.
+- Do not present stale dossier information as if it were freshly revalidated.
+- Keep source material read-only unless the task explicitly moves into XPZ generation.
 
-## How to query the inventory quickly
+## Outputs
 
-Examples:
+- Project-specific orientation tied to ExternalProject evidence
+- Relevant hotspots, framework slices, and next files to inspect
+- Clear confidence statement when the evidence is partial
 
-```powershell
-python - <<'PY'
-import json
-from pathlib import Path
-data = json.loads(Path('documentacao/analises/2026-04-06-externalproject-erp-xpz-inventario.json').read_text(encoding='utf-8'))
-for obj in data['objects']:
-    if obj['name'] == 'GenericLoadRoutine':
-        print(obj['type_name'], obj['papel_provavel'])
-PY
-```
+## Handoff
 
-```powershell
-python - <<'PY'
-import json
-from pathlib import Path
-data = json.loads(Path('documentacao/analises/2026-04-06-externalproject-erp-xpz-inventario.json').read_text(encoding='utf-8'))
-for obj in data['objects']:
-    if obj['provavel_origem'].startswith('hibrido'):
-        print(obj['fully_qualified_name'] or obj['name'], obj['provavel_origem'])
-PY
-```
-
-## When to inspect the XPZ again
-
-Re-open the XPZ when:
-
-- the user asks for a line/source-level explanation;
-- the user wants a patch in a specific object;
-- you need to verify whether the inventory is stale relative to a newer XPZ;
-- the request targets an object not covered enough by the current dossier excerpts.
-
-Use:
-
-```powershell
-python utilitarios/inspect_genexus_kb.py "C:\KBs\ExternalProject"
-python utilitarios/search_nav_objects.py "C:\KBs\ExternalProject" --query "WWPedido" --kind wwp --json
-python utilitarios/inspect_xpz.py "c:\Users\Win11\Desktop\ExternalProjectErp.xpz"
-python utilitarios/edit_xpz.py extract-source "c:\Users\Win11\Desktop\ExternalProjectErp.xpz" GenericLoadRoutine --out ".\artefatos\exportacoes\GenericLoadRoutine.txt"
-python utilitarios/analyze_externalproject_erp_xpz.py "c:\Users\Win11\Desktop\ExternalProjectErp.xpz"
-```
-
-## Interpretation guidelines
-
-- Treat `Transaction`, `Table`, `SDT`, `Procedure`, and `API` objects as the core business slice unless the dossier proves otherwise.
-- Treat `K2BEntityServices`, `Trn Form`, `K2BMenu`, notifications, comments, meetings, and design-system objects as framework slices.
-- Treat `WW*`, `ExportWW*`, `ReportWW*`, and `WWPBaseObjects` as the WorkWithPlus slice.
-- For permissions or menu requests, inspect `GenericLoadRoutine`, `K2BFSG.FastStartGAMMenu`, `K2BListAllStaticMenus`, and `K2BListAllMenusInitializations` together.
-- When an object is classified as custom but has K2B or WWP signals, interpret it as a business object wrapped by patterns, not as a pure framework artifact.
-- For authoring guidance, treat this KB as the `k2b` study case even when `WW*` surfaces appear.
-
-## Companion skills
-
-- `habilidades-em-preparacao/genexus-kb-readonly/SKILL.md`
-- `habilidades-em-preparacao/genexus-framework-triage/SKILL.md`
-- `habilidades-em-preparacao/genexus-menu-security/SKILL.md`
-- `habilidades-em-preparacao/externalproject-erp-kb-adapter/SKILL.md`
-- `habilidades-em-preparacao/genexus-k2b-authoring/SKILL.md`
+- Route to `externalproject-erp-kb-adapter` for the compact adapter view.
+- Route to `genexus-xpz-dadoscarga` for XPZ mutation around `GenericLoadRoutine`.
+- Route to `genexus-k2b-authoring` when the user moves from analysis to implementation guidance.

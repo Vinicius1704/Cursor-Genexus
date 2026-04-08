@@ -1,83 +1,71 @@
 ---
 name: genexus-framework-triage
-description: Use when you need to classify GeneXus objects and dependencies as K2BTools, WorkWithPlus, GAM, or custom business logic during read-only KB analysis.
+description: Use when you need to classify GeneXus objects, dependencies, or flows as K2BTools, WorkWithPlus, GAM, or custom business logic before answering or routing the request.
+id: genexus-framework-triage
+titulo: GeneXus Framework Triage
+stack_profile: generic
+skill_type: triage
+kb_scope: generic
+frameworks:
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
+fontes_principais:
+  - ../../documentacao/portal-genexus/README.md
+  - ../../documentacao/portal-genexus/v03-frameworks-e-padroes/README.md
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+relacionados:
+  - ../genexus-kb-readonly/SKILL.md
+  - ../genexus-menu-security/SKILL.md
+  - ../genexus-stack-selector/SKILL.md
+maturidade: audited
+tags:
+  - triage
+  - framework
+  - ownership
+  - workspace-contract
 ---
 
 # GeneXus Framework Triage
 
-Stack target: generic
-
-Use this skill when the main question is, "What framework owns this object or flow?"
-
 ## Purpose
 
-This skill helps separate framework infrastructure from business logic so the analysis stays accurate and focused.
+Separate framework infrastructure from custom business logic so later guidance stays accurate and routes to the right stack.
 
-## Triage targets
+## When to use
 
-- K2BTools objects
-- WorkWithPlus objects
-- GAM objects
-- Custom GeneXus objects
-- Mixed or wrapped objects that combine framework and business behavior
+Use this skill when the main question is "what owns this object or flow?" and the answer depends on distinguishing GeneXus core, GAM, K2BTools, WorkWithPlus, or wrapped custom code.
 
-## Reference source
+## Primary references
 
-- Portal central:
-  - `documentacao/portal-genexus/README.md`
-- Core reference volume:
-  - `documentacao/portal-genexus/v03-frameworks-e-padroes/README.md`
-- Authoring split:
-  - `documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md`
-  - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
-  - `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
-- ExternalProject atlas:
-  - `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
-- `documentacao/referencias/genexus-k2b-wwp-gam-fontes.md`
+- `documentacao/portal-genexus/README.md`
+- `documentacao/portal-genexus/v03-frameworks-e-padroes/README.md`
+- `documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md`
 
-## Triage workflow
+## Workflow
 
-1. Identify the object type, naming pattern, and surrounding references.
-2. Check whether the object is generated, framework-owned, or custom-authored.
-3. Look at its dependencies and call chain, not just the object name.
-4. Decide whether the object is:
-   - framework-owned
-   - business-owned
-   - framework-wrapped business logic
-   - mixed or uncertain
-5. Record the reason for the classification in plain language.
+1. Identify the object family, naming pattern, and nearest related objects.
+2. Check whether the object is generated, framework-owned, or business-owned.
+3. Classify the result as `framework-owned`, `business-owned`, `framework-wrapped business logic`, or `mixed/uncertain`.
+4. Explain the reason in plain language and anchor it in the KB or workspace evidence.
+5. If the stack becomes explicit, hand off to the matching stack skill instead of staying generic.
 
-## Common signals
+## Guardrails
 
-- `K2BEntityServices`, `K2BMenu`, `K2BFSG`, and `K2BList*` often point to K2BTools orchestration.
-- `WW*`, `ExportWW*`, `ReportWW*`, and `WWPBaseObjects` usually point to WorkWithPlus.
-- `GAM` objects, roles, groups, and login/menu security flows usually point to access management.
-- Procedures, transactions, and SDTs with business names usually point to domain logic, even if they call framework objects.
+- Do not classify by name alone when dependencies contradict the name.
+- Do not call a business object "framework" only because it lives near generated objects.
+- Keep mixed cases tentative and say what extra source would settle the decision.
 
-## Decision rules
+## Outputs
 
-- If the object exists mainly to wire generated behavior, classify it as framework-owned.
-- If the object contains business decisions or domain rules, classify it as business-owned.
-- If the object is custom but deeply dependent on K2BTools, WWP, or GAM, classify it as business-owned with framework wrapping.
-- If the evidence conflicts, keep the classification tentative and say what additional source would settle it.
-- If the object proves the stack, hand authoring guidance over to the matching stack skill.
+- Object or flow classification
+- Evidence used for the classification
+- Why the classification matters for the next step
+- The next skill or validation path when the stack is proven
 
-## Best practice
+## Handoff
 
-- Do not assume a name is enough.
-- Do not label something "framework" just because it lives near generated objects.
-- When in doubt, trace the dependency path back to the first custom business object.
-
-## Output format
-
-- Object name
-- Classification
-- Evidence
-- Why it matters
-- Next verification step, if needed
-
-## Companion skills
-
-- Use `genexus-kb-readonly` for the broader read-only analysis workflow.
-- Use `genexus-menu-security` when the triage touches access or menus.
-- Use the portal volumes first when you need project-specific context before classifying the object.
+- Route to `genexus-menu-security` when the triage touches menus, roles, groups, startup, or visibility.
+- Route to `genexus-k2b-authoring` for confirmed `k2b` authoring guidance.
+- Route to `genexus-wwp-authoring` for confirmed `wwp` authoring guidance.

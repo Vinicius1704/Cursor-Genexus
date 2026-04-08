@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: leitura da costura entre menu, autenticacao e permissao
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - gam
   - k2btools

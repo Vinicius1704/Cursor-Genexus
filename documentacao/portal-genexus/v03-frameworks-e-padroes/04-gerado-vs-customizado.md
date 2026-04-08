@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: heuristicas para diferenciar padrao, extensao e customizacao
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam

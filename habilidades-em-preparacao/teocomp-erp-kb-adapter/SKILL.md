@@ -1,82 +1,72 @@
 ---
 name: externalproject-erp-kb-adapter
-description: Use when the read-only GeneXus KB under analysis is ExternalProject and you need project-specific orientation for K2BTools, WorkWithPlus, GAM, menus, or permissions.
+description: Use when the read-only GeneXus KB under analysis is ExternalProject and you need a compact adapter that points to the right project-specific evidence and next skills.
+id: externalproject-erp-kb-adapter
+titulo: ExternalProject KB Adapter
+stack_profile: k2b
+skill_type: adapter
+kb_scope: externalproject-erp
+frameworks:
+  - genexus
+  - gam
+  - k2btools
+  - workwithplus
+fontes_principais:
+  - ../../documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md
+  - ../../documentacao/portal-genexus/v05-casos-guiados/README.md
+  - ../../documentacao/portal-genexus/v06-referencias-e-apendices/README.md
+  - ../../documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+relacionados:
+  - ../genexus-kb-readonly/SKILL.md
+  - ../genexus-framework-triage/SKILL.md
+  - ../genexus-menu-security/SKILL.md
+  - ../externalproject-erp-analise/SKILL.md
+maturidade: audited
+tags:
+  - externalproject-erp
+  - adapter
+  - kb
+  - k2b
 ---
 
 # ExternalProject KB Adapter
 
-Stack target: k2b
+## Purpose
 
-Use this skill as the concrete ExternalProject adapter for the reusable read-only GeneXus analysis workflow.
+Act as the shortest path from a generic GeneXus question to the most relevant ExternalProject evidence and companion skills.
 
-## Scope
+## When to use
 
-- ExternalProject KB analysis only
-- Read-only source material only
-- Workspace outputs only
+Use this skill when the KB is ExternalProject and you want fast routing to the right dossier, hotspot cluster, or project-specific analysis path.
 
-## Project-specific reference
+## Primary references
 
-- Portal central:
-  - `documentacao/portal-genexus/README.md`
-- ExternalProject atlas:
-  - `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
-- Guided cases:
-  - `documentacao/portal-genexus/v05-casos-guiados/README.md`
-- Reference appendix:
-  - `documentacao/portal-genexus/v06-referencias-e-apendices/README.md`
+- `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
+- `documentacao/portal-genexus/v05-casos-guiados/README.md`
+- `documentacao/portal-genexus/v06-referencias-e-apendices/README.md`
 - `documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md`
-- `documentacao/analises/2026-04-07-externalproject-erp-kb-inspecao.md`
-- `artefatos/relatorios/externalproject-erp-kb-inspecao.json`
 
-## What this adapter adds
+## Workflow
 
-- Known ExternalProject hotspots.
-- The most relevant framework slices for this KB.
-- A starting point for menu/security investigations.
-- A stable vocabulary for describing the project.
+1. Confirm the source under discussion is ExternalProject.
+2. Point to the atlas, dossier, and hotspot objects that best match the request.
+3. Route menu and permission questions to the menu/security flow.
+4. Route authoring questions to the K2B authoring flow after the project context is anchored.
 
-## Current ExternalProject hotspots
+## Guardrails
 
-- `GenericLoadRoutine`
-- `K2BListAllMenusInitializations`
-- `K2BListAllStaticMenus`
-- `K2BFSG.FastStartGAMMenu`
-- `prCargaSistema`
-- `prAPIClienteEmpresaCRUD`
-- `APIAtulizaClienteEmpresas`
-- Business centers around:
-  - `Pedido`
-  - `Cliente`
-  - `Produto`
-  - `Usuario`
-  - `Menu`
+- Keep ExternalProject guidance tied to the workspace evidence, not memory.
+- Do not route ExternalProject through WorkWithPlus-only recipes.
+- Keep the adapter focused on orientation, not full investigation.
 
-## Recommended workflow
+## Outputs
 
-1. Start with the portal central and `genexus-kb-readonly`.
-2. Triage the object or flow with `genexus-framework-triage`.
-3. Add `genexus-menu-security` if the topic touches visibility, access, or startup.
-4. Use the ExternalProject atlas and dossier to anchor the answer in project-specific evidence.
+- Starting point for ExternalProject-specific analysis
+- Hotspot list matched to the request
+- Recommended companion skill or utility
 
-Useful ExternalProject commands:
+## Handoff
 
-```powershell
-python utilitarios/inspect_genexus_kb.py "C:\KBs\ExternalProject"
-python utilitarios/search_nav_objects.py "C:\KBs\ExternalProject" --query "WWPedido" --kind wwp --json
-python utilitarios/search_nav_objects.py "C:\KBs\ExternalProject" --query "Comments" --kind k2b --json
-```
-
-## How to reason about ExternalProject
-
-- Treat `K2BTools` as the primary orchestration layer.
-- Treat `WorkWithPlus` as a presentation and productivity layer where present.
-- Treat `GAM` as the access-control backbone.
-- Treat the named business objects as the domain core that sits under those frameworks.
-
-## Output expectations
-
-- Stay in analysis mode.
-- Avoid generic GeneXus language when a ExternalProject-specific term is clearer.
-- Tie conclusions back to the dossier and other workspace artifacts.
-- If the evidence is stale or partial, say so and identify the gap.
+- Route to `genexus-menu-security` for visibility, permissions, startup, and GAM.
+- Route to `externalproject-erp-analise` for deeper project context.
+- Route to `genexus-k2b-authoring` for authoring guidance in the ExternalProject stack.

@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: catalogo padronizado de fontes e camada de confianca
 tipo: apendice
+stack_profile: generic
 frameworks:
   - genexus
   - gam

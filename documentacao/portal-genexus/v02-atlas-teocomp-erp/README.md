@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: perfil tecnico do projeto e hotspots centrais
 tipo: volume
+stack_profile: generic
 frameworks:
   - genexus
   - gam

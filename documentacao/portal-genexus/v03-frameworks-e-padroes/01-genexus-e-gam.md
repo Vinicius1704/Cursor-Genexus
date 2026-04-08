@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: conceitos essenciais de KB, preferencias e GAM
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam

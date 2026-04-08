@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: diagnostico por sintoma e leitura de risco
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam

@@ -1,14 +1,15 @@
 # Cursor-GeneXus
 
-Workspace read-only para estudo, documentacao e analise de KBs e XPZs GeneXus, com portal tecnico em PT-BR, utilitarios de inspecao, skills operacionais e base de referencia sobre GeneXus, GAM, K2BTools e WorkWithPlus. Usa `ExternalProject` e `ExternalProject` como casos reais para consolidar conhecimento sem alterar as fontes originais, com foco em estudo seguro, segregacao de stack e reutilizacao.
+Workspace read-only para estudo, documentacao e analise de KBs e XPZs GeneXus, com portal tecnico em PT-BR, utilitarios de inspecao, skills operacionais e base de referencia sobre GeneXus, GAM, K2BTools e WorkWithPlus. Usa `ExternalProject` e `ExternalProject` como casos reais para consolidar conhecimento sem alterar as fontes originais, com foco em estudo seguro, segregacao de stack, reutilizacao e contratos estruturais para humanos e agentes.
 
 ## Visao geral
 
-Este repositorio organiza um pacote de aprendizado para GeneXus centrado em tres camadas:
+Este repositorio organiza uma plataforma de aprendizado e operacao para GeneXus centrada em quatro camadas:
 
 - documentacao enciclopedica em PT-BR
 - utilitarios Python para leitura e triagem read-only
 - skills operacionais para orientar analise futura
+- contratos, validadores e catalogos para manter o workspace coerente
 
 O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda escrita acontece apenas dentro deste workspace.
 
@@ -22,6 +23,8 @@ O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda 
   - auditoria tecnica mais recente do codigo, testes e documentacao
 - [documentacao/guias/](documentacao/guias)
   - playbooks e metodo de trabalho
+- [documentacao/guias/plataforma-de-contratos-do-workspace.md](documentacao/guias/plataforma-de-contratos-do-workspace.md)
+  - contrato editorial e tecnico para portal, skills e catalogos
 - [documentacao/referencias/](documentacao/referencias)
   - mapa de fontes oficiais e comunitarias
 - [habilidades-em-preparacao/](habilidades-em-preparacao)
@@ -40,6 +43,9 @@ O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda 
    - [documentacao/analises/2026-04-06-externalproject-erp-xpz-dossie.md](documentacao/analises/2026-04-06-externalproject-erp-xpz-dossie.md)
 3. Para fluxo de leitura seguro:
    - [documentacao/guias/genexus-kb-readonly-playbook.md](documentacao/guias/genexus-kb-readonly-playbook.md)
+4. Para o contrato atual do workspace:
+   - [documentacao/guias/plataforma-de-contratos-do-workspace.md](documentacao/guias/plataforma-de-contratos-do-workspace.md)
+   - [documentacao/analises/2026-04-08-catalogo-workspace-contratual.md](documentacao/analises/2026-04-08-catalogo-workspace-contratual.md)
 
 ## Utilitarios principais
 
@@ -51,11 +57,14 @@ python utilitarios/search_nav_objects.py "C:\KBs\ExternalProject" --query "WWPed
 python utilitarios/inspect_xpz.py "c:\caminho\arquivo.xpz"
 python utilitarios/analyze_externalproject_erp_xpz.py "c:\caminho\ExternalProjectErp.xpz"
 python utilitarios/verificar_perfis_genexus.py --json
+python utilitarios/validar_contratos_workspace.py --json
+python utilitarios/exportar_catalogo_workspace.py --stack all --json
 ```
 
 ## Verificacao
 
 ```powershell
+python utilitarios/validar_contratos_workspace.py --json
 python -m unittest discover -s testes -v
 ```
 
@@ -70,10 +79,14 @@ O pacote mais recente endureceu a base apos a rodada de code review e da auditor
 - validacao de caminho do modulo de autoria endurecida contra escapes por prefixo textual
 - catalogo `wwp` corrigido para classificar objetos `*WW` como `workwithplus`
 - curadoria `wwp` reduzida para exemplares ancora e rotas curtas de estudo
+- todas as `SKILL.md` agora seguem front matter contratual com metadata estruturada
+- o portal inteiro passou a declarar `stack_profile` de forma coerente com o volume
+- validacao e exportacao do workspace agora usam `utilitarios/validar_contratos_workspace.py` e `utilitarios/exportar_catalogo_workspace.py`
 
 Resumo desta rodada:
 - [CHANGELOG.md](CHANGELOG.md)
 - [documentacao/analises/2026-04-08-auditoria-completa-do-repositorio.md](documentacao/analises/2026-04-08-auditoria-completa-do-repositorio.md)
+- [documentacao/analises/2026-04-08-catalogo-workspace-contratual.md](documentacao/analises/2026-04-08-catalogo-workspace-contratual.md)
 
 ## Regras importantes
 

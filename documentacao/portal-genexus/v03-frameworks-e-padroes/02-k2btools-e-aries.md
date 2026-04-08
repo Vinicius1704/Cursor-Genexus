@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: design system, menus, entity services e estrutura Aries
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - k2btools
 fontes_principais:

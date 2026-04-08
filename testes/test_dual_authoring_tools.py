@@ -19,19 +19,85 @@ PORTAL_ROOT = ROOT / "documentacao" / "portal-genexus"
 SKILLS_ROOT = ROOT / "habilidades-em-preparacao"
 REAL_TEOCOMP_KB = Path(r"C:\KBs\ExternalProject")
 REAL_KARPAT_KB = Path(r"C:\KBs\ExternalProject")
+SKILL_REQUIRED_FIELDS = {
+    "id",
+    "titulo",
+    "stack_profile",
+    "skill_type",
+    "kb_scope",
+    "frameworks",
+    "fontes_principais",
+    "relacionados",
+    "maturidade",
+    "tags",
+}
+SKILL_REQUIRED_SECTIONS = {
+    "## Purpose",
+    "## When to use",
+    "## Primary references",
+    "## Workflow",
+    "## Guardrails",
+    "## Outputs",
+    "## Handoff",
+}
+SKILL_ALLOWED_STACKS = {"generic", "k2b", "wwp"}
+SKILL_ALLOWED_TYPES = {"triage", "analysis", "adapter", "authoring", "validation", "orchestration"}
+SKILL_ALLOWED_SCOPES = {"generic", "externalproject-erp", "externalproject", "xpz"}
+SKILL_ALLOWED_FRAMEWORKS = {"genexus", "gam", "k2btools", "workwithplus"}
+SKILL_ALLOWED_MATURITY = {"seed", "operational", "audited"}
+PORTAL_REQUIRED_FIELDS = {
+    "id",
+    "titulo",
+    "tipo",
+    "stack_profile",
+    "frameworks",
+    "confianca_maxima",
+    "fontes_principais",
+    "relacionados",
+    "tags",
+}
+PORTAL_ALLOWED_TYPES = {"portal", "volume", "capitulo", "apendice"}
+PORTAL_ALLOWED_CONFIDENCE = {"confirmado", "sinal forte", "sinal fraco", "desconhecido"}
 
 
 def parse_front_matter_scalar(path: Path, field_name: str) -> str | None:
+    front_matter = parse_front_matter(path)
+    value = front_matter.get(field_name)
+    if isinstance(value, list):
+        raise AssertionError(f"{path} field {field_name} is not a scalar.")
+    return value
+
+
+def parse_front_matter(path: Path) -> dict[str, str | list[str]]:
     text = path.read_text(encoding="utf-8-sig")
     if not text.startswith("---\n"):
         raise AssertionError(f"{path} is missing YAML front matter.")
 
     _, front_matter, _ = text.split("---", 2)
-    lines = front_matter.splitlines()
-    for line in lines:
-        if line.startswith(f"{field_name}:"):
-            return line.split(":", 1)[1].strip().strip('"')
-    return None
+    result: dict[str, str | list[str]] = {}
+    current_list_key: str | None = None
+
+    for raw_line in front_matter.splitlines():
+        if current_list_key and raw_line.startswith("  - "):
+            result.setdefault(current_list_key, [])
+            assert isinstance(result[current_list_key], list)
+            result[current_list_key].append(raw_line[4:].strip().strip('"'))
+            continue
+
+        current_list_key = None
+        if ":" not in raw_line:
+            continue
+
+        key, value = raw_line.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if not value:
+            result[key] = []
+            current_list_key = key
+            continue
+        result[key] = value.strip('"')
+
+    return result
 
 
 @contextmanager
@@ -269,6 +335,11 @@ class DualAuthoringProfilesTests(unittest.TestCase):
         self.assertTrue(all("stack_profile" in record for record in records))
         self.assertTrue(any(record["stack_profile"] == "k2b" for record in records))
         self.assertTrue(any(record["stack_profile"] == "wwp" for record in records))
+        skill_records = [record for record in records if record["fonte_tipo"] == "skill"]
+        self.assertGreater(len(skill_records), 0)
+        self.assertTrue(all("skill_type" in record for record in skill_records))
+        self.assertTrue(all("kb_scope" in record for record in skill_records))
+        self.assertTrue(all("maturidade" in record for record in skill_records))
 
 
 class DualAuthoringCliTests(unittest.TestCase):
@@ -287,22 +358,70 @@ class DualAuthoringCliTests(unittest.TestCase):
         self.assertIn("k2b_installation", payload)
         self.assertIn("wwp_installation", payload)
 
+    def test_validar_contratos_workspace_cli_emits_json(self) -> None:
+        result = subprocess.run(
+            [PYTHON, str(ROOT / "utilitarios" / "validar_contratos_workspace.py"), "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["error_count"], 0, msg=json.dumps(payload, ensure_ascii=True, indent=2))
+        self.assertIn("skill_documents", payload["counts"])
+        self.assertIn("portal_documents", payload["counts"])
+
+    def test_exportar_catalogo_workspace_cli_emits_json(self) -> None:
+        result = subprocess.run(
+            [PYTHON, str(ROOT / "utilitarios" / "exportar_catalogo_workspace.py"), "--stack", "all", "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["stack_profile"], "all")
+        self.assertGreater(payload["record_count"], 0)
+        self.assertIn("records", payload)
+
 
 class DualAuthoringStructureTests(unittest.TestCase):
-    def test_new_portal_volumes_exist_and_declare_stack_profile(self) -> None:
-        paths = [
-            PORTAL_ROOT / "v07-fundamentos-de-autoria" / "README.md",
-            PORTAL_ROOT / "v08-trilha-k2btools" / "README.md",
-            PORTAL_ROOT / "v09-trilha-workwithplus" / "README.md",
-        ]
+    def test_workspace_contract_validator_reports_no_errors(self) -> None:
+        from utilitarios.workspace_contracts import validate_workspace_contracts
 
-        for path in paths:
-            self.assertTrue(path.exists(), msg=f"Missing portal volume: {path}")
-            stack_profile = parse_front_matter_scalar(path, "stack_profile")
-            self.assertIn(stack_profile, {"generic", "k2b", "wwp"})
+        payload = validate_workspace_contracts()
+
+        self.assertEqual(payload["error_count"], 0, msg=json.dumps(payload, ensure_ascii=True, indent=2))
+        self.assertEqual(payload["errors"], [])
+
+    def test_workspace_catalog_export_includes_portal_skills_and_matrices(self) -> None:
+        from utilitarios.workspace_contracts import export_workspace_catalog
+
+        payload = export_workspace_catalog("all")
+
+        self.assertEqual(payload["stack_profile"], "all")
+        self.assertGreater(payload["record_count"], 0)
+        source_types = {record["fonte_tipo"] for record in payload["records"]}
+        self.assertTrue({"portal", "skill", "matrix"}.issubset(source_types))
+
+        skill_records = [record for record in payload["records"] if record["fonte_tipo"] == "skill"]
+        self.assertGreater(len(skill_records), 0)
+        self.assertTrue(all(record["skill_type"] in SKILL_ALLOWED_TYPES for record in skill_records))
+        self.assertTrue(all(record["maturidade"] in SKILL_ALLOWED_MATURITY for record in skill_records))
+        self.assertTrue(all(record["kb_scope"] in SKILL_ALLOWED_SCOPES for record in skill_records))
 
     def test_owned_portal_documents_match_volume_stack_profile(self) -> None:
         expectations = {
+            PORTAL_ROOT / "v01-fundamentos": "generic",
+            PORTAL_ROOT / "v02-atlas-externalproject-erp": "generic",
+            PORTAL_ROOT / "v03-frameworks-e-padroes": "generic",
+            PORTAL_ROOT / "v04-operacao-e-diagnostico": "generic",
+            PORTAL_ROOT / "v05-casos-guiados": "generic",
+            PORTAL_ROOT / "v06-referencias-e-apendices": "generic",
             PORTAL_ROOT / "v07-fundamentos-de-autoria": "generic",
             PORTAL_ROOT / "v08-trilha-k2btools": "k2b",
             PORTAL_ROOT / "v09-trilha-workwithplus": "wwp",
@@ -318,26 +437,55 @@ class DualAuthoringStructureTests(unittest.TestCase):
                         msg=f"{path} should declare stack_profile {expected_stack_profile}.",
                     )
 
-    def test_new_skills_exist_and_declare_stack_target(self) -> None:
-        paths = [
-            SKILLS_ROOT / "genexus-authoring-foundations" / "SKILL.md",
-            SKILLS_ROOT / "genexus-transaction-and-bc" / "SKILL.md",
-            SKILLS_ROOT / "genexus-procedure-and-api" / "SKILL.md",
-            SKILLS_ROOT / "genexus-data-provider-and-sdt" / "SKILL.md",
-            SKILLS_ROOT / "genexus-screen-authoring" / "SKILL.md",
-            SKILLS_ROOT / "genexus-validation-and-gxtest" / "SKILL.md",
-            SKILLS_ROOT / "genexus-k2b-authoring" / "SKILL.md",
-            SKILLS_ROOT / "genexus-k2b-menu-and-security" / "SKILL.md",
-            SKILLS_ROOT / "genexus-wwp-authoring" / "SKILL.md",
-            SKILLS_ROOT / "genexus-wwp-prompts-and-dynamic-forms" / "SKILL.md",
-            SKILLS_ROOT / "genexus-stack-selector" / "SKILL.md",
-            SKILLS_ROOT / "externalproject-kb-adapter" / "SKILL.md",
+    def test_all_portal_documents_follow_contract_schema(self) -> None:
+        for path in sorted(PORTAL_ROOT.rglob("*.md")):
+            with self.subTest(path=path):
+                front_matter = parse_front_matter(path)
+                self.assertTrue(PORTAL_REQUIRED_FIELDS.issubset(front_matter.keys()), msg=f"{path} is missing portal fields.")
+                self.assertIn(front_matter["tipo"], PORTAL_ALLOWED_TYPES, msg=f"{path} has invalid tipo.")
+                self.assertIn(front_matter["stack_profile"], SKILL_ALLOWED_STACKS, msg=f"{path} has invalid stack_profile.")
+                self.assertIn(
+                    front_matter["confianca_maxima"],
+                    PORTAL_ALLOWED_CONFIDENCE,
+                    msg=f"{path} has invalid confianca_maxima.",
+                )
+                frameworks = front_matter["frameworks"]
+                self.assertIsInstance(frameworks, list, msg=f"{path} frameworks must be a list.")
+                self.assertTrue(set(frameworks).issubset(SKILL_ALLOWED_FRAMEWORKS), msg=f"{path} has invalid frameworks.")
+
+    def test_all_skills_follow_contract_schema(self) -> None:
+        for path in sorted(SKILLS_ROOT.glob("*/SKILL.md")):
+            with self.subTest(path=path):
+                front_matter = parse_front_matter(path)
+                text = path.read_text(encoding="utf-8-sig")
+                self.assertTrue(SKILL_REQUIRED_FIELDS.issubset(front_matter.keys()), msg=f"{path} is missing skill fields.")
+                self.assertIn(front_matter["stack_profile"], SKILL_ALLOWED_STACKS, msg=f"{path} has invalid stack_profile.")
+                self.assertIn(front_matter["skill_type"], SKILL_ALLOWED_TYPES, msg=f"{path} has invalid skill_type.")
+                self.assertIn(front_matter["kb_scope"], SKILL_ALLOWED_SCOPES, msg=f"{path} has invalid kb_scope.")
+                self.assertIn(front_matter["maturidade"], SKILL_ALLOWED_MATURITY, msg=f"{path} has invalid maturidade.")
+                frameworks = front_matter["frameworks"]
+                self.assertIsInstance(frameworks, list, msg=f"{path} frameworks must be a list.")
+                self.assertTrue(set(frameworks).issubset(SKILL_ALLOWED_FRAMEWORKS), msg=f"{path} has invalid frameworks.")
+                for section in SKILL_REQUIRED_SECTIONS:
+                    self.assertIn(section, text, msg=f"{path} is missing section {section}.")
+
+    def test_legacy_skills_follow_contract_schema(self) -> None:
+        legacy_paths = [
+            SKILLS_ROOT / "genexus-framework-triage" / "SKILL.md",
+            SKILLS_ROOT / "genexus-kb-readonly" / "SKILL.md",
+            SKILLS_ROOT / "genexus-menu-security" / "SKILL.md",
+            SKILLS_ROOT / "genexus-xpz-dadoscarga" / "SKILL.md",
+            SKILLS_ROOT / "externalproject-erp-analise" / "SKILL.md",
+            SKILLS_ROOT / "externalproject-erp-kb-adapter" / "SKILL.md",
         ]
 
-        for path in paths:
-            self.assertTrue(path.exists(), msg=f"Missing skill file: {path}")
-            text = path.read_text(encoding="utf-8-sig")
-            self.assertIn("Stack target:", text, msg=f"{path} should declare the stack target explicitly.")
+        for path in legacy_paths:
+            with self.subTest(path=path):
+                front_matter = parse_front_matter(path)
+                text = path.read_text(encoding="utf-8-sig")
+                self.assertTrue(SKILL_REQUIRED_FIELDS.issubset(front_matter.keys()), msg=f"{path} is missing skill fields.")
+                for section in SKILL_REQUIRED_SECTIONS:
+                    self.assertIn(section, text, msg=f"{path} is missing section {section}.")
 
     def test_generic_and_k2b_laboratory_chapters_stay_isolated(self) -> None:
         generic_lab = (

@@ -17,6 +17,7 @@ try:
         validate_safe_output_path,
         write_output_file,
     )
+    from .workspace_contracts import export_workspace_catalog, validate_workspace_output_path as validate_contract_output_path
 except ImportError:
     from genexus_kb_readonly import (
         ensure_kb_directory,
@@ -26,6 +27,7 @@ except ImportError:
         validate_safe_output_path,
         write_output_file,
     )
+    from workspace_contracts import export_workspace_catalog, validate_workspace_output_path as validate_contract_output_path
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
@@ -274,11 +276,7 @@ def detect_installation_profiles() -> dict[str, Any]:
 
 
 def validate_workspace_output_path(output_path: Path) -> Path:
-    resolved_output = output_path.expanduser().resolve(strict=False)
-    if not any(is_relative_to(resolved_output, root.resolve()) for root in WORKSPACE_OUTPUT_ROOTS):
-        allowed = ", ".join(str(root) for root in WORKSPACE_OUTPUT_ROOTS)
-        raise ValueError(f"Output path must stay inside one of: {allowed}")
-    return resolved_output
+    return validate_contract_output_path(output_path)
 
 
 def infer_kb_stack_profile(report: dict[str, Any]) -> str:
@@ -630,74 +628,7 @@ def kb_exemplar_list(front_matter: dict[str, Any]) -> list[str]:
 
 def export_training_corpus_records(stack_profile: str) -> list[dict[str, Any]]:
     normalized_stack = normalize_stack_profile(stack_profile)
-    records: list[dict[str, Any]] = []
-
-    for path in sorted(PORTAL_ROOT.rglob("*.md")):
-        front_matter, body = parse_front_matter(path)
-        record_stack = document_stack_profile(front_matter, default_profile="generic")
-        if not should_include_record(record_stack, normalized_stack):
-            continue
-        records.append(
-            {
-                "id": front_matter.get("id", path.stem),
-                "titulo": front_matter.get("titulo", path.stem),
-                "stack_profile": record_stack,
-                "frameworks": front_matter.get("frameworks", []),
-                "tags": front_matter.get("tags", []),
-                "confianca": front_matter.get("confianca_maxima", "desconhecido"),
-                "fonte_tipo": "portal",
-                "texto": body,
-                "relacionados": front_matter.get("relacionados", []),
-                "kb_exemplars": kb_exemplar_list(front_matter),
-            }
-        )
-
-    for path in sorted(SKILLS_ROOT.glob("*/SKILL.md")):
-        text = read_text_file(path)
-        stack_target = "generic"
-        for line in text.splitlines():
-            if line.startswith("Stack target:"):
-                stack_target = line.split(":", 1)[1].strip().lower()
-                break
-        if stack_target not in STACK_CHOICES:
-            stack_target = "generic"
-        if not should_include_record(stack_target, normalized_stack):
-            continue
-        records.append(
-            {
-                "id": path.parent.name,
-                "titulo": path.parent.name,
-                "stack_profile": stack_target,
-                "frameworks": [],
-                "tags": [path.parent.name, "skill"],
-                "confianca": "confirmado",
-                "fonte_tipo": "skill",
-                "texto": text,
-                "relacionados": [],
-                "kb_exemplars": [],
-            }
-        )
-
-    for matrix_stack in STACK_CHOICES:
-        if not should_include_record(matrix_stack, normalized_stack):
-            continue
-        matrix = build_confidence_matrix(matrix_stack)
-        records.append(
-            {
-                "id": f"matriz-confianca-{matrix_stack}",
-                "titulo": f"Matriz de confianca {matrix_stack}",
-                "stack_profile": matrix_stack,
-                "frameworks": [],
-                "tags": ["matriz-confianca", matrix_stack],
-                "confianca": "confirmado",
-                "fonte_tipo": "matrix",
-                "texto": json.dumps(matrix, ensure_ascii=True, indent=2),
-                "relacionados": [],
-                "kb_exemplars": [],
-            }
-        )
-
-    return records
+    return export_workspace_catalog(normalized_stack)["records"]
 
 
 def render_installation_profiles_text(payload: dict[str, Any]) -> str:

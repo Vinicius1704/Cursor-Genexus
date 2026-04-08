@@ -56,6 +56,18 @@ python utilitarios/analyze_externalproject_erp_xpz.py "c:\caminho\ExternalProjec
 python -m unittest testes.test_kb_readonly_tools -v
 ```
 
+## Ultimas melhorias
+
+O pacote mais recente endureceu a base apos a rodada de code review:
+
+- parser de `model.ini` mais confiavel para associar `MODEL` e `DataStores`
+- leitura de XPZ com suporte a encoding declarado no XML
+- wrappers da skill `genexus-xpz-dadoscarga` alinhados com os scripts canonicos da raiz
+- contrato editorial do portal padronizado e coberto por testes de regressao
+
+Resumo desta rodada:
+- [CHANGELOG.md](CHANGELOG.md)
+
 ## Regras importantes
 
 - nao escreva em `C:\KBs\ExternalProject`

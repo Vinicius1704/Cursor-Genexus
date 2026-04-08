@@ -5,6 +5,8 @@ description: Use when the read-only GeneXus KB under analysis is ExternalProject
 
 # ExternalProject KB Adapter
 
+Stack target: k2b
+
 Use this skill as the concrete ExternalProject adapter for the reusable read-only GeneXus analysis workflow.
 
 ## Scope

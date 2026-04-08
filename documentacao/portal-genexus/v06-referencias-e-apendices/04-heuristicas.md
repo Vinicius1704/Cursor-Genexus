@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: atalhos de uso e heuristicas de leitura
 tipo: apendice
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -19,6 +20,7 @@ relacionados:
   - 01-catalogo-fontes.md
   - 02-glossario.md
   - 03-faq.md
+  - ../v07-fundamentos-de-autoria/01-stack-selector-e-perfis.md
 tags:
   - heuristica
   - tabela-rapida
@@ -36,6 +38,9 @@ Este capitulo resume atalhos de classificacao e acao. Ele nao substitui a eviden
 - Se o comportamento parece negocio mas usa trilha K2B ou WWP, trate como hibrido.
 - Se a pergunta e sobre seguranca ou menu, comece no GAM e no K2B juntos.
 - Se a pergunta e sobre extensao segura, procure o ponto documentado pelo framework antes de editar qualquer coisa.
+- Se a KB mostrar `WorkWithPlusDS` e `WWPBaseObjects*`, trate a superficie como `wwp`.
+- Se a KB mostrar `AriesCustom` e `K2BTools Active`, trate a superficie como `k2b`.
+- Se a decisao envolver criacao, escolha o stack antes do objeto.
 
 ## Tabela rapida de acao
 

@@ -1,6 +1,6 @@
-# Cursor-Genexus
+# Cursor-GeneXus
 
-Workspace read-only para estudo, documentacao e analise de KBs e XPZs GeneXus, com portal tecnico em PT-BR, utilitarios de inspecao, skills operacionais e base de referencia sobre GeneXus, GAM, K2BTools e WorkWithPlus. Usa o ExternalProject como caso real para consolidar conhecimento sem alterar a fonte original, com foco em estudo seguro e reutilizacao.
+Workspace read-only para estudo, documentacao e analise de KBs e XPZs GeneXus, com portal tecnico em PT-BR, utilitarios de inspecao, skills operacionais e base de referencia sobre GeneXus, GAM, K2BTools e WorkWithPlus. Usa `ExternalProject` e `ExternalProject` como casos reais para consolidar conhecimento sem alterar as fontes originais, com foco em estudo seguro, segregacao de stack e reutilizacao.
 
 ## Visao geral
 
@@ -18,6 +18,8 @@ O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda 
   - porta de entrada do portal enciclopedico
 - [documentacao/analises/](documentacao/analises)
   - dossies, relatorios e inventarios consolidados
+- [documentacao/analises/2026-04-08-auditoria-completa-do-repositorio.md](documentacao/analises/2026-04-08-auditoria-completa-do-repositorio.md)
+  - auditoria tecnica mais recente do codigo, testes e documentacao
 - [documentacao/guias/](documentacao/guias)
   - playbooks e metodo de trabalho
 - [documentacao/referencias/](documentacao/referencias)
@@ -48,25 +50,30 @@ python utilitarios/inspect_genexus_kb.py "C:\KBs\ExternalProject"
 python utilitarios/search_nav_objects.py "C:\KBs\ExternalProject" --query "WWPedido" --kind wwp --json
 python utilitarios/inspect_xpz.py "c:\caminho\arquivo.xpz"
 python utilitarios/analyze_externalproject_erp_xpz.py "c:\caminho\ExternalProjectErp.xpz"
+python utilitarios/verificar_perfis_genexus.py --json
 ```
 
 ## Verificacao
 
 ```powershell
-python -m unittest testes.test_kb_readonly_tools -v
+python -m unittest discover -s testes -v
 ```
 
 ## Ultimas melhorias
 
-O pacote mais recente endureceu a base apos a rodada de code review:
+O pacote mais recente endureceu a base apos a rodada de code review e da auditoria completa do workspace:
 
 - parser de `model.ini` mais confiavel para associar `MODEL` e `DataStores`
 - leitura de XPZ com suporte a encoding declarado no XML
 - wrappers da skill `genexus-xpz-dadoscarga` alinhados com os scripts canonicos da raiz
 - contrato editorial do portal padronizado e coberto por testes de regressao
+- validacao de caminho do modulo de autoria endurecida contra escapes por prefixo textual
+- catalogo `wwp` corrigido para classificar objetos `*WW` como `workwithplus`
+- curadoria `wwp` reduzida para exemplares ancora e rotas curtas de estudo
 
 Resumo desta rodada:
 - [CHANGELOG.md](CHANGELOG.md)
+- [documentacao/analises/2026-04-08-auditoria-completa-do-repositorio.md](documentacao/analises/2026-04-08-auditoria-completa-do-repositorio.md)
 
 ## Regras importantes
 
@@ -79,3 +86,4 @@ Resumo desta rodada:
 
 O repositorio versiona documentacao, skills, utilitarios, testes e artefatos de referencia selecionados.
 Saidas geradas localmente, temporarios e exports mutaveis ficam ignorados por padrao no Git.
+Em especial, a maior parte de `artefatos/relatorios/` e `artefatos/exportacoes/` deve ser tratada como evidencia local regeneravel, nao como conteudo garantido de um checkout limpo.

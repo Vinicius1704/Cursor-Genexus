@@ -5,6 +5,8 @@ description: Use when you need to classify GeneXus objects and dependencies as K
 
 # GeneXus Framework Triage
 
+Stack target: generic
+
 Use this skill when the main question is, "What framework owns this object or flow?"
 
 ## Purpose
@@ -25,6 +27,10 @@ This skill helps separate framework infrastructure from business logic so the an
   - `documentacao/portal-genexus/README.md`
 - Core reference volume:
   - `documentacao/portal-genexus/v03-frameworks-e-padroes/README.md`
+- Authoring split:
+  - `documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md`
+  - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
+  - `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
 - ExternalProject atlas:
   - `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
 - `documentacao/referencias/genexus-k2b-wwp-gam-fontes.md`
@@ -54,6 +60,7 @@ This skill helps separate framework infrastructure from business logic so the an
 - If the object contains business decisions or domain rules, classify it as business-owned.
 - If the object is custom but deeply dependent on K2BTools, WWP, or GAM, classify it as business-owned with framework wrapping.
 - If the evidence conflicts, keep the classification tentative and say what additional source would settle it.
+- If the object proves the stack, hand authoring guidance over to the matching stack skill.
 
 ## Best practice
 

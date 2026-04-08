@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: jornadas praticas de decisao
 tipo: volume
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -21,6 +22,8 @@ relacionados:
   - 03-customizacao-pattern.md
   - 04-apis-dadoscarga.md
   - 05-quando-abrir-o-que.md
+  - ../v08-trilha-k2btools/README.md
+  - ../v09-trilha-workwithplus/README.md
 tags:
   - casos-guiados
   - decisao
@@ -46,4 +49,5 @@ Aqui a pergunta nao e "o que existe", mas "o que eu faco com isso".
 - Se a pergunta e operacional, comece aqui.
 - Se a pergunta e de interpretacao do framework, confira o v03 depois.
 - Se a pergunta e de fonte, faca a ponte com o v06.
+- Se a pergunta tiver resposta diferente em `k2b` e `wwp`, use este volume apenas para escolher a trilha e entao desca para v08 ou v09.
 

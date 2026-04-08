@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: C:\\KBs\\ExternalProject
 escopo: interpretacao de frameworks e padroes gerados
 tipo: volume
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -19,6 +20,9 @@ relacionados:
   - ../README.md
   - ../v01-fundamentos/README.md
   - ../v02-atlas-externalproject-erp/README.md
+  - ../v07-fundamentos-de-autoria/README.md
+  - ../v08-trilha-k2btools/README.md
+  - ../v09-trilha-workwithplus/README.md
 tags:
   - frameworks
   - padroes
@@ -53,4 +57,5 @@ Para cada framework principal, o portal cruza:
 
 - Use este volume sempre que a pergunta for "isso parece K2B, WWP, GAM ou custom?".
 - Se o problema for decisao concreta de manutencao, continue para o v05.
+- Se a pergunta virar "como criar", desvie para o v07 e depois para a trilha de stack correta.
 

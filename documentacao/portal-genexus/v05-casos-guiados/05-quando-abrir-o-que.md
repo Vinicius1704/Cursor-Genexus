@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: jornada guiada de decisao de fonte
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -18,6 +19,9 @@ confianca_maxima: confirmado
 relacionados:
   - 01-menu-permissoes.md
   - 04-apis-dadoscarga.md
+  - ../v07-fundamentos-de-autoria/README.md
+  - ../v08-trilha-k2btools/README.md
+  - ../v09-trilha-workwithplus/README.md
 tags:
   - fontes
   - decisao
@@ -35,6 +39,8 @@ Este caso guiado encurta a decisao de fonte. Ele existe para evitar abrir camada
 - Abra a KB quando a pergunta for sobre configuracao, navegacao, recursos e sinais da instancia local.
 - Abra o XPZ quando a pergunta for sobre conteudo exportado ou detalhe de um objeto carregado no pacote.
 - Abra a documentacao oficial quando a pergunta for sobre o comportamento esperado do framework.
+- Abra o v07 quando a pergunta for sobre criar algo e o stack ainda nao estiver definido.
+- Abra o v08 ou v09 quando a pergunta for de autoria e a KB ja tiver confirmado `k2b` ou `wwp`.
 
 ## Sinais de escolha
 

@@ -5,6 +5,8 @@ description: Use when analyzing GeneXus KB directories, XPZ exports, or generate
 
 # GeneXus KB Read-Only Analysis
 
+Stack target: generic
+
 Use this skill when the task is to understand, explain, or triage a GeneXus KB, XPZ, or related export without editing the source material.
 
 ## Core rule
@@ -13,6 +15,8 @@ Use this skill when the task is to understand, explain, or triage a GeneXus KB, 
 - Never write into the KB source directory.
 - Use the current workspace as the only writable area.
 - If the user points at `C:\KBs\ExternalProject`, read from it only.
+- If the user points at `C:\KBs\ExternalProject`, read from it only.
+- Do not create or modify anything under `C:\KBs\ExternalProject`.
 - Do not create or modify anything under `C:\KBs\ExternalProject`.
 
 ## Primary references
@@ -20,9 +24,13 @@ Use this skill when the task is to understand, explain, or triage a GeneXus KB, 
 - Portal central:
   - `documentacao/portal-genexus/README.md`
 - Read first, in order:
+  - `documentacao/portal-genexus/v07-fundamentos-de-autoria/01-stack-selector-e-perfis.md`
   - `documentacao/portal-genexus/v01-fundamentos/README.md`
   - `documentacao/portal-genexus/v03-frameworks-e-padroes/README.md`
   - `documentacao/portal-genexus/v04-operacao-e-diagnostico/README.md`
+- Authoring split:
+  - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
+  - `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
 - ExternalProject study case:
   - `documentacao/portal-genexus/v02-atlas-externalproject-erp/README.md`
 - Guided cases and appendix:
@@ -50,6 +58,7 @@ Use this skill when the task is to understand, explain, or triage a GeneXus KB, 
 5. Separate framework-owned objects from custom business objects.
 6. If the request touches menus, permissions, or GAM, pair this skill with `genexus-menu-security`.
 7. If the request needs framework classification, pair this skill with `genexus-framework-triage`.
+8. If the request turns into authoring guidance, route through `genexus-stack-selector` first.
 
 ## What to extract first
 

@@ -1,10 +1,11 @@
 ---
 id: portal-genexus-readonly
 titulo: Portal Enciclopedico Read-Only para GeneXus, GAM, K2BTools e WorkWithPlus
-data_referencia: 2026-04-07
+data_referencia: 2026-04-08
 snapshot: ExternalProject
 escopo: portal central de consulta e estudo em PT-BR
 tipo: portal
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -23,6 +24,9 @@ relacionados:
   - v04-operacao-e-diagnostico/README.md
   - v05-casos-guiados/README.md
   - v06-referencias-e-apendices/README.md
+  - v07-fundamentos-de-autoria/README.md
+  - v08-trilha-k2btools/README.md
+  - v09-trilha-workwithplus/README.md
 tags:
   - portal
   - kb-readonly
@@ -38,21 +42,36 @@ Ele nao substitui os artefatos originais; ele cria uma camada de navegacao, deci
 
 O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferramenta, e quando confiar em um sinal local, em uma fonte oficial ou em um caso da comunidade.
 
+Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/analises/`, com destaque para `2026-04-08-auditoria-completa-do-repositorio.md`.
+
 ## Regras do portal
 
+- `C:\KBs\ExternalProject` continua intocavel para escrita.
 - `C:\KBs\ExternalProject` continua intocavel para escrita.
 - Todo o material novo vive no workspace atual.
 - Cada pagina deve separar fato, inferencia e limite.
 - A classificacao deve usar `confirmado`, `sinal forte`, `sinal fraco` ou `desconhecido`.
 - As fontes externas ficam sempre separadas em `oficial`, `pratica validada` e `comunidade`.
+- Toda orientacao de autoria deve declarar a trilha: `generic`, `k2b` ou `wwp`.
+- `K2BTools` e `WorkWithPlus` nao devem ser misturados na mesma receita, laboratorio ou validacao.
 
 ## Mapa de leitura
 
 1. Comece pelos fundamentos e pela disciplina de evidencias.
 2. Passe pelo atlas do ExternalProject para entender o que esta na KB real.
 3. Leia os volumes de framework para reconhecer padroes gerados e convencoes.
-4. Use a metade operacional quando precisar decidir, diagnosticar ou orientar uma acao.
-5. Feche nos apendices quando precisar de fontes, glossario ou atalho de consulta.
+4. Use o v07 quando a pergunta for "como criar" e ainda nao houver stack definido.
+5. Entre no v08 para a trilha `k2b` e no v09 para a trilha `wwp`.
+6. Use a metade operacional quando precisar decidir, diagnosticar ou orientar uma acao.
+7. Feche nos apendices quando precisar de fontes, glossario ou atalho de consulta.
+
+## Rotas rapidas por tarefa
+
+- Quero escolher a trilha certa: [v07 - Fundamentos de autoria](v07-fundamentos-de-autoria/README.md)
+- Quero criar com K2BTools: [v08 - Trilha K2BTools](v08-trilha-k2btools/README.md)
+- Quero criar com WorkWithPlus: [v09 - Trilha WorkWithPlus](v09-trilha-workwithplus/README.md)
+- Quero validar se um objeto e `k2b`, `wwp` ou `generic`: [v03 - Frameworks e padroes](v03-frameworks-e-padroes/README.md)
+- Quero decidir entre KB, XPZ e docs oficiais: [v05 - Casos guiados](v05-casos-guiados/README.md)
 
 ## Volumes existentes e novos
 
@@ -64,6 +83,9 @@ O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferrament
 | v04 - Operacao e diagnostico | novo | matrizes e leitura operacional | [README do volume](v04-operacao-e-diagnostico/README.md) |
 | v05 - Casos guiados | novo | cenarios prontos de decisao | [README do volume](v05-casos-guiados/README.md) |
 | v06 - Referencias e apendices | novo | catalogo de fontes e atalho de consulta | [README do volume](v06-referencias-e-apendices/README.md) |
+| v07 - Fundamentos de autoria | novo | base neutra de criacao e selecao de stack | [README do volume](v07-fundamentos-de-autoria/README.md) |
+| v08 - Trilha K2BTools | novo | autoria e validacao em `ExternalProject` + K2B | [README do volume](v08-trilha-k2btools/README.md) |
+| v09 - Trilha WorkWithPlus | novo | autoria e validacao em `ExternalProject` + WWP | [README do volume](v09-trilha-workwithplus/README.md) |
 
 ## Como este portal conversa com o restante do workspace
 
@@ -72,10 +94,12 @@ O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferrament
 - As referencias em `documentacao/referencias/` sao a ponte para fontes externas.
 - Os utilitarios em `utilitarios/` produzem evidencias reproduziveis.
 - As skills em `habilidades-em-preparacao/` continuam como a camada de uso operacional, mesmo que o portal seja a porta de entrada humana.
+- `artefatos/relatorios/` guarda saidas locais regeneraveis; apenas um subconjunto muito pequeno e versionado no Git.
 
 ## Uso pratico
 
 - Para entender o projeto rapido, leia primeiro o v04 e o v05.
 - Para justificar uma conclusao, volte ao v02 e ao v06.
 - Para explicar um comportamento de framework, ancore a resposta em v03 e nas fontes oficiais.
+- Para orientar criacao de objetos, comece sempre em v07 e so depois escolha v08 ou v09.
 

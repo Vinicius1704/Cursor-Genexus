@@ -5,6 +5,8 @@ description: Use when analyzing GeneXus menus, startup flows, permissions, roles
 
 # GeneXus Menu and Security Analysis
 
+Stack target: k2b
+
 Use this skill when the request is about menus, access control, startup wiring, or visible versus hidden functionality.
 
 ## Core rule
@@ -19,6 +21,9 @@ Use this skill when the request is about menus, access control, startup wiring, 
   - `documentacao/portal-genexus/README.md`
 - Operational security volume:
   - `documentacao/portal-genexus/v05-casos-guiados/README.md`
+- K2B track:
+  - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
+  - `documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md`
 - Foundations and triage volumes:
   - `documentacao/portal-genexus/v01-fundamentos/README.md`
   - `documentacao/portal-genexus/v03-frameworks-e-padroes/README.md`
@@ -74,3 +79,4 @@ python utilitarios/search_nav_objects.py "<kb_dir>" --query "Menu" --kind gam --
 - Use `genexus-kb-readonly` for the broader read-only KB workflow.
 - Use `genexus-framework-triage` to separate K2BTools, WWP, and GAM responsibilities before drawing conclusions.
 - For ExternalProject-specific analysis, also use `externalproject-erp-kb-adapter`.
+- For authoring requests in this area, prefer `genexus-k2b-menu-and-security`.

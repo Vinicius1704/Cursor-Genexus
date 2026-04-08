@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: jornada guiada para classificar objetos gerados ou custom
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - k2btools
@@ -17,6 +18,9 @@ fontes_principais:
 confianca_maxima: confirmado
 relacionados:
   - 03-customizacao-pattern.md
+  - ../v07-fundamentos-de-autoria/01-stack-selector-e-perfis.md
+  - ../v08-trilha-k2btools/01-k2b-authoring.md
+  - ../v09-trilha-workwithplus/01-wwp-authoring.md
 tags:
   - classificacao
   - gerado
@@ -48,6 +52,8 @@ Se o objeto nao entra nessas familias, mas referencia essas camadas, ele tende a
 - `K2BTools.Notifications.*` e `K2BTools.Comments.*` indicam trilha K2B.
 - `K2BFSG.*` normalmente aponta para orquestracao.
 - `MenuGeneral`, `Menu`, `EntityManagerMenu` aparecem como custom com convivio de padrao.
+- `WWPBaseObjects.*`, `WorkWithPlus.DynamicForms.*`, `PessoaWW` e `SolicitacaoServicoWW` indicam trilha WWP.
+- `GAMWW*` costuma ser GAM operando dentro do ecossistema WWP, nao K2B.
 
 ## Uso pratico
 
@@ -56,4 +62,9 @@ Fale sempre em termos de:
 - `sinal forte`
 - `sinal fraco`
 - `desconhecido`
+
+Depois de classificar:
+- se for `k2b`, siga para o v08
+- se for `wwp`, siga para o v09
+- se ainda nao houver stack claro, fique no v07
 

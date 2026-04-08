@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: catalogos, glossario e apoio de consulta
 tipo: volume
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -19,6 +20,9 @@ relacionados:
   - 02-glossario.md
   - 03-faq.md
   - 04-heuristicas.md
+  - ../v07-fundamentos-de-autoria/README.md
+  - ../v08-trilha-k2btools/README.md
+  - ../v09-trilha-workwithplus/README.md
 tags:
   - referencias
   - apendices
@@ -42,4 +46,5 @@ Ele liga fontes, termos, perguntas recorrentes e heuristicas de uso com foco em 
 
 - Use este volume como fechamento rapido para consulta de termos, fontes e respostas repetidas.
 - Quando uma pagina do portal citar regra externa ou conceito curto, este e o volume de apoio imediato.
+- Ao montar uma resposta operacional, confirme aqui se a fonte e oficial, pratica validada do fornecedor ou comunidade.
 

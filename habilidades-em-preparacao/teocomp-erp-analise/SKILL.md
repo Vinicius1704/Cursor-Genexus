@@ -5,6 +5,8 @@ description: Use when working on the ExternalProject GeneXus KB or XPZ inside th
 
 # ExternalProject KB Analysis
 
+Stack target: k2b
+
 Use this skill when the task is about understanding, explaining, querying, or safely preparing changes for the ExternalProject GeneXus knowledge base or its exported artifacts inside the `Cursor-GeneXus` workspace.
 
 ## Core rule
@@ -24,6 +26,7 @@ Use this skill when the task is about understanding, explaining, querying, or sa
   - `documentacao/portal-genexus/v04-operacao-e-diagnostico/README.md`
   - `documentacao/portal-genexus/v05-casos-guiados/README.md`
   - `documentacao/portal-genexus/v06-referencias-e-apendices/README.md`
+  - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
 - Dossier:
   - `documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md`
 - Generated KB report:
@@ -125,6 +128,7 @@ python utilitarios/analyze_externalproject_erp_xpz.py "c:\Users\Win11\Desktop\Ex
 - Treat `WW*`, `ExportWW*`, `ReportWW*`, and `WWPBaseObjects` as the WorkWithPlus slice.
 - For permissions or menu requests, inspect `GenericLoadRoutine`, `K2BFSG.FastStartGAMMenu`, `K2BListAllStaticMenus`, and `K2BListAllMenusInitializations` together.
 - When an object is classified as custom but has K2B or WWP signals, interpret it as a business object wrapped by patterns, not as a pure framework artifact.
+- For authoring guidance, treat this KB as the `k2b` study case even when `WW*` surfaces appear.
 
 ## Companion skills
 
@@ -132,3 +136,4 @@ python utilitarios/analyze_externalproject_erp_xpz.py "c:\Users\Win11\Desktop\Ex
 - `habilidades-em-preparacao/genexus-framework-triage/SKILL.md`
 - `habilidades-em-preparacao/genexus-menu-security/SKILL.md`
 - `habilidades-em-preparacao/externalproject-erp-kb-adapter/SKILL.md`
+- `habilidades-em-preparacao/genexus-k2b-authoring/SKILL.md`

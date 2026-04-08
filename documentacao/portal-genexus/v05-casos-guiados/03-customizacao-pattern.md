@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: jornada guiada de extensao segura
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - k2btools
   - workwithplus
@@ -16,6 +17,8 @@ fontes_principais:
 confianca_maxima: confirmado
 relacionados:
   - 02-classificacao-objeto.md
+  - ../v08-trilha-k2btools/01-k2b-authoring.md
+  - ../v09-trilha-workwithplus/01-wwp-authoring.md
 tags:
   - pattern
   - customizacao
@@ -32,6 +35,7 @@ Este caso guiado existe para proteger a manutencao: primeiro identificar a front
 
 Se o framework gerou o objeto, a extensao correta e no ponto de extensibilidade do framework, nao em uma copia manual do gerado.
 Isso vale ainda mais para K2BTools e WorkWithPlus, onde a compatibilidade do padrao depende da manutencao pelo proprio pattern.
+Isso tambem vale para a escolha da instalacao: extensao `k2b` so no laboratorio `k2b`, extensao `wwp` so no laboratorio `wwp`.
 
 ## Onde olhar antes de editar
 
@@ -51,4 +55,5 @@ Isso vale ainda mais para K2BTools e WorkWithPlus, onde a compatibilidade do pad
 
 Se a customizacao pode ser feita sem desligar o pattern, prefira isso.
 Se o ajuste exige sair do pattern, documente a ruptura explicitamente e mantenha o motivo visivel.
+Se houver duvida sobre qual pattern esta no controle, volte ao selector do v07 antes de editar qualquer coisa.
 

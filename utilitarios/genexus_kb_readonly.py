@@ -267,6 +267,7 @@ def classify_navigation_object(name: str, navigation_path: str) -> tuple[list[st
 
     if (
         lower_name.startswith("ww")
+        or lower_name.endswith("ww")
         or lower_name.startswith("exportww")
         or lower_name.startswith("reportww")
         or "wwpbaseobjects" in lower_name

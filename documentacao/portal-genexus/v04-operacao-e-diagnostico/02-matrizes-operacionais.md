@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: matrizes de decisao para leitura e diagnostico
 tipo: capitulo
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -19,6 +20,9 @@ confianca_maxima: confirmado
 relacionados:
   - 01-ponto-de-partida.md
   - 03-troubleshooting.md
+  - ../v07-fundamentos-de-autoria/01-stack-selector-e-perfis.md
+  - ../v08-trilha-k2btools/README.md
+  - ../v09-trilha-workwithplus/README.md
 tags:
   - matriz
   - diagnostico
@@ -39,6 +43,14 @@ Este capitulo concentra as matrizes de decisao do portal. Ele existe para reduzi
 | Estrutura de objeto e familia | Sinais fortes via `nav_objs.xml` | Complementa o export | Nao confirma a instancia local |
 | Comportamento gerado pelo framework | Indicios locais e de nomes | Pode revelar fonte interna | Define a regra esperada |
 | Decisao de extensao | Ajuda a localizar o ponto | Mostra o objeto fonte | Diz o limite correto do padrao |
+
+## Generic vs K2B vs WWP
+
+| Sinal principal | Trilha recomendada | Nao misturar com |
+| --- | --- | --- |
+| sem pattern confirmado | `generic` | receitas especificas de stack |
+| `AriesCustom`, `K2BTools Active`, `K2BFSG*`, `K2BListAll*` | `k2b` | instalacao `GeneXus18` com WWP |
+| `WorkWithPlusDS`, `WWPBaseObjects*`, `DynamicForms*`, `GAMWW*` | `wwp` | instalacao `Genexus U14 K2B Tools` |
 
 ## Gerado vs customizado
 
@@ -68,6 +80,7 @@ Este capitulo concentra as matrizes de decisao do portal. Ele existe para reduzi
 | rastreio de export XPZ | `inspect_xpz.py` | `analyze_externalproject_erp_xpz.py` |
 | resposta explicativa com contexto | leitura manual dos dossies | docs oficiais |
 | decisao de extensao ou manutencao | skill + portal | verificacao no XPZ ou KB |
+| escolha de stack | `catalogar_objetos_autoria.py` + v07 | v08 ou v09 |
 
 ## Regra de ouro
 

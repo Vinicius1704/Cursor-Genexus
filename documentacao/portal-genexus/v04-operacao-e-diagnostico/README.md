@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: leitura operacional, decisao e troubleshooting
 tipo: volume
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -19,6 +20,9 @@ relacionados:
   - 01-ponto-de-partida.md
   - 02-matrizes-operacionais.md
   - 03-troubleshooting.md
+  - ../v07-fundamentos-de-autoria/README.md
+  - ../v08-trilha-k2btools/README.md
+  - ../v09-trilha-workwithplus/README.md
 tags:
   - operacao
   - diagnostico
@@ -52,4 +56,5 @@ Ele transforma os sinais do ExternalProject em rotas de leitura e em matrizes de
 - Use `search_nav_objects.py` quando o problema for nome, familia ou caminho de navegacao.
 - Use `inspect_xpz.py` quando o foco for o export do XPZ e sua superficie de objetos.
 - Use o playbook quando a pergunta for "como ler sem mexer".
+- Use `catalogar_objetos_autoria.py` e `montar_matriz_confianca.py` quando a pergunta for de autoria com separacao por stack.
 

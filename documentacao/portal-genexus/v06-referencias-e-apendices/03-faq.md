@@ -5,6 +5,7 @@ data_referencia: 2026-04-07
 snapshot: ExternalProject
 escopo: perguntas recorrentes e respostas curtas
 tipo: apendice
+stack_profile: generic
 frameworks:
   - genexus
   - gam
@@ -17,6 +18,7 @@ fontes_principais:
 confianca_maxima: confirmado
 relacionados:
   - 04-heuristicas.md
+  - ../v07-fundamentos-de-autoria/README.md
 tags:
   - faq
   - perguntas
@@ -39,6 +41,11 @@ Quando a pergunta for sobre nome, familia, caminho de navegacao ou cobertura de 
 ## Quando usar o XPZ?
 
 Quando a resposta depende do export, da origem do objeto ou da superficie que saiu da KB.
+
+## Quando escolher `k2b` ou `wwp`?
+
+Use `k2b` quando a KB apontar para `AriesCustom`, `K2BTools Active` ou objetos `K2BFSG*`.
+Use `wwp` quando a KB apontar para `WorkWithPlusDS`, `WWPBaseObjects*`, `DynamicForms*` ou `GAMWW*`.
 
 ## Quando confiar em `WW*`?
 

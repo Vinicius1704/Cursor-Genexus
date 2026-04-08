@@ -10,6 +10,23 @@ Ele existe para manter portal, skills, catalogos e corpus coerentes para humanos
 - `documentacao/portal-genexus/**/*.md`
 - `habilidades-em-preparacao/*/SKILL.md`
 - catalogos e matrizes exportados por `utilitarios/`
+- saidas publicas geradas por utilitarios, incluindo stdout, JSON e Markdown versionado
+
+## Contrato de privacidade
+
+A anonimização do workspace vale para toda a superficie publica do projeto.
+
+Regras obrigatorias:
+
+- clientes devem aparecer apenas como `ExternalProject` e `ExternalProject`
+- documentacao versionada nao deve expor nomes reais, caminhos reais de KB ou identificadores confidenciais
+- codigo versionado e fixtures de teste nao devem reintroduzir identidades reais
+- stdout e JSON gerado por utilitarios devem publicar apenas aliases e rotulos sanitizados
+- qualquer mapeamento para diretorios reais locais deve acontecer so por variavel de ambiente ou configuracao privada de execucao
+
+Regra pratica:
+
+- se um dado so existe para a maquina local funcionar, ele nao deve virar conteudo publicado do workspace
 
 ## Contrato das skills
 
@@ -32,7 +49,7 @@ Enums controlados:
 
 - `stack_profile`: `generic`, `k2b`, `wwp`
 - `skill_type`: `triage`, `analysis`, `adapter`, `authoring`, `validation`, `orchestration`
-- `kb_scope`: `generic`, `externalproject-erp`, `externalproject`, `xpz`
+- `kb_scope`: `generic`, `external-project`, `externalproject`, `xpz`
 - `frameworks`: `genexus`, `gam`, `k2btools`, `workwithplus`
 - `maturidade`: `seed`, `operational`, `audited`
 
@@ -74,7 +91,7 @@ Regra de coerencia por volume:
 ## Como criar uma nova skill
 
 1. Escolha o `stack_profile`, `skill_type` e `kb_scope` antes de escrever o corpo.
-2. Preencha todo o front matter com referencias locais reais.
+2. Preencha todo o front matter com referencias locais resolviveis e rotulos publicos sanitizados.
 3. Escreva as sete secoes obrigatorias.
 4. Defina `relacionados` com as skills e docs que participam do handoff.
 5. Rode `python utilitarios/validar_contratos_workspace.py --json`.

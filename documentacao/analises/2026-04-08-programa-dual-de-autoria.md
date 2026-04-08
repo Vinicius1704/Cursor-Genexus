@@ -14,8 +14,8 @@ A restricao estrutural do projeto continua valendo: `K2BTools` e `WorkWithPlus` 
 
 - Perfis locais confirmados pelo comando `python utilitarios\verificar_perfis_genexus.py --json`
 - Catalogo `k2b` regenerado em:
-  - `documentacao/analises/2026-04-08-externalproject-erp-autoria-k2b.md`
-  - `artefatos/relatorios/externalproject-erp-autoria-k2b.json` (saida local ignorada pelo Git)
+  - `documentacao/analises/2026-04-08-external-project-autoria-k2b.md`
+  - `artefatos/relatorios/external-project-autoria-k2b.json` (saida local ignorada pelo Git)
 - Catalogo `wwp` regenerado em:
   - `documentacao/analises/2026-04-08-externalproject-autoria-wwp.md`
   - `artefatos/relatorios/externalproject-autoria-wwp.json` (saida local ignorada pelo Git)
@@ -98,5 +98,5 @@ O perfil `generic` segue existindo como area neutra de treinamento conceitual, m
 1. `documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md`
 2. `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
 3. `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
-4. `documentacao/analises/2026-04-08-externalproject-erp-autoria-k2b.md`
+4. `documentacao/analises/2026-04-08-external-project-autoria-k2b.md`
 5. `documentacao/analises/2026-04-08-externalproject-autoria-wwp.md`

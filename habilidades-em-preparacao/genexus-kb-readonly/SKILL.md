@@ -20,7 +20,7 @@ fontes_principais:
 relacionados:
   - ../genexus-framework-triage/SKILL.md
   - ../genexus-menu-security/SKILL.md
-  - ../externalproject-erp-kb-adapter/SKILL.md
+  - ../external-project-kb-adapter/SKILL.md
   - ../externalproject-kb-adapter/SKILL.md
 maturidade: audited
 tags:
@@ -73,4 +73,4 @@ Use this skill when the task is to understand, explain, inspect, or triage a KB,
 
 - Route to `genexus-framework-triage` for ownership classification.
 - Route to `genexus-menu-security` when access or menus are central.
-- Route to `externalproject-erp-kb-adapter` or `externalproject-kb-adapter` when the KB is known.
+- Route to `external-project-kb-adapter` or `externalproject-kb-adapter` when the KB is known.

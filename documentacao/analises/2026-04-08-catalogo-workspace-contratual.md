@@ -17,10 +17,10 @@
 - `portal` | `v01-modelo-de-evidencia` | Modelo de evidencia para estudo read-only da KB
 - `portal` | `v01-leitura-arquivos-base` | Leitura dos arquivos-base da KB
 - `portal` | `v01-fundamentos-readonly` | Fundamentos de leitura read-only da KB GeneXus
-- `portal` | `v02-perfil-geral-externalproject-erp` | Perfil geral do ExternalProject
+- `portal` | `v02-perfil-geral-external-project` | Perfil geral do ExternalProject
 - `portal` | `v02-menu-seguranca-gam` | Menu, seguranca e GAM no ExternalProject
 - `portal` | `v02-hotspots-familias` | Hotspots e familias funcionais do ExternalProject
-- `portal` | `v02-atlas-externalproject-erp` | Atlas do ExternalProject em modo read-only
+- `portal` | `v02-atlas-external-project` | Atlas do ExternalProject em modo read-only
 - `portal` | `v03-genexus-gam` | GeneXus e GAM como base de leitura do portal
 - `portal` | `v03-k2btools-aries` | K2BTools e Aries no ExternalProject
 - `portal` | `v03-workwithplus` | WorkWithPlus no ExternalProject
@@ -55,13 +55,13 @@ Handoff: genexus-authoring-foundations, genexus-screen-authoring, genexus-xpz-da
 - `skill` | `genexus-framework-triage` | GeneXus Framework Triage
 Handoff: genexus-kb-readonly, genexus-menu-security, genexus-stack-selector
 - `skill` | `genexus-kb-readonly` | GeneXus KB Read-Only Analysis
-Handoff: genexus-framework-triage, genexus-menu-security, externalproject-erp-kb-adapter, externalproject-kb-adapter
+Handoff: genexus-framework-triage, genexus-menu-security, external-project-kb-adapter, externalproject-kb-adapter
 - `skill` | `genexus-procedure-and-api` | GeneXus Procedure and API
 Handoff: genexus-authoring-foundations, genexus-transaction-and-bc, genexus-validation-and-gxtest
 - `skill` | `genexus-screen-authoring` | GeneXus Screen Authoring
 Handoff: genexus-stack-selector, genexus-k2b-authoring, genexus-wwp-authoring
 - `skill` | `genexus-stack-selector` | GeneXus Stack Selector
-Handoff: genexus-authoring-foundations, genexus-k2b-authoring, genexus-wwp-authoring, externalproject-kb-adapter, externalproject-erp-kb-adapter
+Handoff: genexus-authoring-foundations, genexus-k2b-authoring, genexus-wwp-authoring, externalproject-kb-adapter, external-project-kb-adapter
 - `skill` | `genexus-transaction-and-bc` | GeneXus Transaction and BC
 Handoff: genexus-authoring-foundations, genexus-procedure-and-api, genexus-validation-and-gxtest
 - `skill` | `genexus-validation-and-gxtest` | GeneXus Validation and GXtest
@@ -74,18 +74,18 @@ Handoff: genexus-stack-selector, genexus-k2b-authoring, genexus-wwp-authoring
 - `portal` | `v08-k2b-menu-e-security` | Menu, seguranca e GAM com K2B
 - `portal` | `v08-laboratorio-k2b-e-segregacao` | Laboratorio K2B e segregacao
 - `portal` | `v08-trilha-k2btools` | Trilha K2BTools
+- `skill` | `external-project-analise` | ExternalProject KB Analysis
+Handoff: genexus-kb-readonly, external-project-kb-adapter, genexus-framework-triage, genexus-k2b-authoring
+- `skill` | `external-project-kb-adapter` | ExternalProject KB Adapter
+Handoff: genexus-kb-readonly, genexus-framework-triage, genexus-menu-security, external-project-analise
 - `skill` | `genexus-k2b-authoring` | GeneXus K2B Authoring
-Handoff: genexus-stack-selector, externalproject-erp-kb-adapter, genexus-k2b-menu-and-security, genexus-validation-and-gxtest
+Handoff: genexus-stack-selector, external-project-kb-adapter, genexus-k2b-menu-and-security, genexus-validation-and-gxtest
 - `skill` | `genexus-k2b-menu-and-security` | GeneXus K2B Menu and Security
-Handoff: genexus-menu-security, externalproject-erp-kb-adapter, genexus-validation-and-gxtest
+Handoff: genexus-menu-security, external-project-kb-adapter, genexus-validation-and-gxtest
 - `skill` | `genexus-menu-security` | GeneXus Menu and Security Analysis
-Handoff: genexus-kb-readonly, genexus-framework-triage, externalproject-erp-kb-adapter, genexus-k2b-menu-and-security
+Handoff: genexus-kb-readonly, genexus-framework-triage, external-project-kb-adapter, genexus-k2b-menu-and-security
 - `skill` | `genexus-xpz-dadoscarga` | GeneXus XPZ and GenericLoadRoutine
-Handoff: genexus-kb-readonly, genexus-menu-security, externalproject-erp-kb-adapter
-- `skill` | `externalproject-erp-analise` | ExternalProject KB Analysis
-Handoff: genexus-kb-readonly, externalproject-erp-kb-adapter, genexus-framework-triage, genexus-k2b-authoring
-- `skill` | `externalproject-erp-kb-adapter` | ExternalProject KB Adapter
-Handoff: genexus-kb-readonly, genexus-framework-triage, genexus-menu-security, externalproject-erp-analise
+Handoff: genexus-kb-readonly, genexus-menu-security, external-project-kb-adapter
 - `matrix` | `matriz-confianca-k2b` | Matriz de confianca k2b
 
 ## Stack `wwp`
@@ -99,10 +99,10 @@ Handoff: genexus-kb-readonly, genexus-framework-triage, genexus-menu-security, e
 - `portal` | `v09-wwp-base-objects-notificacoes-colaboracao` | Base objects, notificacoes e colaboracao
 - `portal` | `v09-wwp-laboratorio-e-segregacao` | Laboratorio WWP e segregacao
 - `portal` | `v09-trilha-workwithplus` | Trilha WorkWithPlus
+- `skill` | `externalproject-kb-adapter` | ExternalProject KB Adapter
+Handoff: genexus-kb-readonly, genexus-wwp-authoring, genexus-wwp-prompts-and-dynamic-forms
 - `skill` | `genexus-wwp-authoring` | GeneXus WorkWithPlus Authoring
 Handoff: genexus-stack-selector, externalproject-kb-adapter, genexus-wwp-prompts-and-dynamic-forms, genexus-validation-and-gxtest
 - `skill` | `genexus-wwp-prompts-and-dynamic-forms` | GeneXus WWP Prompts and Dynamic Forms
 Handoff: genexus-wwp-authoring, externalproject-kb-adapter, genexus-validation-and-gxtest
-- `skill` | `externalproject-kb-adapter` | ExternalProject KB Adapter
-Handoff: genexus-kb-readonly, genexus-wwp-authoring, genexus-wwp-prompts-and-dynamic-forms
 - `matrix` | `matriz-confianca-wwp` | Matriz de confianca wwp

@@ -14,6 +14,7 @@ try:
         inspect_kb,
         parse_navigation_index,
         read_text_file,
+        resolve_kb_target,
         validate_safe_output_path,
         write_output_file,
     )
@@ -24,6 +25,7 @@ except ImportError:
         inspect_kb,
         parse_navigation_index,
         read_text_file,
+        resolve_kb_target,
         validate_safe_output_path,
         write_output_file,
     )
@@ -520,10 +522,10 @@ def collect_candidate_entries(entries: list[dict[str, Any]], stack_profile: str)
     return fallback[:12]
 
 
-def catalog_authoring_objects(kb_dir: Path, stack_profile: str) -> dict[str, Any]:
+def catalog_authoring_objects(kb_dir: Path, stack_profile: str, *, display_kb_directory: str | None = None) -> dict[str, Any]:
     normalized_stack = normalize_stack_profile(stack_profile)
     kb_dir = ensure_kb_directory(kb_dir)
-    report = inspect_kb(kb_dir)
+    report = inspect_kb(kb_dir, display_kb_directory=display_kb_directory)
     validate_stack_compatibility(report, normalized_stack)
     navigation_entries = parse_navigation_index(kb_dir, warnings=[])
     candidate_entries = collect_candidate_entries(navigation_entries, normalized_stack)
@@ -535,7 +537,7 @@ def catalog_authoring_objects(kb_dir: Path, stack_profile: str) -> dict[str, Any
         warnings.append("GenericLoadRoutine nao apareceu em nav_objs.xml; use o dossie do projeto como evidencia complementar.")
 
     return {
-        "kb_directory": str(kb_dir),
+        "kb_directory": display_kb_directory or str(kb_dir),
         "stack_profile": normalized_stack,
         "genexus_version": report["genexus_version"],
         "candidate_exemplars": candidate_exemplars,
@@ -740,11 +742,16 @@ def profiles_main(argv: list[str] | None = None) -> int:
 def catalog_main(argv: list[str] | None = None) -> int:
     parser = parse_catalog_parser()
     args = parser.parse_args(argv)
-    payload = catalog_authoring_objects(Path(args.kb_dir), args.stack)
+    kb_target = resolve_kb_target(Path(args.kb_dir))
+    payload = catalog_authoring_objects(
+        kb_target.actual_path,
+        args.stack,
+        display_kb_directory=kb_target.display_path,
+    )
     if args.json_out:
-        write_output_file(Path(args.kb_dir), Path(args.json_out), json.dumps(payload, indent=2, ensure_ascii=True))
+        write_output_file(kb_target.actual_path, Path(args.json_out), json.dumps(payload, indent=2, ensure_ascii=True))
     if args.md_out:
-        write_output_file(Path(args.kb_dir), Path(args.md_out), render_authoring_catalog_markdown(payload))
+        write_output_file(kb_target.actual_path, Path(args.md_out), render_authoring_catalog_markdown(payload))
     print(json.dumps(payload, indent=2, ensure_ascii=True))
     return 0
 

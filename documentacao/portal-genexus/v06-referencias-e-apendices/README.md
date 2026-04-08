@@ -13,7 +13,7 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - 01-catalogo-fontes.md

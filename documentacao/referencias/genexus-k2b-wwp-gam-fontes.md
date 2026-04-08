@@ -35,5 +35,5 @@ Este arquivo reúne as fontes externas usadas como base para interpretar a KB em
 ## Amarração com a KB local
 
 - `model.ini` mostra `K2BToolsStatus=Active`, recursos `K2BEntityServices` e `K2BMenu`, além de sinalizadores ligados a `GAM`.
-- `GXRESTSPC\ExternalProjectErp` mostra serviços com e sem `HasGAM`, o que ajuda a distinguir integração de segurança de endpoints puramente funcionais.
+- `GXRESTSPC\ExternalProject` mostra serviços com e sem `HasGAM`, o que ajuda a distinguir integração de segurança de endpoints puramente funcionais.
 - `SDTMenu` e `SDTPermissao` indicam que menu e permissão foram modelados com nomes e campos ligados ao GAM.

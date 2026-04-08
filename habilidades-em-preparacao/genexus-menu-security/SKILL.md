@@ -5,7 +5,7 @@ id: genexus-menu-security
 titulo: GeneXus Menu and Security Analysis
 stack_profile: k2b
 skill_type: analysis
-kb_scope: externalproject-erp
+kb_scope: external-project
 frameworks:
   - genexus
   - gam
@@ -13,12 +13,12 @@ frameworks:
 fontes_principais:
   - ../../documentacao/portal-genexus/v05-casos-guiados/README.md
   - ../../documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md
-  - ../../documentacao/portal-genexus/v02-atlas-externalproject-erp/02-menu-seguranca-gam.md
-  - ../../documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md
+  - ../../documentacao/analises/2026-04-07-external-project-kb-readonly-dossie.md
 relacionados:
   - ../genexus-kb-readonly/SKILL.md
   - ../genexus-framework-triage/SKILL.md
-  - ../externalproject-erp-kb-adapter/SKILL.md
+  - ../external-project-kb-adapter/SKILL.md
   - ../genexus-k2b-menu-and-security/SKILL.md
 maturidade: audited
 tags:
@@ -42,8 +42,8 @@ Use this skill when the request is about menus, startup, roles, groups, permissi
 
 - `documentacao/portal-genexus/v05-casos-guiados/README.md`
 - `documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md`
-- `documentacao/portal-genexus/v02-atlas-externalproject-erp/02-menu-seguranca-gam.md`
-- `documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md`
+- `documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md`
+- `documentacao/analises/2026-04-07-external-project-kb-readonly-dossie.md`
 
 ## Workflow
 
@@ -67,6 +67,6 @@ Use this skill when the request is about menus, startup, roles, groups, permissi
 
 ## Handoff
 
-- Route to `externalproject-erp-kb-adapter` for project-specific context.
+- Route to `external-project-kb-adapter` for project-specific context.
 - Route to `genexus-k2b-menu-and-security` when the user wants authoring guidance instead of analysis.
 - Route to `genexus-xpz-dadoscarga` when permissions must be changed through `GenericLoadRoutine`.

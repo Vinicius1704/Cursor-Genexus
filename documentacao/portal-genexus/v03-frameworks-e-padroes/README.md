@@ -13,13 +13,13 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - ../../analises/2026-04-07-external-project-kb-inspecao.md
 confianca_maxima: confirmado
 relacionados:
   - ../README.md
   - ../v01-fundamentos/README.md
-  - ../v02-atlas-externalproject-erp/README.md
+  - ../v02-atlas-external-project/README.md
   - ../v07-fundamentos-de-autoria/README.md
   - ../v08-trilha-k2btools/README.md
   - ../v09-trilha-workwithplus/README.md

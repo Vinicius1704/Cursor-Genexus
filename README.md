@@ -1,6 +1,6 @@
 # Cursor-GeneXus
 
-Workspace read-only para estudo, documentacao e analise de KBs e XPZs GeneXus, com portal tecnico em PT-BR, utilitarios de inspecao, skills operacionais e base de referencia sobre GeneXus, GAM, K2BTools e WorkWithPlus. Usa `ExternalProject` e `ExternalProject` como casos reais para consolidar conhecimento sem alterar as fontes originais, com foco em estudo seguro, segregacao de stack, reutilizacao e contratos estruturais para humanos e agentes.
+Workspace read-only para estudo, documentacao e analise de KBs e XPZs GeneXus, com portal tecnico em PT-BR, utilitarios de inspecao, skills operacionais e base de referencia sobre GeneXus, GAM, K2BTools e WorkWithPlus. Usa `ExternalProject` e `ExternalProject` como pseudonimos operacionais dos clientes analisados, com foco em estudo seguro, segregacao de stack, reutilizacao, privacidade e contratos estruturais para humanos e agentes.
 
 ## Visao geral
 
@@ -12,6 +12,8 @@ Este repositorio organiza uma plataforma de aprendizado e operacao para GeneXus 
 - contratos, validadores e catalogos para manter o workspace coerente
 
 O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda escrita acontece apenas dentro deste workspace.
+
+`ExternalProject` e `ExternalProject` sao a fronteira publica de privacidade do workspace. Documentacao, codigo versionado, fixtures, stdout e JSON gerado pelos utilitarios devem expor apenas esses aliases. Quando um caminho local real for necessario para execucao, ele deve entrar apenas por variavel de ambiente como `CURSOR_GENEXUS_AURORA_ERP_KB_DIR` ou `CURSOR_GENEXUS_BOREAL_KB_DIR`, nunca como identidade publicada.
 
 ## Estrutura principal
 
@@ -39,8 +41,8 @@ O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda 
 1. Leia o portal central:
    - [documentacao/portal-genexus/README.md](documentacao/portal-genexus/README.md)
 2. Para contexto rapido do caso real:
-   - [documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md](documentacao/analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md)
-   - [documentacao/analises/2026-04-06-externalproject-erp-xpz-dossie.md](documentacao/analises/2026-04-06-externalproject-erp-xpz-dossie.md)
+   - [documentacao/analises/2026-04-07-external-project-kb-readonly-dossie.md](documentacao/analises/2026-04-07-external-project-kb-readonly-dossie.md)
+   - [documentacao/analises/2026-04-06-external-project-xpz-dossie.md](documentacao/analises/2026-04-06-external-project-xpz-dossie.md)
 3. Para fluxo de leitura seguro:
    - [documentacao/guias/genexus-kb-readonly-playbook.md](documentacao/guias/genexus-kb-readonly-playbook.md)
 4. Para o contrato atual do workspace:
@@ -55,7 +57,7 @@ Todos os scripts atuais usam apenas a biblioteca padrao do Python.
 python utilitarios/inspect_genexus_kb.py "C:\KBs\ExternalProject"
 python utilitarios/search_nav_objects.py "C:\KBs\ExternalProject" --query "WWPedido" --kind wwp --json
 python utilitarios/inspect_xpz.py "c:\caminho\arquivo.xpz"
-python utilitarios/analyze_externalproject_erp_xpz.py "c:\caminho\ExternalProjectErp.xpz"
+python utilitarios/analyze_aurora_erp_xpz.py "c:\caminho\ExternalProject.xpz"
 python utilitarios/verificar_perfis_genexus.py --json
 python utilitarios/validar_contratos_workspace.py --json
 python utilitarios/exportar_catalogo_workspace.py --stack all --json
@@ -82,6 +84,7 @@ O pacote mais recente endureceu a base apos a rodada de code review e da auditor
 - todas as `SKILL.md` agora seguem front matter contratual com metadata estruturada
 - o portal inteiro passou a declarar `stack_profile` de forma coerente com o volume
 - validacao e exportacao do workspace agora usam `utilitarios/validar_contratos_workspace.py` e `utilitarios/exportar_catalogo_workspace.py`
+- a anonimizacao passou a valer para toda a superficie publica do projeto, incluindo stdout, JSON e dossies derivados
 
 Resumo desta rodada:
 - [CHANGELOG.md](CHANGELOG.md)
@@ -92,6 +95,7 @@ Resumo desta rodada:
 
 - nao escreva em `C:\KBs\ExternalProject`
 - use o workspace atual como unica area de saida
+- preserve `ExternalProject` e `ExternalProject` como unicos identificadores publicos dos clientes
 - separe fatos, inferencias e limites
 - privilegie fontes oficiais para GeneXus, GAM, K2BTools e WorkWithPlus
 

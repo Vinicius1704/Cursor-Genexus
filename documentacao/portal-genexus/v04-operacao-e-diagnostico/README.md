@@ -13,8 +13,8 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../../guias/genexus-kb-readonly-playbook.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../analises/2026-04-07-external-project-kb-inspecao.md
+  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - 01-ponto-de-partida.md

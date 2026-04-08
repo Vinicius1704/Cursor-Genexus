@@ -13,7 +13,7 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../README.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../../analises/2026-04-07-external-project-kb-inspecao.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:

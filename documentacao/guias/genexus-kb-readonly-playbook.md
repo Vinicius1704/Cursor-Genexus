@@ -2,9 +2,11 @@
 
 ## Regra principal
 
+- `ExternalProject` e `ExternalProject` sao aliases operacionais obrigatorios; os utilitarios que recebem `<kb_dir>` ou `--kb-dir` aceitam esses aliases automaticamente e tambem podem usar `CURSOR_GENEXUS_AURORA_ERP_KB_DIR` e `CURSOR_GENEXUS_BOREAL_KB_DIR`.
 - Trate `C:\KBs\ExternalProject` como fonte somente leitura.
 - Registre descobertas em `documentacao/` ou `artefatos/`.
 - Nao altere objetos, metadados ou artefatos do KB fonte.
+- Nunca publique caminho real de KB, nome real de cliente ou metadado confidencial em stdout, JSON, Markdown ou fixtures.
 
 ## Fluxo pratico
 
@@ -12,10 +14,11 @@
 2. Leia primeiro `model.ini` para entender configuracao, data stores, tema, master page e recursos carregados.
 3. Rode `python utilitarios/inspect_genexus_kb.py "<kb_dir>"` para capturar uma leitura estruturada sem abrir GeneXus.
 4. Use `python utilitarios/search_nav_objects.py "<kb_dir>" --query "<texto>"` para buscar objetos em `nav_objs.xml`.
-5. Leia `GXRESTSPC\ExternalProjectErp` para enxergar a superficie exportada dos objetos.
+5. Leia `GXRESTSPC\ExternalProject` para enxergar a superficie exportada dos objetos.
 6. Separe fatos diretos de inferencias.
 7. Reforce inferencias com referencias externas antes de escrever conclusoes.
 8. Documente tudo em portugues, com linguagem curta e operacional.
+9. Antes de versionar a saida, confirme que o material exposto usa apenas `ExternalProject` e `ExternalProject`.
 
 ## O que observar primeiro
 

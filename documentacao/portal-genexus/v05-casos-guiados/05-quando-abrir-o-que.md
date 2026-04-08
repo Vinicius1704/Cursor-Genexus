@@ -14,7 +14,7 @@ frameworks:
 fontes_principais:
   - ../../guias/genexus-kb-readonly-playbook.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../../analises/2026-04-07-external-project-kb-inspecao.md
 confianca_maxima: confirmado
 relacionados:
   - 01-menu-permissoes.md

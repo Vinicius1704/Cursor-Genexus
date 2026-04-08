@@ -5,7 +5,7 @@ id: genexus-k2b-authoring
 titulo: GeneXus K2B Authoring
 stack_profile: k2b
 skill_type: authoring
-kb_scope: externalproject-erp
+kb_scope: external-project
 frameworks:
   - genexus
   - gam
@@ -13,18 +13,18 @@ frameworks:
 fontes_principais:
   - ../../documentacao/portal-genexus/v08-trilha-k2btools/README.md
   - ../../documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md
-  - ../../documentacao/analises/2026-04-08-externalproject-erp-autoria-k2b.md
+  - ../../documentacao/analises/2026-04-08-external-project-autoria-k2b.md
   - ../../documentacao/analises/2026-04-08-matriz-confianca-k2b.md
 relacionados:
   - ../genexus-stack-selector/SKILL.md
-  - ../externalproject-erp-kb-adapter/SKILL.md
+  - ../external-project-kb-adapter/SKILL.md
   - ../genexus-k2b-menu-and-security/SKILL.md
   - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
   - k2b
   - authoring
-  - externalproject-erp
+  - external-project
   - patterns
 ---
 
@@ -42,7 +42,7 @@ Use this skill when the stack is confirmed as `k2b` and the user needs practical
 
 - `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
 - `documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md`
-- `documentacao/analises/2026-04-08-externalproject-erp-autoria-k2b.md`
+- `documentacao/analises/2026-04-08-external-project-autoria-k2b.md`
 - `documentacao/analises/2026-04-08-matriz-confianca-k2b.md`
 
 ## Workflow

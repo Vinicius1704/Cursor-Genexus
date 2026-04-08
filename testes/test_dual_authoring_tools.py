@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -17,8 +18,11 @@ PYTHON = sys.executable
 WORKSPACE_TEMP_ROOT = ROOT / "artefatos" / "temporarios"
 PORTAL_ROOT = ROOT / "documentacao" / "portal-genexus"
 SKILLS_ROOT = ROOT / "habilidades-em-preparacao"
-REAL_TEOCOMP_KB = Path(r"C:\KBs\ExternalProject")
-REAL_KARPAT_KB = Path(r"C:\KBs\ExternalProject")
+
+from utilitarios.genexus_kb_readonly import resolve_documented_kb_alias
+
+REAL_AURORA_KB = resolve_documented_kb_alias("external-project")
+REAL_BOREAL_KB = resolve_documented_kb_alias("externalproject")
 SKILL_REQUIRED_FIELDS = {
     "id",
     "titulo",
@@ -42,7 +46,7 @@ SKILL_REQUIRED_SECTIONS = {
 }
 SKILL_ALLOWED_STACKS = {"generic", "k2b", "wwp"}
 SKILL_ALLOWED_TYPES = {"triage", "analysis", "adapter", "authoring", "validation", "orchestration"}
-SKILL_ALLOWED_SCOPES = {"generic", "externalproject-erp", "externalproject", "xpz"}
+SKILL_ALLOWED_SCOPES = {"generic", "external-project", "externalproject", "xpz"}
 SKILL_ALLOWED_FRAMEWORKS = {"genexus", "gam", "k2btools", "workwithplus"}
 SKILL_ALLOWED_MATURITY = {"seed", "operational", "audited"}
 PORTAL_REQUIRED_FIELDS = {
@@ -162,6 +166,35 @@ def write_fake_kb(
 
 
 class DualAuthoringProfilesTests(unittest.TestCase):
+    def test_resolve_documented_kb_alias_prefers_stack_signals_without_real_names(self) -> None:
+        from utilitarios.genexus_kb_readonly import resolve_documented_kb_alias
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_root = temp_dir / "KBs"
+            kb_root.mkdir()
+            k2b_kb = kb_root / "ProjetoK2B"
+            wwp_kb = kb_root / "ProjetoWWP"
+            k2b_kb.mkdir()
+            wwp_kb.mkdir()
+            write_fake_kb(
+                k2b_kb,
+                theme="AriesCustom",
+                k2b_status="Active",
+                installation_path=r"C:\Program Files (x86)\Genexus U14 K2B Tools",
+                navigation_objects=[("K2BFSG.FastStartGAMMenu", r"GXSPC002\GEN41\NVG\K2BFSG\FastStartGAMMenu.xml")],
+            )
+            write_fake_kb(
+                wwp_kb,
+                theme="WorkWithPlusDS",
+                k2b_status=None,
+                installation_path=r"C:\Program Files (x86)\GeneXus\GeneXus18",
+                navigation_objects=[("PessoaWW", r"GXSPC034\GEN41\NVG\PessoaWW.xml")],
+            )
+
+            resolved = resolve_documented_kb_alias("external-project", kb_root=kb_root)
+
+        self.assertEqual(resolved, k2b_kb.resolve())
+
     def test_validate_workspace_output_path_rejects_prefix_escape(self) -> None:
         from utilitarios.genexus_authoring_profiles import validate_workspace_output_path
 
@@ -343,6 +376,133 @@ class DualAuthoringProfilesTests(unittest.TestCase):
 
 
 class DualAuthoringCliTests(unittest.TestCase):
+    def test_inspect_genexus_kb_cli_accepts_documented_alias_via_env_override(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            kb_dir = temp_dir / "cliente-real-k2b"
+            kb_dir.mkdir()
+            write_fake_kb(
+                kb_dir,
+                theme="AriesCustom",
+                k2b_status="Active",
+                installation_path=r"C:\Program Files (x86)\Genexus U14 K2B Tools",
+                navigation_objects=[("K2BFSG.FastStartGAMMenu", r"GXSPC002\GEN41\NVG\K2BFSG\FastStartGAMMenu.xml")],
+            )
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "inspect_genexus_kb.py"), r"C:\KBs\ExternalProject"],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+                env={**os.environ, "CURSOR_GENEXUS_AURORA_ERP_KB_DIR": str(kb_dir)},
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertIn(r"KB: C:\KBs\ExternalProject", result.stdout)
+        self.assertNotIn(str(kb_dir), result.stdout)
+
+    def test_search_nav_objects_cli_accepts_documented_alias_via_env_override(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            kb_dir = temp_dir / "cliente-real-k2b"
+            kb_dir.mkdir()
+            write_fake_kb(
+                kb_dir,
+                theme="AriesCustom",
+                k2b_status="Active",
+                installation_path=r"C:\Program Files (x86)\Genexus U14 K2B Tools",
+                navigation_objects=[("WWPedido", r"GXSPC002\GEN41\NVG\WWPedido.xml")],
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "search_nav_objects.py"),
+                    r"C:\KBs\ExternalProject",
+                    "--query",
+                    "WWPedido",
+                    "--kind",
+                    "wwp",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+                env={**os.environ, "CURSOR_GENEXUS_AURORA_ERP_KB_DIR": str(kb_dir)},
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["kb_directory"], r"C:\KBs\ExternalProject")
+        self.assertEqual(payload["match_count"], 1)
+        self.assertNotIn(str(kb_dir), result.stdout)
+
+    def test_catalogar_objetos_autoria_cli_accepts_documented_alias_via_env_override(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            kb_dir = temp_dir / "cliente-real-wwp"
+            kb_dir.mkdir()
+            write_fake_kb(
+                kb_dir,
+                theme="WorkWithPlusDS",
+                k2b_status=None,
+                installation_path=r"C:\Program Files (x86)\GeneXus\GeneXus18",
+                navigation_objects=[
+                    ("PessoaWW", r"GXSPC034\GEN41\NVG\PessoaWW.xml"),
+                    ("GAMWWUsers", r"GXSPC034\GEN41\NVG\GAMWWUsers.xml"),
+                ],
+            )
+
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilitarios" / "catalogar_objetos_autoria.py"),
+                    "--kb-dir",
+                    r"C:\KBs\ExternalProject",
+                    "--stack",
+                    "wwp",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+                env={**os.environ, "CURSOR_GENEXUS_BOREAL_KB_DIR": str(kb_dir)},
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["kb_directory"], r"C:\KBs\ExternalProject")
+        self.assertTrue(payload["genexus_version"]["file"].startswith(r"C:\KBs\ExternalProject"))
+        self.assertNotIn(str(kb_dir), result.stdout)
+
+    def test_analyze_externalproject_kb_wrapper_hides_real_local_path(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            kb_dir = temp_dir / "cliente-real-externalproject"
+            kb_dir.mkdir()
+            write_fake_kb(
+                kb_dir,
+                theme="WorkWithPlusDS",
+                k2b_status=None,
+                installation_path=r"C:\Program Files (x86)\GeneXus\GeneXus18",
+                navigation_objects=[
+                    ("PessoaWW", r"GXSPC034\GEN41\NVG\PessoaWW.xml"),
+                    ("SolicitacaoServicoWW", r"GXSPC034\GEN41\NVG\SolicitacaoServicoWW.xml"),
+                ],
+            )
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "analyze_externalproject_kb.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+                env={**os.environ, "CURSOR_GENEXUS_BOREAL_KB_DIR": str(kb_dir)},
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["kb_directory"], r"C:\KBs\ExternalProject")
+        self.assertNotIn(str(kb_dir), result.stdout)
+
     def test_verificar_perfis_genexus_cli_emits_json(self) -> None:
         result = subprocess.run(
             [PYTHON, str(ROOT / "utilitarios" / "verificar_perfis_genexus.py"), "--json"],
@@ -417,7 +577,7 @@ class DualAuthoringStructureTests(unittest.TestCase):
     def test_owned_portal_documents_match_volume_stack_profile(self) -> None:
         expectations = {
             PORTAL_ROOT / "v01-fundamentos": "generic",
-            PORTAL_ROOT / "v02-atlas-externalproject-erp": "generic",
+            PORTAL_ROOT / "v02-atlas-external-project": "generic",
             PORTAL_ROOT / "v03-frameworks-e-padroes": "generic",
             PORTAL_ROOT / "v04-operacao-e-diagnostico": "generic",
             PORTAL_ROOT / "v05-casos-guiados": "generic",
@@ -475,8 +635,8 @@ class DualAuthoringStructureTests(unittest.TestCase):
             SKILLS_ROOT / "genexus-kb-readonly" / "SKILL.md",
             SKILLS_ROOT / "genexus-menu-security" / "SKILL.md",
             SKILLS_ROOT / "genexus-xpz-dadoscarga" / "SKILL.md",
-            SKILLS_ROOT / "externalproject-erp-analise" / "SKILL.md",
-            SKILLS_ROOT / "externalproject-erp-kb-adapter" / "SKILL.md",
+            SKILLS_ROOT / "external-project-analise" / "SKILL.md",
+            SKILLS_ROOT / "external-project-kb-adapter" / "SKILL.md",
         ]
 
         for path in legacy_paths:
@@ -539,22 +699,24 @@ class DualAuthoringStructureTests(unittest.TestCase):
 
 
 class DualAuthoringSmokeChecks(unittest.TestCase):
-    @unittest.skipUnless(REAL_TEOCOMP_KB.exists(), "ExternalProject KB not available")
+    @unittest.skipUnless(REAL_AURORA_KB is not None, "ExternalProject KB alias could not be resolved locally")
     def test_real_externalproject_erp_catalog_smoke(self) -> None:
         from utilitarios.genexus_authoring_profiles import catalog_authoring_objects
 
-        payload = catalog_authoring_objects(REAL_TEOCOMP_KB, stack_profile="k2b")
+        assert REAL_AURORA_KB is not None
+        payload = catalog_authoring_objects(REAL_AURORA_KB, stack_profile="k2b")
 
         self.assertEqual(payload["stack_profile"], "k2b")
         exemplar_names = {item["name"] for item in payload["candidate_exemplars"]}
         self.assertIn("WWPedido", exemplar_names)
         self.assertIn("prAPIClienteEmpresaCRUD", exemplar_names)
 
-    @unittest.skipUnless(REAL_KARPAT_KB.exists(), "ExternalProject KB not available")
+    @unittest.skipUnless(REAL_BOREAL_KB is not None, "ExternalProject KB alias could not be resolved locally")
     def test_real_externalproject_catalog_smoke(self) -> None:
         from utilitarios.genexus_authoring_profiles import catalog_authoring_objects
 
-        payload = catalog_authoring_objects(REAL_KARPAT_KB, stack_profile="wwp")
+        assert REAL_BOREAL_KB is not None
+        payload = catalog_authoring_objects(REAL_BOREAL_KB, stack_profile="wwp")
 
         self.assertEqual(payload["stack_profile"], "wwp")
         exemplar_names = {item["name"] for item in payload["candidate_exemplars"]}

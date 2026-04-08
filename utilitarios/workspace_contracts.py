@@ -19,7 +19,7 @@ PORTAL_ALLOWED_TYPES = {"portal", "volume", "capitulo", "apendice"}
 PORTAL_ALLOWED_CONFIDENCE = {"confirmado", "sinal forte", "sinal fraco", "desconhecido"}
 ALLOWED_FRAMEWORKS = {"genexus", "gam", "k2btools", "workwithplus"}
 SKILL_ALLOWED_TYPES = {"triage", "analysis", "adapter", "authoring", "validation", "orchestration"}
-SKILL_ALLOWED_SCOPES = {"generic", "externalproject-erp", "externalproject", "xpz"}
+SKILL_ALLOWED_SCOPES = {"generic", "external-project", "externalproject", "xpz"}
 SKILL_ALLOWED_MATURITY = {"seed", "operational", "audited"}
 SKILL_REQUIRED_FIELDS = {
     "id",

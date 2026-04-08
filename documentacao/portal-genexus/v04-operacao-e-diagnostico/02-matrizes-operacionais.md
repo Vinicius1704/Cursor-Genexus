@@ -77,7 +77,7 @@ Este capitulo concentra as matrizes de decisao do portal. Ele existe para reduzi
 | --- | --- | --- |
 | resumo rapido da KB | `inspect_genexus_kb.py` | dossie |
 | busca por objeto em navegacao | `search_nav_objects.py` | leitura manual do arquivo alvo |
-| rastreio de export XPZ | `inspect_xpz.py` | `analyze_externalproject_erp_xpz.py` |
+| rastreio de export XPZ | `inspect_xpz.py` | `analyze_aurora_erp_xpz.py` |
 | resposta explicativa com contexto | leitura manual dos dossies | docs oficiais |
 | decisao de extensao ou manutencao | skill + portal | verificacao no XPZ ou KB |
 | escolha de stack | `catalogar_objetos_autoria.py` + v07 | v08 ou v09 |

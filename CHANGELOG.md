@@ -21,11 +21,20 @@
 - atualiza a documentacao principal para refletir o estado comprovado do repositorio, distinguindo documentos versionados de artefatos locais ignorados pelo Git
 - registra a nova curadoria `wwp` da `ExternalProject` com `10` exemplares e rotas `2/5/3`
 
+### Alias-aware KB tooling and privacy hardening
+
+- faz `inspect_genexus_kb.py`, `search_nav_objects.py` e `catalogar_objetos_autoria.py` aceitarem `ExternalProject` e `ExternalProject` como aliases operacionais de KB
+- move a resolucao desses aliases para `utilitarios/genexus_kb_readonly.py`, com suporte a `CURSOR_GENEXUS_AURORA_ERP_KB_DIR`, `CURSOR_GENEXUS_BOREAL_KB_DIR`, `GENEXUS_K2B_KB_DIR` e `GENEXUS_WWP_KB_DIR`
+- remove nomes reais residuais de codigo versionado e fixtures de teste
+- sanitiza `kb_directory` e caminhos derivados como `*.gxw` nas saidas publicas quando a entrada usa alias documental
+- sanitiza `analyze_aurora_erp_xpz.py` para nunca propagar identidade confidencial em `xpz_path`, `xml_entry`, `KB/version`, descricoes e papeis derivados
+- cobre os comandos publicos e o wrapper `analyze_externalproject_kb.py` com testes de CLI especificos para aliases
+
 ### Verificacao
 
 - `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais em skills e portal
 - `python utilitarios\exportar_catalogo_workspace.py --stack all --json` -> catalogo normalizado com portal, skills e matrizes
-- `python -m unittest discover -s testes -v` -> `37/37` testes OK
+- `python -m unittest discover -s testes -v` -> `43/43` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> executou em modo read-only
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack wwp ...` -> catalogo curado com `10` exemplares e `PessoaWW`/`SolicitacaoServicoWW` classificados como `workwithplus`

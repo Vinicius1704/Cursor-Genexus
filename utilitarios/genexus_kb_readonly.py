@@ -5,28 +5,182 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_KB_ROOT = Path(r"C:\KBs")
 ALLOWED_OUTPUT_ROOTS = (
     WORKSPACE_ROOT / "documentacao" / "analises",
     WORKSPACE_ROOT / "artefatos" / "relatorios",
 )
 KEY_VALUE_PATTERN = re.compile(r"^[A-Za-z0-9_.:-]+\s*=")
+DOCUMENTED_KB_ALIASES = {
+    "external-project": {"display_name": "ExternalProject", "stack_profile": "k2b"},
+    "externalproject": {"display_name": "ExternalProject", "stack_profile": "wwp"},
+}
+DOCUMENTED_KB_ALIAS_ENV_VARS = {
+    "external-project": ("CURSOR_GENEXUS_AURORA_ERP_KB_DIR", "GENEXUS_K2B_KB_DIR"),
+    "externalproject": ("CURSOR_GENEXUS_BOREAL_KB_DIR", "GENEXUS_WWP_KB_DIR"),
+}
+
+
+@dataclass(frozen=True)
+class ResolvedKbTarget:
+    actual_path: Path
+    display_path: str
+    alias_slug: str | None = None
+
+
+def canonical_documented_kb_path(alias: str, *, kb_root: Path = DEFAULT_KB_ROOT) -> Path:
+    normalized_alias = alias.strip().lower()
+    alias_details = DOCUMENTED_KB_ALIASES.get(normalized_alias)
+    if alias_details is None:
+        raise ValueError(f"Unsupported documented KB alias: {alias}")
+    return (kb_root / alias_details["display_name"]).resolve(strict=False)
+
+
+def alias_slug_from_path(path: Path) -> str | None:
+    normalized_name = path.name.strip().lower()
+    for alias_slug, alias_details in DOCUMENTED_KB_ALIASES.items():
+        if normalized_name in {alias_slug, str(alias_details["display_name"]).lower()}:
+            return alias_slug
+    return None
+
+
+def candidate_kb_directories(kb_root: Path) -> list[Path]:
+    if not kb_root.exists() or not kb_root.is_dir():
+        return []
+    return sorted(child.resolve() for child in kb_root.iterdir() if child.is_dir())
+
+
+def inspect_kb_signal_score(kb_dir: Path, expected_stack: str) -> int:
+    model_ini_path = kb_dir / "model.ini"
+    if not model_ini_path.exists():
+        return -1
+
+    try:
+        sections = parse_ini_sections(model_ini_path)
+    except OSError:
+        return -1
+
+    model_section = select_model_section(sections)
+    theme = str(model_section.get("Theme", "")).lower()
+    k2b_status = str(model_section.get("K2BToolsStatus", "")).strip().lower()
+    score = 0
+
+    if expected_stack == "k2b":
+        if k2b_status == "active":
+            score += 8
+        if "aries" in theme or "k2b" in theme:
+            score += 4
+    elif expected_stack == "wwp":
+        if "workwithplusds" in theme:
+            score += 8
+
+    nav_entries = parse_navigation_index(kb_dir, warnings=[])
+    family_counts = Counter(family for entry in nav_entries for family in entry["families"])
+
+    if expected_stack == "k2b":
+        score += min(family_counts.get("k2b", 0), 10)
+        score -= min(family_counts.get("wwp", 0), 3)
+    elif expected_stack == "wwp":
+        score += min(family_counts.get("wwp", 0), 10)
+        score -= min(family_counts.get("k2b", 0), 3)
+
+    return score
+
+
+def resolve_documented_kb_alias(alias: str, *, kb_root: Path = DEFAULT_KB_ROOT) -> Path | None:
+    normalized_alias = alias.strip().lower()
+    alias_details = DOCUMENTED_KB_ALIASES.get(normalized_alias)
+    if alias_details is None:
+        return None
+
+    for env_var in DOCUMENTED_KB_ALIAS_ENV_VARS.get(normalized_alias, ()):
+        raw_value = os.environ.get(env_var, "").strip()
+        if not raw_value:
+            continue
+        candidate = Path(raw_value).expanduser().resolve(strict=False)
+        if candidate.exists() and candidate.is_dir():
+            return candidate
+
+    canonical_path = canonical_documented_kb_path(normalized_alias, kb_root=kb_root)
+    if canonical_path.exists() and canonical_path.is_dir():
+        return canonical_path
+
+    expected_stack = str(alias_details["stack_profile"])
+    best_candidate: Path | None = None
+    best_score = -1
+    for candidate in candidate_kb_directories(kb_root):
+        score = inspect_kb_signal_score(candidate, expected_stack)
+        if score > best_score:
+            best_candidate = candidate
+            best_score = score
+
+    if best_candidate is not None and best_score > 0:
+        return best_candidate
+
+    return None
+
+
+def resolve_kb_target(kb_dir: Path, *, kb_root: Path = DEFAULT_KB_ROOT) -> ResolvedKbTarget:
+    expanded_input = kb_dir.expanduser()
+    resolved_input = expanded_input.resolve(strict=False)
+    if resolved_input.exists():
+        if not resolved_input.is_dir():
+            raise NotADirectoryError(f"KB path is not a directory: {resolved_input}")
+        return ResolvedKbTarget(actual_path=resolved_input, display_path=str(resolved_input))
+
+    alias_slug = alias_slug_from_path(expanded_input)
+    if alias_slug is None:
+        raise FileNotFoundError(f"KB directory not found: {resolved_input}")
+
+    actual_path = resolve_documented_kb_alias(alias_slug, kb_root=kb_root)
+    if actual_path is None:
+        display_path = canonical_documented_kb_path(alias_slug, kb_root=kb_root)
+        raise FileNotFoundError(
+            "Documented KB alias could not be resolved locally: "
+            f"{display_path}. Set one of {', '.join(DOCUMENTED_KB_ALIAS_ENV_VARS[alias_slug])} "
+            "or provide the real KB directory explicitly."
+        )
+
+    if expanded_input.is_absolute():
+        display_path = str(expanded_input)
+    else:
+        display_path = str(canonical_documented_kb_path(alias_slug, kb_root=kb_root))
+    return ResolvedKbTarget(actual_path=actual_path, display_path=display_path, alias_slug=alias_slug)
+
+
+def sanitize_kb_rooted_path(actual_path: Path, *, actual_kb_dir: Path, display_kb_dir: str) -> str:
+    resolved_actual = actual_path.expanduser().resolve(strict=False)
+    resolved_kb_dir = actual_kb_dir.expanduser().resolve(strict=False)
+    if not is_relative_to(resolved_actual, resolved_kb_dir):
+        return str(resolved_actual)
+
+    display_root = Path(display_kb_dir)
+    relative_parts = list(resolved_actual.relative_to(resolved_kb_dir).parts)
+    sanitized_parts: list[str] = []
+    for part in relative_parts:
+        if part == resolved_kb_dir.name:
+            sanitized_parts.append(display_root.name)
+            continue
+        candidate = Path(part)
+        if candidate.stem == resolved_kb_dir.name:
+            sanitized_parts.append(f"{display_root.name}{candidate.suffix}")
+            continue
+        sanitized_parts.append(part)
+    return str(display_root.joinpath(*sanitized_parts))
 
 
 def ensure_kb_directory(kb_dir: Path) -> Path:
-    resolved = kb_dir.expanduser().resolve()
-    if not resolved.exists():
-        raise FileNotFoundError(f"KB directory not found: {resolved}")
-    if not resolved.is_dir():
-        raise NotADirectoryError(f"KB path is not a directory: {resolved}")
-    return resolved
+    return resolve_kb_target(kb_dir).actual_path
 
 
 def resolve_path(path: Path) -> Path:
@@ -203,7 +357,7 @@ def select_model_section(sections: dict[str, dict[str, str]]) -> dict[str, str]:
     return sections[selected_name]
 
 
-def parse_genexus_version(kb_dir: Path, warnings: list[str]) -> dict[str, Any]:
+def parse_genexus_version(kb_dir: Path, warnings: list[str], *, display_kb_directory: str | None = None) -> dict[str, Any]:
     gxw_path = find_first_file(kb_dir, "*.gxw")
     if gxw_path is None:
         warnings.append("No .gxw file found")
@@ -218,8 +372,13 @@ def parse_genexus_version(kb_dir: Path, warnings: list[str]) -> dict[str, Any]:
         }
 
     root = read_xml_file(gxw_path)
+    display_file = (
+        sanitize_kb_rooted_path(gxw_path, actual_kb_dir=kb_dir, display_kb_dir=display_kb_directory)
+        if display_kb_directory
+        else str(gxw_path)
+    )
     return {
-        "file": str(gxw_path),
+        "file": display_file,
         "friendly_name": root.findtext("FriendlyName"),
         "friendly_version": root.findtext("FriendlyVersion"),
         "product_version": root.findtext("ProductVersion"),
@@ -356,9 +515,10 @@ def search_nav_objects(kb_dir: Path, query: str, kind: str = "all") -> list[dict
     return matches
 
 
-def inspect_kb(kb_dir: Path) -> dict[str, Any]:
+def inspect_kb(kb_dir: Path, *, display_kb_directory: str | None = None) -> dict[str, Any]:
     resolved_kb_dir = ensure_kb_directory(kb_dir)
     warnings: list[str] = []
+    rendered_kb_dir = display_kb_directory or str(resolved_kb_dir)
 
     model_ini_path = resolved_kb_dir / "model.ini"
     if not model_ini_path.exists():
@@ -369,7 +529,7 @@ def inspect_kb(kb_dir: Path) -> dict[str, Any]:
     model_section = sections.get(model_section_name, {}) if model_section_name else {}
     data_stores = parse_data_stores(sections, model_section_name=model_section_name)
     connection = parse_connection_info(resolved_kb_dir, warnings)
-    genexus_version = parse_genexus_version(resolved_kb_dir, warnings)
+    genexus_version = parse_genexus_version(resolved_kb_dir, warnings, display_kb_directory=rendered_kb_dir)
     navigation_entries = parse_navigation_index(resolved_kb_dir, warnings)
     iar_entries = parse_iar_index(resolved_kb_dir, warnings)
 
@@ -404,7 +564,7 @@ def inspect_kb(kb_dir: Path) -> dict[str, Any]:
     )
 
     report = {
-        "kb_directory": str(resolved_kb_dir),
+        "kb_directory": rendered_kb_dir,
         "genexus_version": genexus_version,
         "data_stores": data_stores,
         "security": {
@@ -574,11 +734,12 @@ def inspect_main(argv: list[str] | None = None) -> int:
     parser = build_inspect_parser()
     args = parser.parse_args(argv)
 
-    report = inspect_kb(Path(args.kb_dir))
+    kb_target = resolve_kb_target(Path(args.kb_dir))
+    report = inspect_kb(kb_target.actual_path, display_kb_directory=kb_target.display_path)
     if args.json_out:
-        write_output_file(Path(args.kb_dir), Path(args.json_out), json.dumps(report, indent=2, ensure_ascii=True))
+        write_output_file(kb_target.actual_path, Path(args.json_out), json.dumps(report, indent=2, ensure_ascii=True))
     if args.md_out:
-        write_output_file(Path(args.kb_dir), Path(args.md_out), render_markdown_report(report))
+        write_output_file(kb_target.actual_path, Path(args.md_out), render_markdown_report(report))
 
     print(render_text_report(report))
     if args.json_out:
@@ -592,7 +753,8 @@ def search_main(argv: list[str] | None = None) -> int:
     parser = build_search_parser()
     args = parser.parse_args(argv)
 
-    kb_dir = ensure_kb_directory(Path(args.kb_dir))
+    kb_target = resolve_kb_target(Path(args.kb_dir))
+    kb_dir = kb_target.actual_path
     warnings: list[str] = []
     entries = parse_navigation_index(kb_dir, warnings)
     matches = [
@@ -604,7 +766,7 @@ def search_main(argv: list[str] | None = None) -> int:
         matches = [entry for entry in matches if args.kind in entry["families"]]
 
     payload = {
-        "kb_directory": str(kb_dir),
+        "kb_directory": kb_target.display_path,
         "query": args.query,
         "kind": args.kind,
         "match_count": len(matches),

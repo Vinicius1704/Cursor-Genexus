@@ -11,8 +11,8 @@ frameworks:
   - gam
   - k2btools
 fontes_principais:
-  - ../../analises/2026-04-07-externalproject-erp-kb-inspecao.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
+  - ../../analises/2026-04-07-external-project-kb-inspecao.md
+  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
@@ -23,7 +23,7 @@ tags:
   - k2b
   - pattern
   - aries
-  - externalproject-erp
+  - external-project
 ---
 
 # Autoria com K2BTools

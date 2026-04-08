@@ -13,13 +13,13 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../guias/genexus-kb-readonly-playbook.md
-  - ../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
-  - ../analises/2026-04-07-externalproject-erp-kb-inspecao.md
+  - ../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - ../analises/2026-04-07-external-project-kb-inspecao.md
   - ../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - v01-fundamentos/README.md
-  - v02-atlas-externalproject-erp/README.md
+  - v02-atlas-external-project/README.md
   - v03-frameworks-e-padroes/README.md
   - v04-operacao-e-diagnostico/README.md
   - v05-casos-guiados/README.md
@@ -30,7 +30,7 @@ relacionados:
 tags:
   - portal
   - kb-readonly
-  - externalproject-erp
+  - external-project
 ---
 
 # Portal Enciclopedico Read-Only
@@ -39,6 +39,8 @@ tags:
 
 Este portal organiza o estudo do KB `ExternalProject` em modo somente leitura e separa o conteudo em volumes tematicos para servir tanto a humanos quanto a agentes.
 Ele nao substitui os artefatos originais; ele cria uma camada de navegacao, decisao e referencia sobre o que ja foi medido, analisado e confirmado.
+
+`ExternalProject` e `ExternalProject` sao os unicos identificadores publicos aceitos para os clientes estudados neste workspace. Os utilitarios locais que recebem `<kb_dir>` ou `--kb-dir` aceitam esses aliases diretamente e podem resolve-los por variavel de ambiente; a resolucao para diretorios reais locais deve permanecer privada e nunca aparecer em documentacao, stdout ou JSON publicado.
 
 O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferramenta, e quando confiar em um sinal local, em uma fonte oficial ou em um caso da comunidade.
 
@@ -57,6 +59,7 @@ O contrato editorial e tecnico que agora governa skills, portal e catalogos fica
 - `K2BTools` e `WorkWithPlus` nao devem ser misturados na mesma receita, laboratorio ou validacao.
 - Toda skill em `habilidades-em-preparacao/` deve usar front matter contratual e secoes obrigatorias.
 - O workspace deve permanecer validavel por `python utilitarios/validar_contratos_workspace.py --json`.
+- Toda saida publica derivada do workspace deve preservar a anonimização com `ExternalProject` e `ExternalProject`.
 
 ## Mapa de leitura
 
@@ -81,7 +84,7 @@ O contrato editorial e tecnico que agora governa skills, portal e catalogos fica
 | Volume | Status | Foco | Entrada principal |
 | --- | --- | --- | --- |
 | v01 - Fundamentos | existente | metodo de leitura read-only | [Playbook de leitura](../guias/genexus-kb-readonly-playbook.md) |
-| v02 - Atlas ExternalProject | existente | dossie e inspecao da KB | [Dossie](../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md) |
+| v02 - Atlas ExternalProject | existente | dossie e inspecao da KB | [Dossie](../analises/2026-04-07-external-project-kb-readonly-dossie.md) |
 | v03 - Frameworks e padroes | existente | fontes e heuristicas base | [Catalogo de fontes](../referencias/genexus-k2b-wwp-gam-fontes.md) |
 | v04 - Operacao e diagnostico | novo | matrizes e leitura operacional | [README do volume](v04-operacao-e-diagnostico/README.md) |
 | v05 - Casos guiados | novo | cenarios prontos de decisao | [README do volume](v05-casos-guiados/README.md) |
@@ -100,6 +103,7 @@ O contrato editorial e tecnico que agora governa skills, portal e catalogos fica
 - `utilitarios/validar_contratos_workspace.py` valida portal, skills e relacoes cruzadas.
 - `utilitarios/exportar_catalogo_workspace.py` gera o catalogo normalizado para humanos e agentes.
 - `artefatos/relatorios/` guarda saidas locais regeneraveis; apenas um subconjunto muito pequeno e versionado no Git.
+- Mesmo quando uma saida local for versionada, ela deve permanecer sanitizada com os aliases publicos.
 
 ## Uso pratico
 

@@ -5,7 +5,7 @@ id: genexus-k2b-menu-and-security
 titulo: GeneXus K2B Menu and Security
 stack_profile: k2b
 skill_type: authoring
-kb_scope: externalproject-erp
+kb_scope: external-project
 frameworks:
   - genexus
   - gam
@@ -13,10 +13,10 @@ frameworks:
 fontes_principais:
   - ../../documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md
   - ../../documentacao/portal-genexus/v05-casos-guiados/01-menu-permissoes.md
-  - ../../documentacao/portal-genexus/v02-atlas-externalproject-erp/02-menu-seguranca-gam.md
+  - ../../documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md
 relacionados:
   - ../genexus-menu-security/SKILL.md
-  - ../externalproject-erp-kb-adapter/SKILL.md
+  - ../external-project-kb-adapter/SKILL.md
   - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
@@ -40,7 +40,7 @@ Use this skill when the stack is `k2b` and the task is about menu construction, 
 
 - `documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md`
 - `documentacao/portal-genexus/v05-casos-guiados/01-menu-permissoes.md`
-- `documentacao/portal-genexus/v02-atlas-externalproject-erp/02-menu-seguranca-gam.md`
+- `documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md`
 
 ## Workflow
 

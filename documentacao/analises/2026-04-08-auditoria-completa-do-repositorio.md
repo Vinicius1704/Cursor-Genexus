@@ -12,7 +12,7 @@ Esta auditoria revisa o estado tecnico do workspace `Cursor-GeneXus` com foco em
 
 ## Evidencia executada
 
-- `python -m unittest discover -s testes -v` -> `37/37` testes OK
+- `python -m unittest discover -s testes -v` -> `43/43` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` confirmados como prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> leitura read-only confirmada
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack k2b ...` -> catalogo `k2b` regenerado
@@ -102,14 +102,40 @@ Cobertura:
 - `test_all_skills_follow_contract_schema`
 - `test_all_portal_documents_follow_contract_schema`
 
-## Achados ainda abertos
+### 5. Fronteira global de anonimização
+
+Problema:
+
+- a anonimização estava forte na documentacao principal, mas ainda havia risco residual em codigo versionado, fixtures, stdout dos CLIs e JSONs derivados
+
+Impacto:
+
+- um utilitario ou artefato regenerado podia reintroduzir identidade confidencial mesmo quando o texto principal do repositorio parecia sanitizado
+
+Correcao:
+
+- `ExternalProject` e `ExternalProject` passaram a ser a fronteira publica obrigatoria do workspace
+- os CLIs baseados em KB preservam aliases nas saidas publicas
+- `analyze_aurora_erp_xpz.py` passou a sanitizar `xpz_path`, `xml_entry`, `KB/version`, descricoes e papeis derivados
+- os guias e READMEs agora deixam explicito que mapeamentos para caminhos reais devem permanecer privados
+
+Cobertura:
+
+- `test_resolve_documented_kb_alias_prefers_stack_signals_without_real_names`
+- `test_inspect_genexus_kb_cli_accepts_documented_alias_via_env_override`
+- `test_search_nav_objects_cli_accepts_documented_alias_via_env_override`
+- `test_catalogar_objetos_autoria_cli_accepts_documented_alias_via_env_override`
+- `test_analyze_externalproject_kb_wrapper_hides_real_local_path`
+- `test_analyze_aurora_erp_xpz_cli_redacts_confidential_identity_in_outputs`
+
+## Observacoes operacionais
 
 ### 1. Artefatos em `artefatos/relatorios/` sao majoritariamente locais
 
 Estado atual confirmado:
 
 - `.gitignore` ignora praticamente todo `artefatos/relatorios/`
-- apenas `artefatos/relatorios/externalproject-erp-kb-inspecao.json` e versionado como referencia
+- apenas `artefatos/relatorios/external-project-kb-inspecao.json` e versionado como referencia
 
 Impacto:
 
@@ -139,10 +165,11 @@ Foi alinhado:
 
 - nome do workspace em `README.md`
 - comando principal de verificacao em `README.md`
-- changelog com a rodada de auditoria e `32/32` testes
+- changelog com a rodada de auditoria e verificacao atualizada
 - portal central com referencia explicita a auditoria
 - dossies do programa dual e da `ExternalProject` com distincao entre documentos versionados e artefatos locais
 - catalogo `wwp` regenerado com curadoria curta e ordenacao estavel
+- guias e README alinhados com a regra de anonimização global do workspace
 
 ## Resumo tecnico
 

@@ -21,7 +21,7 @@ relacionados:
   - ../genexus-k2b-authoring/SKILL.md
   - ../genexus-wwp-authoring/SKILL.md
   - ../externalproject-kb-adapter/SKILL.md
-  - ../externalproject-erp-kb-adapter/SKILL.md
+  - ../external-project-kb-adapter/SKILL.md
 maturidade: audited
 tags:
   - stack

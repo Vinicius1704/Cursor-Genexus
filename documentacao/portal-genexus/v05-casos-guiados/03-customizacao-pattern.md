@@ -12,8 +12,8 @@ frameworks:
   - genexus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-externalproject-erp-kb-readonly-dossie.md
-  - ../../analises/2026-04-06-externalproject-erp-xpz-dossie.md
+  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - ../../analises/2026-04-06-external-project-xpz-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - 02-classificacao-objeto.md

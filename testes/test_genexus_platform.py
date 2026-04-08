@@ -159,6 +159,106 @@ def write_sample_xpz(path: Path, *, procedure_source: str = "msg('hello');", pro
         archive.writestr(f"{path.stem}.xml", xml_text.encode("utf-8"))
 
 
+def write_strong_catalog_xpz(path: Path) -> None:
+    xml_text = textwrap.dedent(
+        """\
+        <?xml version="1.0" encoding="utf-8"?>
+        <Export>
+          <KMW>
+            <MajorVersion>18</MajorVersion>
+            <MinorVersion>0</MinorVersion>
+            <Build>1</Build>
+          </KMW>
+          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\ExternalProject">
+            <Version guid="version-guid" name="ExternalProject" />
+          </Source>
+          <Dependencies>
+            <Reference Package="" Type="Object" Id="PROCTYPE"><Properties Name="Procedure" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="TRNTYPE"><Properties Name="Transaction" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="DPTYPE"><Properties Name="Data Provider" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="APITYPE"><Properties Name="API" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="WPTYPE"><Properties Name="Web Panel" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="WMPTYPE"><Properties Name="Web Master Panel" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="SDTTYPE"><Properties Name="Structured Data Type" PackageName="" /></Reference>
+            <Reference Package="" Type="Object" Id="DOMTYPE"><Properties Name="Domain" PackageName="" /></Reference>
+            <Reference Package="" Type="Part" Id="PARTSOURCE"><Properties Name="Source" PackageName="" /></Reference>
+            <Reference Package="" Type="Part" Id="PARTRULES"><Properties Name="Rules" PackageName="" /></Reference>
+            <Reference Package="" Type="Part" Id="PARTSTRUCT"><Properties Name="Structure" PackageName="" /></Reference>
+            <Reference Package="" Type="Part" Id="PARTEVENTS"><Properties Name="Events" PackageName="" /></Reference>
+            <Reference Package="" Type="Part" Id="PARTLAYOUT"><Properties Name="Layout" PackageName="" /></Reference>
+            <Reference Package="" Type="Part" Id="PARTSERVICE"><Properties Name="Service Source" PackageName="" /></Reference>
+          </Dependencies>
+          <ObjectsIdentityMapping />
+          <Objects>
+            <Object name="GenericLoadRoutine" description="Main startup procedure" guid="proc-guid" type="PROCTYPE" fullyQualifiedName="GenericLoadRoutine" lastUpdate="2026-04-08T00:00:00">
+              <Properties>
+                <Property><Name>MainProgram</Name><Value>1</Value></Property>
+              </Properties>
+              <Part type="PARTSOURCE"><Source><![CDATA[parm(in:&Mode); for each Customer call(SubProcess); endfor]]></Source></Part>
+            </Object>
+            <Object name="K2BFSG.FastStartGAMMenuLoader" description="K2B menu bridge" guid="k2b-menu-guid" type="PROCTYPE" fullyQualifiedName="K2BFSG.FastStartGAMMenuLoader" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[call(K2BFSG.GAMApplicationMenuToK2BMultiLevelMenu); call(K2BListAllMenusInitializations);]]></Source></Part>
+            </Object>
+            <Object name="K2BEntityServicesPedido" description="K2B entity services" guid="k2b-entity-guid" type="PROCTYPE" fullyQualifiedName="K2BEntityServicesPedido" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[call(K2BEntityServices.Load);]]></Source></Part>
+            </Object>
+            <Object name="APIFacadeFake" description="Procedure with API-like name only" guid="fake-api-guid" type="PROCTYPE" fullyQualifiedName="APIFacadeFake" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[msg('not really an api');]]></Source></Part>
+            </Object>
+            <Object name="Pedido" description="Pedido transaction" guid="trn-guid" type="TRNTYPE" fullyQualifiedName="Pedido" lastUpdate="2026-04-08T00:00:00">
+              <Properties>
+                <Property><Name>Business Component</Name><Value>True</Value></Property>
+                <Property><Name>IntegratedSecurityPermissionPrefix</Name><Value>Pedido</Value></Property>
+              </Properties>
+              <Part type="PARTRULES"><Source><![CDATA[parm(in:&Mode);]]></Source></Part>
+              <Part type="PARTSTRUCT"><Source><![CDATA[Pedido { PedidoId* PedidoName }]]></Source></Part>
+            </Object>
+            <Object name="ClienteListDataProvider" description="Declarative customer output" guid="dp-guid" type="DPTYPE" fullyQualifiedName="ClienteListDataProvider" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[Customers { CustomerId = CustomerId CustomerName = CustomerName }]]></Source></Part>
+            </Object>
+            <Object name="APICustomers" description="Customers API" guid="api-guid" type="APITYPE" fullyQualifiedName="APICustomers" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSERVICE"><Source><![CDATA[Customer{ ListCustomers(out:&SDTCustomers) => ClienteListDataProvider(&SDTCustomers); }]]></Source></Part>
+              <Part type="PARTEVENTS"><Source><![CDATA[Event ListCustomers.Before EndEvent]]></Source></Part>
+            </Object>
+            <Object name="WWPedido" description="WorkWithPlus business surface" guid="ww-guid" type="WPTYPE" fullyQualifiedName="WWPedido" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[Event Start call(PromptCliente); EndEvent]]></Source></Part>
+              <Part type="PARTEVENTS"><Source><![CDATA[Event Grid.Load EndEvent]]></Source></Part>
+              <Part type="PARTLAYOUT"><Source><![CDATA[Grid]]></Source></Part>
+            </Object>
+            <Object name="WWPBaseObjects.WorkWithPlusMasterPage" description="WorkWithPlus master page" guid="wwp-master-guid" type="WMPTYPE" fullyQualifiedName="WWPBaseObjects.WorkWithPlusMasterPage" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[Event Start &Context = LoadWWPContext() EndEvent]]></Source></Part>
+              <Part type="PARTLAYOUT"><Source><![CDATA[MasterPage]]></Source></Part>
+            </Object>
+            <Object name="WorkWithPlus.DynamicForms.WWP_FormWW" description="Dynamic forms work with panel" guid="wwp-form-guid" type="WPTYPE" fullyQualifiedName="WorkWithPlus.DynamicForms.WWP_FormWW" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[Event Start call(WorkWithPlus.DynamicForms.WWP_DF_LoadFormDefinition); EndEvent]]></Source></Part>
+              <Part type="PARTLAYOUT"><Source><![CDATA[DynamicForm]]></Source></Part>
+            </Object>
+            <Object name="WWPBaseObjects.LoadMenu_GAMMenu" description="Loads menu from GAM" guid="wwp-gam-menu-guid" type="WPTYPE" fullyQualifiedName="WWPBaseObjects.LoadMenu_GAMMenu" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[call(GAMWWAppMenus); call(LoadMenu_GAMMenu);]]></Source></Part>
+            </Object>
+            <Object name="GAMApplicationOrders" description="GAM application manager" guid="gam-app-guid" type="PROCTYPE" fullyQualifiedName="GAMApplicationOrders" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[// GAM Application and permissions bootstrap]]></Source></Part>
+            </Object>
+            <Object name="GAMPermissionUsers" description="GAM permissions surface" guid="gam-perm-guid" type="PROCTYPE" fullyQualifiedName="GAMPermissionUsers" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[// GAM Role Permission assignment]]></Source></Part>
+            </Object>
+            <Object name="GAMRepositoryAdmin" description="GAM repository backend support" guid="gam-repo-guid" type="PROCTYPE" fullyQualifiedName="GAMRepositoryAdmin" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSOURCE"><Source><![CDATA[// GAM Backend repository connection]]></Source></Part>
+            </Object>
+            <Object name="SDTMenu" description="Menu SDT" guid="sdt-guid" type="SDTTYPE" fullyQualifiedName="SDTMenu" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSTRUCT"><Source><![CDATA[SDTMenu { ItemId ItemTitle }]]></Source></Part>
+            </Object>
+            <Object name="DomStatus" description="Status domain" guid="dom-guid" type="DOMTYPE" fullyQualifiedName="DomStatus" lastUpdate="2026-04-08T00:00:00">
+              <Part type="PARTSTRUCT"><Source><![CDATA[Pending = 1, Approved = 2]]></Source></Part>
+            </Object>
+          </Objects>
+        </Export>
+        """
+    ).lstrip()
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(f"{path.stem}.xml", xml_text.encode("utf-8"))
+
+
 class GeneXusPlatformCliTests(unittest.TestCase):
     def test_snapshot_genexus_input_cli_detects_kb(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -256,6 +356,113 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertEqual(entries["GenericLoadRoutine"]["semantic_family"], "procedure")
         self.assertTrue(entries["GenericLoadRoutine"]["mutation_support"]["supports_source"])
         self.assertEqual(entries["Pedido"]["semantic_family"], "transaction")
+
+    def test_catalogar_objetos_genexus_cli_emits_strong_catalog_contract_for_xpz(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "catalogo-forte.xpz"
+            write_strong_catalog_xpz(xpz_path)
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "catalogar_objetos_genexus.py"), str(xpz_path), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["catalog_schema_version"], "2.0")
+        self.assertIn("confidence_counts", payload["semantic_coverage"])
+        self.assertIn("framework_role_counts", payload["semantic_coverage"])
+        self.assertIn("object_role_counts", payload["semantic_coverage"])
+
+        entries = {item["name"]: item for item in payload["objects"]}
+        proc = entries["GenericLoadRoutine"]
+        self.assertEqual(proc["semantic_family"], "procedure")
+        self.assertEqual(proc["classification"]["declared_type_name"], "Procedure")
+        self.assertEqual(proc["classification"]["declared_type_source"], "dependency_graph")
+        self.assertEqual(proc["classification"]["confidence"], "high")
+        self.assertEqual(proc["classification"]["status"], "semantic")
+        self.assertEqual(proc["classification"]["object_role"], "main_program_procedure")
+        self.assertEqual(proc["semantic_profile"]["extractor_id"], "procedure")
+        self.assertIn("Source", proc["semantic_profile"]["observed_parts"])
+        self.assertIn("MainProgram", proc["semantic_profile"]["observed_properties"])
+        self.assertTrue(proc["semantic_profile"]["summary"])
+        self.assertIn("genexus:procedure_source", proc["semantic_profile"]["reference_topics"])
+        self.assertIn("part_count", proc["structure_profile"])
+        self.assertIn("fully_qualified_name", proc["selectors"])
+
+        trx = entries["Pedido"]
+        self.assertEqual(trx["classification"]["semantic_family"], "transaction")
+        self.assertEqual(trx["classification"]["confidence"], "high")
+        self.assertIn("genexus:transaction_object", trx["semantic_profile"]["reference_topics"])
+        self.assertIn("genexus:business_component_property", trx["semantic_profile"]["reference_topics"])
+
+        api = entries["APICustomers"]
+        self.assertEqual(api["classification"]["semantic_family"], "api")
+        self.assertEqual(api["classification"]["confidence"], "high")
+        self.assertEqual(api["semantic_profile"]["extractor_id"], "api")
+        self.assertIn("genexus:api_object", api["semantic_profile"]["reference_topics"])
+
+    def test_catalogar_objetos_genexus_cli_detects_framework_roles_for_xpz(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "catalogo-frameworks.xpz"
+            write_strong_catalog_xpz(xpz_path)
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "catalogar_objetos_genexus.py"), str(xpz_path), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        entries = {item["name"]: item for item in payload["objects"]}
+
+        self.assertEqual(entries["K2BFSG.FastStartGAMMenuLoader"]["framework_profile"]["primary_framework"], "k2btools")
+        self.assertIn("menu_gam_bridge", entries["K2BFSG.FastStartGAMMenuLoader"]["framework_profile"]["framework_roles"])
+        self.assertIn("menu_initializer", entries["K2BFSG.FastStartGAMMenuLoader"]["framework_profile"]["framework_roles"])
+
+        self.assertEqual(entries["K2BEntityServicesPedido"]["framework_profile"]["primary_framework"], "k2btools")
+        self.assertIn("entity_services", entries["K2BEntityServicesPedido"]["framework_profile"]["framework_roles"])
+
+        self.assertEqual(entries["WWPBaseObjects.WorkWithPlusMasterPage"]["framework_profile"]["primary_framework"], "workwithplus")
+        self.assertIn("master_page", entries["WWPBaseObjects.WorkWithPlusMasterPage"]["framework_profile"]["framework_roles"])
+        self.assertIn("base_objects_infrastructure", entries["WWPBaseObjects.WorkWithPlusMasterPage"]["framework_profile"]["framework_roles"])
+
+        self.assertEqual(entries["WorkWithPlus.DynamicForms.WWP_FormWW"]["framework_profile"]["primary_framework"], "workwithplus")
+        self.assertIn("dynamic_forms", entries["WorkWithPlus.DynamicForms.WWP_FormWW"]["framework_profile"]["framework_roles"])
+
+        self.assertIn("gam_menu_surface", entries["WWPBaseObjects.LoadMenu_GAMMenu"]["framework_profile"]["framework_roles"])
+        self.assertIn("application", entries["GAMApplicationOrders"]["framework_profile"]["framework_roles"])
+        self.assertIn("role_or_permission_surface", entries["GAMPermissionUsers"]["framework_profile"]["framework_roles"])
+        self.assertIn("repository_or_backend_support", entries["GAMRepositoryAdmin"]["framework_profile"]["framework_roles"])
+        self.assertGreaterEqual(payload["semantic_coverage"]["framework_role_counts"]["menu_gam_bridge"], 1)
+
+    def test_catalogar_objetos_genexus_cli_does_not_promote_name_only_api_to_high_semantics(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "catalogo-regressao.xpz"
+            write_strong_catalog_xpz(xpz_path)
+
+            result = subprocess.run(
+                [PYTHON, str(ROOT / "utilitarios" / "catalogar_objetos_genexus.py"), str(xpz_path), "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        entries = {item["name"]: item for item in payload["objects"]}
+        fake_api = entries["APIFacadeFake"]
+        self.assertEqual(fake_api["classification"]["declared_type_name"], "Procedure")
+        self.assertEqual(fake_api["classification"]["semantic_family"], "procedure")
+        self.assertEqual(fake_api["semantic_profile"]["extractor_id"], "procedure")
+        self.assertNotIn("genexus:api_object", fake_api["semantic_profile"]["reference_topics"])
 
     def test_planejar_mudanca_genexus_cli_emits_supported_plan(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -529,23 +736,73 @@ class GeneXusPlatformCliTests(unittest.TestCase):
 
     def test_ingestar_docs_oficiais_cli_builds_local_corpus(self) -> None:
         with make_workspace_tempdir() as temp_dir:
-            source_path = temp_dir / "fontes.md"
+            source_path = temp_dir / "docs-manifest.json"
             out_path = temp_dir / "corpus.json"
             source_path.write_text(
-                textwrap.dedent(
-                    """\
-                    # Fontes de referencia
-
-                    ## GeneXus
-
-                    - KB Preferences: https://wiki.genexus.com/commwiki/wiki?54588
-                      - Entender preferencias da KB.
-
-                    ## WorkWithPlus
-
-                    - Filter Prompt: https://docs.workwithplus.com/com.wiki.wiki?646
-                      - Entender prompts.
-                    """
+                json.dumps(
+                    {
+                        "manifest_schema_version": "1.0",
+                        "topics": [
+                            {
+                                "topic_id": "genexus:kb_preferences",
+                                "name": "GeneXus KB Preferences",
+                                "product": "genexus",
+                                "frameworks": ["genexus"],
+                                "aliases": ["kb preferences"],
+                                "object_families": [],
+                                "framework_roles": [],
+                                "documents": ["genexus-kb-preferences"],
+                            },
+                            {
+                                "topic_id": "workwithplus:filter_prompt",
+                                "name": "Filter Prompt",
+                                "product": "workwithplus",
+                                "frameworks": ["genexus", "workwithplus"],
+                                "aliases": ["filter prompt"],
+                                "object_families": ["web_panel"],
+                                "framework_roles": ["prompt_or_filter"],
+                                "documents": ["workwithplus-filter-prompt"],
+                            },
+                        ],
+                        "documents": [
+                            {
+                                "doc_id": "genexus-kb-preferences",
+                                "product": "genexus",
+                                "frameworks": ["genexus"],
+                                "title": "GeneXus KB Preferences",
+                                "url": "https://wiki.genexus.com/commwiki/wiki?54588",
+                                "source_kind": "official",
+                                "compatibility": ["gx18"],
+                                "reference_topics": ["genexus:kb_preferences"],
+                                "object_families": [],
+                                "framework_roles": [],
+                                "aliases": ["kb preferences"],
+                                "summary": "Entender preferencias da KB.",
+                                "query_terms": ["kb preferences"],
+                                "notes": ["Preferencias da KB."],
+                                "last_reviewed_at": "2026-04-08",
+                            },
+                            {
+                                "doc_id": "workwithplus-filter-prompt",
+                                "product": "workwithplus",
+                                "frameworks": ["genexus", "workwithplus"],
+                                "title": "Filter Prompt",
+                                "url": "https://docs.workwithplus.com/com.wiki.wiki?646",
+                                "source_kind": "official",
+                                "compatibility": ["wwp-web"],
+                                "reference_topics": ["workwithplus:filter_prompt"],
+                                "object_families": ["web_panel"],
+                                "framework_roles": ["prompt_or_filter"],
+                                "aliases": ["filter prompt"],
+                                "summary": "Entender prompts.",
+                                "query_terms": ["filter prompt"],
+                                "notes": ["Prompts oficiais."],
+                                "last_reviewed_at": "2026-04-08",
+                            },
+                        ],
+                    },
+                    ensure_ascii=True,
+                    indent=2,
                 ),
                 encoding="utf-8",
             )
@@ -569,8 +826,10 @@ class GeneXusPlatformCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         payload = json.loads(result.stdout)
-        self.assertEqual(payload["entry_count"], 2)
-        self.assertEqual(payload["products"], ["genexus", "workwithplus"])
+        self.assertEqual(payload["corpus_schema_version"], "1.0")
+        self.assertEqual(payload["coverage"]["document_count"], 2)
+        self.assertEqual(sorted(payload["indexes"]["products"]), ["genexus", "workwithplus"])
+        self.assertIn("workwithplus:filter_prompt", payload["indexes"]["topics"])
         self.assertTrue(out_exists)
 
     def test_planejar_mudanca_genexus_cli_reports_user_friendly_error_for_missing_intent(self) -> None:

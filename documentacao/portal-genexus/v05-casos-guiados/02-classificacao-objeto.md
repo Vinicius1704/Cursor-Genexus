@@ -32,11 +32,13 @@ tags:
 ## Leitura executiva
 
 Este caso guiado serve para classificar rapidamente um objeto como framework, custom ou hibrido antes de aprofundar a leitura. A meta aqui e evitar conclusoes precipitadas baseadas apenas em prefixo.
+No catalogo forte de `XPZ`, essa classificacao virou quatro dimensoes diferentes: `tipo declarado`, `familia semantica`, `papel de framework` e `capacidade de mutacao`.
 
 ## Regra curta
 
 Se o nome e o caminho apontam para `K2B`, `WWP` ou `GAM`, o objeto provavelmente pertence a uma camada de framework.
 Se o objeto nao entra nessas familias, mas referencia essas camadas, ele tende a ser custom sobre padrao.
+Isso nao substitui a familia GeneXus base nem a evidencia do `XPZ`; nome sugestivo sozinho nao e semantica forte.
 
 ## Ordem de classificacao
 
@@ -54,6 +56,9 @@ Se o objeto nao entra nessas familias, mas referencia essas camadas, ele tende a
 - `MenuGeneral`, `Menu`, `EntityManagerMenu` aparecem como custom com convivio de padrao.
 - `WWPBaseObjects.*`, `WorkWithPlus.DynamicForms.*`, `PessoaWW` e `SolicitacaoServicoWW` indicam trilha WWP.
 - `GAMWW*` costuma ser GAM operando dentro do ecossistema WWP, nao K2B.
+- `Transaction` com `Business Component` e `IntegratedSecurityPermissionPrefix` deve ser lida como familia GeneXus base mais papel de negocio.
+- `Procedure` com `Source` forte e `MainProgram` pode ser catalogada sem confundir fonte com framework.
+- `Web Panel`, `Web Master Panel`, `SDT`, `Domain` e `Data Provider` continuam familias GeneXus, mesmo quando convivem com `GAM`, `K2B` ou `WWP`.
 
 ## Uso pratico
 
@@ -62,6 +67,11 @@ Fale sempre em termos de:
 - `sinal forte`
 - `sinal fraco`
 - `desconhecido`
+
+Quando estiver em `XPZ`, acrescente:
+- `familia semantica`
+- `papel de framework`
+- `capacidade de mutacao`
 
 Depois de classificar:
 - se for `k2b`, siga para o v08

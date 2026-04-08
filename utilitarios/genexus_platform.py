@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 from collections import Counter
@@ -16,18 +17,34 @@ from typing import Any, Callable
 from xml.etree import ElementTree as ET
 
 try:
+    from .docs_official_corpus import (
+        DEFAULT_DOC_CORPUS_OUT,
+        DEFAULT_DOC_MANIFEST,
+        build_semantic_corpus,
+        docs_corpus_main as docs_manifest_corpus_main,
+        reference_doc_ids_for_topics,
+        reference_topic_titles,
+    )
     from .edit_xpz import dependency_maps as xpz_dependency_maps
     from .edit_xpz import find_object, read_export_xml, set_property, set_source_text, write_xpz
     from .genexus_kb_readonly import inspect_kb, parse_navigation_index, resolve_kb_target
 except ImportError:
+    from docs_official_corpus import (
+        DEFAULT_DOC_CORPUS_OUT,
+        DEFAULT_DOC_MANIFEST,
+        build_semantic_corpus,
+        docs_corpus_main as docs_manifest_corpus_main,
+        reference_doc_ids_for_topics,
+        reference_topic_titles,
+    )
     from edit_xpz import dependency_maps as xpz_dependency_maps
     from edit_xpz import find_object, read_export_xml, set_property, set_source_text, write_xpz
     from genexus_kb_readonly import inspect_kb, parse_navigation_index, resolve_kb_target
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DOC_SOURCES = [WORKSPACE_ROOT / "documentacao" / "referencias" / "genexus-k2b-wwp-gam-fontes.md"]
-DEFAULT_DOC_CORPUS_OUT = WORKSPACE_ROOT / "artefatos" / "relatorios" / "corpus-docs-oficiais-genexus.json"
+DEFAULT_DOC_SOURCES = [DEFAULT_DOC_MANIFEST]
+CATALOG_SCHEMA_VERSION = "2.0"
 SUPPORTED_SEMANTIC_FAMILIES = {
     "api",
     "data_provider",
@@ -39,6 +56,7 @@ SUPPORTED_SEMANTIC_FAMILIES = {
     "web_panel",
 }
 URL_PREFIXES = ("https://", "http://")
+REFERENCE_TOPICS = reference_topic_titles()
 
 
 @dataclass
@@ -89,6 +107,11 @@ class GeneXusObject:
     properties: PropertyBag = field(default_factory=PropertyBag)
     parts: list[ObjectPart] = field(default_factory=list)
     framework_signals: FrameworkSignals = field(default_factory=lambda: FrameworkSignals(frameworks=["genexus"]))
+    classification: dict[str, Any] = field(default_factory=dict)
+    semantic_profile: dict[str, Any] = field(default_factory=dict)
+    framework_profile: dict[str, Any] = field(default_factory=dict)
+    structure_profile: dict[str, Any] = field(default_factory=dict)
+    selectors: dict[str, Any] = field(default_factory=dict)
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -181,25 +204,8 @@ def parse_object_properties(node: ET.Element | None) -> dict[str, str]:
     return values
 
 
-def semantic_family_from_object(type_name: str, name: str) -> str:
-    lower_name = name.lower()
-    if type_name == "Procedure":
-        return "procedure"
-    if type_name == "Data Provider":
-        return "data_provider"
-    if type_name in {"Web Master Panel", "Web Panel"}:
-        return "web_panel"
-    if type_name == "Transaction":
-        return "transaction"
-    if type_name == "Structured Data Type":
-        return "sdt"
-    if type_name == "Domain":
-        return "domain"
-    if type_name == "API" or lower_name.startswith("api") or lower_name.endswith("api"):
-        return "api"
-    if type_name in {"K2BMenu", "Pattern Settings"} or "menu" in lower_name:
-        return "menu_or_pattern"
-    return "unknown"
+def truthy_text(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "y"}
 
 
 def infer_navigation_type_name(name: str) -> str:
@@ -215,6 +221,46 @@ def infer_navigation_type_name(name: str) -> str:
     if lower_name.startswith("k2b") and "menu" in lower_name:
         return "K2BMenu"
     return "Navigation Object"
+
+
+def resolve_declared_type_name(type_name: str, name: str, *, input_kind: str) -> tuple[str, str]:
+    normalized_type = normalize_whitespace(type_name)
+    if input_kind == "xpz" and normalized_type and normalized_type not in {"Unknown"}:
+        return normalized_type, "dependency_graph"
+
+    inferred = infer_navigation_type_name(name)
+    if inferred != "Navigation Object":
+        inferred_source = "namespace_rule" if any(token in name for token in (".", "_")) else "name_fallback"
+        return inferred, inferred_source
+
+    if normalized_type:
+        return normalized_type, "dependency_graph" if input_kind == "xpz" else "name_fallback"
+    return "Unknown", "name_fallback"
+
+
+def semantic_family_from_declared_type(type_name: str, name: str) -> str:
+    lower_name = name.lower()
+    if type_name == "Procedure":
+        return "procedure"
+    if type_name == "Data Provider":
+        return "data_provider"
+    if type_name in {"Web Master Panel", "Web Panel"}:
+        return "web_panel"
+    if type_name == "Transaction":
+        return "transaction"
+    if type_name == "Structured Data Type":
+        return "sdt"
+    if type_name == "Domain":
+        return "domain"
+    if type_name == "API":
+        return "api"
+    if type_name in {"K2BMenu", "Pattern Settings"}:
+        return "menu_or_pattern"
+    if lower_name.startswith("api") or lower_name.endswith("api"):
+        return "api"
+    if "menu" in lower_name and any(token in lower_name for token in ("k2b", "wwp", "gam", "workwithplus")):
+        return "menu_or_pattern"
+    return "unknown"
 
 
 def detect_framework_signals_for_text(*chunks: str) -> FrameworkSignals:
@@ -244,10 +290,525 @@ def detect_framework_signals_for_text(*chunks: str) -> FrameworkSignals:
     return FrameworkSignals(frameworks=deduped_frameworks, reasons=deduped_reasons)
 
 
-def semantic_status_for_family(semantic_family: str) -> str:
-    if semantic_family in SUPPORTED_SEMANTIC_FAMILIES:
+def list_object_parts(parts: list[ObjectPart]) -> list[str]:
+    return sorted(dict.fromkeys(part.type_name for part in parts))
+
+
+def parts_with_source(parts: list[ObjectPart]) -> list[str]:
+    return sorted(dict.fromkeys(part.type_name for part in parts if part.has_source))
+
+
+def get_part(parts: list[ObjectPart], part_type_name: str) -> ObjectPart | None:
+    for part in parts:
+        if part.type_name == part_type_name:
+            return part
+    return None
+
+
+def source_text_for_part(parts: list[ObjectPart], part_type_name: str) -> str:
+    part = get_part(parts, part_type_name)
+    if part is None:
+        return ""
+    return part.source_text or ""
+
+
+def first_source_text(parts: list[ObjectPart]) -> str:
+    for preferred in ("Source", "Service Source", "Rules", "Structure", "Events", "Layout"):
+        source_text = source_text_for_part(parts, preferred)
+        if source_text:
+            return source_text
+    for part in parts:
+        if part.source_text:
+            return part.source_text
+    return ""
+
+
+def source_markers(source_text: str, marker_map: dict[str, str]) -> list[str]:
+    haystack = (source_text or "").lower()
+    return [label for token, label in marker_map.items() if token in haystack]
+
+
+def build_structure_profile(properties: dict[str, str], parts: list[ObjectPart]) -> dict[str, Any]:
+    return {
+        "part_count": len(parts),
+        "part_types": list_object_parts(parts),
+        "parts_with_source": parts_with_source(parts),
+        "part_source_line_counts": {
+            part.type_name: part.source_line_count
+            for part in parts
+            if part.has_source
+        },
+        "part_source_hashes": {
+            part.type_name: part.source_hash
+            for part in parts
+            if part.has_source and part.source_hash is not None
+        },
+        "property_count": len(properties),
+        "property_names": sorted(properties),
+    }
+
+
+def framework_topics_for_roles(framework_roles: list[str]) -> list[str]:
+    topics: list[str] = []
+    if any(role in framework_roles for role in ("application", "role_or_permission_surface", "menu_security_bridge", "repository_or_backend_support", "gam_menu_surface")):
+        topics.append("gam:applications")
+    if any(role in framework_roles for role in ("entity_services", "transaction_form_or_pattern_surface")):
+        topics.extend(["k2btools:patterns", "k2btools:entity_services_instance"])
+    if any(role in framework_roles for role in ("menu_initializer", "menu_gam_bridge")):
+        topics.extend(["k2btools:application_menus_gam_integration", "k2btools:show_menu_in_application"])
+    if "design_system_aries" in framework_roles:
+        topics.append("k2btools:aries_sample_applications")
+    if any(role in framework_roles for role in ("workwith_surface", "dynamic_forms", "master_page", "base_objects_infrastructure", "gam_menu_surface")):
+        topics.append("workwithplus:web")
+    if "prompt_or_filter" in framework_roles:
+        topics.append("workwithplus:filter_prompt")
+    if any(role in framework_roles for role in ("gam_menu_surface", "master_page")):
+        topics.extend(["workwithplus:add_menu_items", "workwithplus:gam_workwithplus"])
+    if "base_objects_infrastructure" in framework_roles:
+        topics.append("workwithplus:gam_backend_packaged")
+    return sorted(dict.fromkeys(topic for topic in topics if topic in REFERENCE_TOPICS))
+
+
+def object_role_for_family(
+    semantic_family: str,
+    declared_type_name: str,
+    name: str,
+    properties: dict[str, str],
+) -> str:
+    lower_name = name.lower()
+    if semantic_family == "procedure":
+        if truthy_text(properties.get("MainProgram")):
+            return "main_program_procedure"
+        return "procedure"
+    if semantic_family == "transaction":
+        if truthy_text(properties.get("Business Component")):
+            return "business_component_transaction"
+        return "transaction"
+    if semantic_family == "data_provider":
+        return "declarative_output_provider"
+    if semantic_family == "api":
+        return "service_contract"
+    if semantic_family == "web_panel":
+        if declared_type_name == "Web Master Panel" or "masterpage" in lower_name:
+            return "web_master_panel"
+        return "web_panel"
+    if semantic_family == "sdt":
+        return "structured_data_type"
+    if semantic_family == "domain":
+        return "domain_definition"
+    if semantic_family == "menu_or_pattern":
+        return "menu_or_pattern"
+    return "unknown"
+
+
+def extract_procedure_profile(name: str, properties: dict[str, str], parts: list[ObjectPart]) -> tuple[dict[str, Any], str]:
+    evidence: list[str] = []
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    source_text = source_text_for_part(parts, "Source") or first_source_text(parts)
+    markers = source_markers(
+        source_text,
+        {
+            "parm(": "parm",
+            "sub(": "sub",
+            "for each": "for each",
+            "call(": "call",
+        },
+    )
+    if truthy_text(properties.get("MainProgram")):
+        evidence.append("MainProgram property present")
+    if "Rules" in observed_parts:
+        evidence.append("Rules part present")
+    if markers:
+        evidence.append(f"Source markers: {', '.join(markers)}")
+    confidence = "high" if truthy_text(properties.get("MainProgram")) or len(markers) >= 2 else "medium" if source_text else "low"
+    summary_parts = ["Procedure object"]
+    if truthy_text(properties.get("MainProgram")):
+        summary_parts.append("flagged as main program")
+    if markers:
+        summary_parts.append(f"with source markers {', '.join(markers)}")
+    return (
+        {
+            "extractor_id": "procedure",
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": "; ".join(summary_parts),
+            "evidence": evidence,
+            "reference_topics": ["genexus:procedure_source"],
+        },
+        confidence,
+    )
+
+
+def extract_transaction_profile(properties: dict[str, str], parts: list[ObjectPart]) -> tuple[dict[str, Any], str]:
+    evidence: list[str] = []
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    if truthy_text(properties.get("Business Component")):
+        evidence.append("Business Component property enabled")
+    if properties.get("IntegratedSecurityPermissionPrefix"):
+        evidence.append("IntegratedSecurityPermissionPrefix property present")
+    if "Rules" in observed_parts:
+        evidence.append("Rules part present")
+    if "Structure" in observed_parts:
+        evidence.append("Structure part present")
+    confidence = "high" if len(evidence) >= 2 else "medium" if evidence else "low"
+    reference_topics = ["genexus:transaction_object"]
+    if truthy_text(properties.get("Business Component")):
+        reference_topics.append("genexus:business_component_property")
+    summary = "Transaction object"
+    if evidence:
+        summary += f" with {', '.join(item.lower() for item in evidence[:2])}"
+    return (
+        {
+            "extractor_id": "transaction",
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": summary,
+            "evidence": evidence,
+            "reference_topics": reference_topics,
+        },
+        confidence,
+    )
+
+
+def extract_data_provider_profile(parts: list[ObjectPart], properties: dict[str, str]) -> tuple[dict[str, Any], str]:
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    source_text = source_text_for_part(parts, "Source") or first_source_text(parts)
+    evidence: list[str] = []
+    if source_text:
+        evidence.append("Source part present")
+    if "{" in source_text and "}" in source_text:
+        evidence.append("Declarative block markers present")
+    if "=" in source_text:
+        evidence.append("Assignment-style output markers present")
+    confidence = "high" if len(evidence) >= 2 else "medium" if evidence else "low"
+    return (
+        {
+            "extractor_id": "data_provider",
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": "Data Provider with declarative output mapping" if confidence != "low" else "Data Provider object",
+            "evidence": evidence,
+            "reference_topics": ["genexus:data_provider_object"],
+        },
+        confidence,
+    )
+
+
+def parse_api_service_mappings(service_source: str) -> list[dict[str, str]]:
+    mappings: list[dict[str, str]] = []
+    for match in re.finditer(r"([A-Za-z_][A-Za-z0-9_]*)\s*(?:\([^)]*\))?\s*=>\s*([A-Za-z_][A-Za-z0-9_\.]*)", service_source):
+        mappings.append({"service_name": match.group(1), "implementation": match.group(2)})
+    return mappings
+
+
+def extract_api_profile(parts: list[ObjectPart], properties: dict[str, str]) -> tuple[dict[str, Any], str]:
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    service_source = source_text_for_part(parts, "Service Source") or source_text_for_part(parts, "Source")
+    event_source = source_text_for_part(parts, "Events")
+    mappings = parse_api_service_mappings(service_source)
+    evidence: list[str] = []
+    if service_source:
+        evidence.append("Service Source part present")
+    if mappings:
+        evidence.append(f"Service mappings detected: {len(mappings)}")
+    if event_source:
+        evidence.append("Events part present")
+    confidence = "high" if service_source and mappings else "medium" if service_source else "low"
+    summary = "API object"
+    if mappings:
+        summary += f" exposing {len(mappings)} service mapping(s)"
+    return (
+        {
+            "extractor_id": "api",
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": summary,
+            "evidence": evidence,
+            "reference_topics": ["genexus:api_object"],
+        },
+        confidence,
+    )
+
+
+def extract_web_panel_profile(
+    declared_type_name: str,
+    name: str,
+    parts: list[ObjectPart],
+    properties: dict[str, str],
+) -> tuple[dict[str, Any], str]:
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    combined_source = " ".join(part.source_text or "" for part in parts)
+    evidence: list[str] = []
+    for part_name in ("Source", "Events", "Layout"):
+        if part_name in observed_parts:
+            evidence.append(f"{part_name} part present")
+    markers = source_markers(
+        combined_source,
+        {
+            "prompt": "prompt",
+            "filter": "filter",
+            "export": "export",
+            "context": "context",
+            "masterpage": "masterpage",
+            "dynamicforms": "dynamicforms",
+            "dynamicform": "dynamicform",
+        },
+    )
+    if markers:
+        evidence.append(f"UI markers: {', '.join(markers)}")
+    confidence = "high" if len(evidence) >= 2 else "medium" if evidence else "low"
+    extractor_id = "web_master_panel" if declared_type_name == "Web Master Panel" or "masterpage" in name.lower() else "web_panel"
+    summary = "Web master panel" if extractor_id == "web_master_panel" else "Web panel"
+    if markers:
+        summary += f" with {', '.join(markers)} markers"
+    return (
+        {
+            "extractor_id": extractor_id,
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": summary,
+            "evidence": evidence,
+            "reference_topics": ["genexus:web_panel_object"],
+        },
+        confidence,
+    )
+
+
+def extract_sdt_profile(parts: list[ObjectPart], properties: dict[str, str]) -> tuple[dict[str, Any], str]:
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    structure_source = source_text_for_part(parts, "Structure") or first_source_text(parts)
+    evidence = ["Structure part present"] if structure_source else []
+    confidence = "high" if structure_source else "low"
+    return (
+        {
+            "extractor_id": "sdt",
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": "Structured Data Type definition",
+            "evidence": evidence,
+            "reference_topics": ["genexus:structured_data_type"],
+        },
+        confidence,
+    )
+
+
+def extract_domain_profile(parts: list[ObjectPart], properties: dict[str, str]) -> tuple[dict[str, Any], str]:
+    observed_parts = list_object_parts(parts)
+    observed_properties = sorted(properties)
+    structure_source = source_text_for_part(parts, "Structure") or first_source_text(parts)
+    evidence: list[str] = []
+    if structure_source:
+        evidence.append("Structure part present")
+    if "=" in structure_source or "," in structure_source:
+        evidence.append("Enumerated definition markers present")
+    confidence = "high" if len(evidence) >= 2 else "medium" if evidence else "low"
+    return (
+        {
+            "extractor_id": "domain",
+            "observed_parts": observed_parts,
+            "observed_properties": observed_properties,
+            "summary": "Domain definition",
+            "evidence": evidence,
+            "reference_topics": ["genexus:domain_object"],
+        },
+        confidence,
+    )
+
+
+def extract_semantic_profile(
+    semantic_family: str,
+    declared_type_name: str,
+    name: str,
+    properties: dict[str, str],
+    parts: list[ObjectPart],
+) -> tuple[dict[str, Any], str]:
+    if semantic_family == "procedure":
+        return extract_procedure_profile(name, properties, parts)
+    if semantic_family == "transaction":
+        return extract_transaction_profile(properties, parts)
+    if semantic_family == "data_provider":
+        return extract_data_provider_profile(parts, properties)
+    if semantic_family == "api":
+        return extract_api_profile(parts, properties)
+    if semantic_family == "web_panel":
+        return extract_web_panel_profile(declared_type_name, name, parts, properties)
+    if semantic_family == "sdt":
+        return extract_sdt_profile(parts, properties)
+    if semantic_family == "domain":
+        return extract_domain_profile(parts, properties)
+    return (
+        {
+            "extractor_id": "structural_only",
+            "observed_parts": list_object_parts(parts),
+            "observed_properties": sorted(properties),
+            "summary": "Structural-only object classification",
+            "evidence": [],
+            "reference_topics": [],
+        },
+        "low",
+    )
+
+
+def build_framework_profile(
+    name: str,
+    fully_qualified_name: str,
+    description: str,
+    properties: dict[str, str],
+    parts: list[ObjectPart],
+    framework_signals: FrameworkSignals,
+) -> dict[str, Any]:
+    lower_name = name.lower()
+    lower_fqn = fully_qualified_name.lower()
+    combined_source = " ".join(part.source_text or "" for part in parts)
+    haystack = " ".join(
+        [
+            lower_name,
+            lower_fqn,
+            description.lower(),
+            combined_source.lower(),
+            " ".join(value.lower() for value in properties.values()),
+        ]
+    )
+    framework_roles: list[str] = []
+    signals = list(framework_signals.reasons)
+
+    def add_role(role: str, signal: str) -> None:
+        if role not in framework_roles:
+            framework_roles.append(role)
+        if signal not in signals:
+            signals.append(signal)
+
+    if lower_name.startswith("gamapplication") or lower_fqn.startswith("gamapplication") or "gam application" in haystack:
+        add_role("application", "gam application markers")
+    if any(token in haystack for token in ("gampermission", "gamrole", "permission")) and "gam" in haystack:
+        add_role("role_or_permission_surface", "gam permission markers")
+    if any(token in haystack for token in ("gamrepository", "gam backend", "repository connection")):
+        add_role("repository_or_backend_support", "gam repository markers")
+    if "gammenu" in haystack or "menu" in haystack and "gam" in haystack:
+        add_role("menu_security_bridge", "gam menu markers")
+
+    if "k2bentityservices" in haystack:
+        add_role("entity_services", "k2b entity services markers")
+    if any(token in haystack for token in ("k2blistallmenusinitializations", "k2blistallstaticmenus", "faststartgammenuloader")):
+        add_role("menu_initializer", "k2b menu initialization markers")
+    if any(token in haystack for token in ("gamapplicationmenutok2bmultilevelmenu", "faststartgammenu", "gammenu")) and "k2b" in haystack:
+        add_role("menu_gam_bridge", "k2b menu/gam bridge markers")
+    if "aries" in haystack:
+        add_role("design_system_aries", "aries design system markers")
+    if any(token in haystack for token in ("k2btrnform", "k2bmenu", "pattern settings", "pattern")) and "k2b" in haystack:
+        add_role("transaction_form_or_pattern_surface", "k2b pattern markers")
+
+    if lower_name.startswith("ww") or ".ww" in lower_fqn or lower_fqn.startswith("ww"):
+        add_role("workwith_surface", "ww workwith markers")
+    if any(token in haystack for token in ("prompt", "filter", "searchwc", "managefilters", "savefilteras", "exportoptions")):
+        add_role("prompt_or_filter", "wwp prompt/filter markers")
+    if any(token in haystack for token in ("dynamicforms", "wwp_df_", "dynamicform")):
+        add_role("dynamic_forms", "wwp dynamic forms markers")
+    if "masterpage" in haystack:
+        add_role("master_page", "wwp master page markers")
+    if any(token in haystack for token in ("loadmenu_gammenu", "gamww", "gammenu")) and ("wwp" in haystack or "workwithplus" in haystack):
+        add_role("gam_menu_surface", "wwp gam menu markers")
+    if "wwpbaseobjects" in haystack:
+        add_role("base_objects_infrastructure", "wwp base objects markers")
+
+    framework_candidates: Counter[str] = Counter()
+    for role in framework_roles:
+        if role in {"application", "role_or_permission_surface", "menu_security_bridge", "repository_or_backend_support"}:
+            framework_candidates["gam"] += 1
+        elif role in {"entity_services", "menu_initializer", "menu_gam_bridge", "design_system_aries", "transaction_form_or_pattern_surface"}:
+            framework_candidates["k2btools"] += 1
+        elif role in {"workwith_surface", "prompt_or_filter", "dynamic_forms", "master_page", "gam_menu_surface", "base_objects_infrastructure"}:
+            framework_candidates["workwithplus"] += 1
+
+    primary_framework = "genexus"
+    if framework_candidates:
+        primary_framework = sorted(framework_candidates.items(), key=lambda item: (-item[1], item[0]))[0][0]
+    elif framework_signals.frameworks and framework_signals.frameworks != ["genexus"]:
+        primary_framework = next((framework for framework in framework_signals.frameworks if framework != "genexus"), "genexus")
+
+    confidence = "high" if framework_roles else "medium" if primary_framework != "genexus" else "low"
+    return {
+        "primary_framework": primary_framework,
+        "framework_roles": sorted(framework_roles),
+        "signals": sorted(dict.fromkeys(signals)),
+        "confidence": confidence,
+    }
+
+
+def classification_status(input_kind: str, semantic_family: str, confidence: str) -> str:
+    if input_kind != "xpz":
+        return "structural_only"
+    if semantic_family in SUPPORTED_SEMANTIC_FAMILIES and confidence in {"high", "medium"}:
         return "semantic"
     return "structural_only"
+
+
+def build_object_analysis(
+    *,
+    input_kind: str,
+    name: str,
+    fully_qualified_name: str,
+    type_name: str,
+    description: str,
+    properties: dict[str, str],
+    parts: list[ObjectPart],
+    framework_signals: FrameworkSignals,
+) -> tuple[str, str, dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    declared_type_name, declared_type_source = resolve_declared_type_name(type_name, fully_qualified_name or name, input_kind=input_kind)
+    semantic_family = semantic_family_from_declared_type(declared_type_name, fully_qualified_name or name)
+    semantic_profile, confidence = extract_semantic_profile(
+        semantic_family,
+        declared_type_name,
+        fully_qualified_name or name,
+        properties,
+        parts,
+    )
+    framework_profile = build_framework_profile(
+        name,
+        fully_qualified_name or name,
+        description,
+        properties,
+        parts,
+        framework_signals,
+    )
+    semantic_profile["reference_topics"] = sorted(
+        dict.fromkeys(
+            topic
+            for topic in semantic_profile.get("reference_topics", []) + framework_topics_for_roles(framework_profile["framework_roles"])
+            if topic in REFERENCE_TOPICS
+        )
+    )
+    semantic_profile["reference_doc_ids"] = reference_doc_ids_for_topics(
+        semantic_profile["reference_topics"],
+        object_family=semantic_family,
+        frameworks=framework_signals.frameworks,
+    )
+    object_role = object_role_for_family(semantic_family, declared_type_name, fully_qualified_name or name, properties)
+    status = classification_status(input_kind, semantic_family, confidence)
+    classification = {
+        "declared_type_name": declared_type_name,
+        "declared_type_source": declared_type_source,
+        "semantic_family": semantic_family,
+        "object_role": object_role,
+        "confidence": confidence,
+        "status": status,
+    }
+    structure_profile = build_structure_profile(properties, parts)
+    selectors = {
+        "name": name,
+        "fully_qualified_name": fully_qualified_name or name,
+        "guid": "",
+        "declared_type_name": declared_type_name,
+        "semantic_family": semantic_family,
+        "primary_framework": framework_profile["primary_framework"],
+    }
+    return semantic_family, status, classification, semantic_profile, framework_profile, structure_profile, selectors
 
 
 def mutation_support_for_parts(parts: list[ObjectPart], *, allow_mutation: bool) -> MutationSupport:
@@ -263,6 +824,12 @@ def mutation_support_for_parts(parts: list[ObjectPart], *, allow_mutation: bool)
 
 def build_semantic_coverage(objects: list[GeneXusObject]) -> dict[str, Any]:
     family_counter = Counter(obj.semantic_family for obj in objects)
+    confidence_counter = Counter((obj.classification or {}).get("confidence", "low") for obj in objects)
+    object_role_counter = Counter((obj.classification or {}).get("object_role", "unknown") for obj in objects)
+    framework_role_counter: Counter[str] = Counter()
+    for obj in objects:
+        for role in (obj.framework_profile or {}).get("framework_roles", []):
+            framework_role_counter[role] += 1
     supported_families = sorted(
         {
             obj.semantic_family
@@ -285,6 +852,9 @@ def build_semantic_coverage(objects: list[GeneXusObject]) -> dict[str, Any]:
         "objects_with_semantic_support": sum(1 for obj in objects if obj.semantic_status == "semantic"),
         "objects_with_structural_only": sum(1 for obj in objects if obj.semantic_status != "semantic"),
         "family_counts": dict(sorted(family_counter.items())),
+        "confidence_counts": dict(sorted(confidence_counter.items())),
+        "object_role_counts": dict(sorted(object_role_counter.items())),
+        "framework_role_counts": dict(sorted(framework_role_counter.items())),
     }
 
 
@@ -311,7 +881,6 @@ def snapshot_kb_input(kb_dir: Path) -> KnowledgeBaseSnapshot:
     objects: list[GeneXusObject] = []
     for entry in navigation_entries:
         inferred_type_name = infer_navigation_type_name(entry["name"])
-        semantic_family = semantic_family_from_object(inferred_type_name, entry["name"])
         framework_map = {
             "custom": "genexus",
             "k2b": "k2btools",
@@ -323,6 +892,17 @@ def snapshot_kb_input(kb_dir: Path) -> KnowledgeBaseSnapshot:
             mapped = framework_map.get(family)
             if mapped and mapped not in object_frameworks:
                 object_frameworks.append(mapped)
+        framework_signals = FrameworkSignals(frameworks=object_frameworks, reasons=["navigation index"])
+        semantic_family, semantic_status, classification, semantic_profile, framework_profile, structure_profile, selectors = build_object_analysis(
+            input_kind="kb",
+            name=entry["name"],
+            fully_qualified_name=entry["name"],
+            type_name=inferred_type_name,
+            description="",
+            properties={},
+            parts=[],
+            framework_signals=framework_signals,
+        )
         objects.append(
             GeneXusObject(
                 name=entry["name"],
@@ -331,9 +911,14 @@ def snapshot_kb_input(kb_dir: Path) -> KnowledgeBaseSnapshot:
                 type_name=inferred_type_name,
                 description="",
                 semantic_family=semantic_family,
-                semantic_status="structural_only",
+                semantic_status=semantic_status,
                 mutation_support=MutationSupport(False, False, False),
-                framework_signals=FrameworkSignals(frameworks=object_frameworks, reasons=["navigation index"]),
+                framework_signals=framework_signals,
+                classification=classification,
+                semantic_profile=semantic_profile,
+                framework_profile=framework_profile,
+                structure_profile=structure_profile,
+                selectors={**selectors, "guid": ""},
                 metadata={"navigation_path": entry["navigation_path"]},
             )
         )
@@ -391,6 +976,9 @@ def snapshot_mixed_directory(path: Path) -> KnowledgeBaseSnapshot:
             "objects_with_semantic_support": 0,
             "objects_with_structural_only": 0,
             "family_counts": {},
+            "confidence_counts": {},
+            "object_role_counts": {},
+            "framework_role_counts": {},
         },
         object_count=0,
         objects=[],
@@ -437,7 +1025,16 @@ def parse_xpz_objects(root: ET.Element, dependency_graph: DependencyGraph) -> li
             *properties.values(),
             *(part.source_text or "" for part in parts),
         )
-        semantic_family = semantic_family_from_object(type_name, name)
+        semantic_family, semantic_status, classification, semantic_profile, framework_profile, structure_profile, selectors = build_object_analysis(
+            input_kind="xpz",
+            name=name,
+            fully_qualified_name=fully_qualified_name,
+            type_name=type_name,
+            description=description,
+            properties=properties,
+            parts=parts,
+            framework_signals=framework_signals,
+        )
         objects.append(
             GeneXusObject(
                 name=name,
@@ -446,11 +1043,16 @@ def parse_xpz_objects(root: ET.Element, dependency_graph: DependencyGraph) -> li
                 type_name=type_name,
                 description=description,
                 semantic_family=semantic_family,
-                semantic_status=semantic_status_for_family(semantic_family),
+                semantic_status=semantic_status,
                 mutation_support=mutation_support_for_parts(parts, allow_mutation=True),
                 properties=PropertyBag(properties),
                 parts=parts,
                 framework_signals=framework_signals,
+                classification=classification,
+                semantic_profile=semantic_profile,
+                framework_profile=framework_profile,
+                structure_profile=structure_profile,
+                selectors={**selectors, "guid": obj.attrib.get("guid", "")},
                 metadata={
                     "last_update": obj.attrib.get("lastUpdate", ""),
                     "user": obj.attrib.get("user", ""),
@@ -512,6 +1114,25 @@ def object_summary_for_catalog(obj: GeneXusObject) -> dict[str, Any]:
         "frameworks": obj.framework_signals.frameworks,
         "mutation_support": asdict(obj.mutation_support),
         "part_types": [part.type_name for part in obj.parts],
+        "classification": obj.classification,
+        "semantic_profile": obj.semantic_profile,
+        "framework_profile": obj.framework_profile,
+        "structure_profile": obj.structure_profile,
+        "selectors": obj.selectors,
+    }
+
+
+def object_summary_for_snapshot(obj: GeneXusObject) -> dict[str, Any]:
+    return {
+        "name": obj.name,
+        "fully_qualified_name": obj.fully_qualified_name,
+        "type_name": obj.type_name,
+        "description": obj.description,
+        "semantic_family": obj.semantic_family,
+        "semantic_status": obj.semantic_status,
+        "frameworks": obj.framework_signals.frameworks,
+        "mutation_support": asdict(obj.mutation_support),
+        "part_types": [part.type_name for part in obj.parts],
     }
 
 
@@ -524,7 +1145,7 @@ def snapshot_to_dict(snapshot: KnowledgeBaseSnapshot | XpzSnapshot) -> dict[str,
         "frameworks_detected": snapshot.frameworks_detected,
         "semantic_coverage": snapshot.semantic_coverage,
         "object_count": snapshot.object_count,
-        "objects": [object_summary_for_catalog(obj) for obj in snapshot.objects],
+        "objects": [object_summary_for_snapshot(obj) for obj in snapshot.objects],
         "risks": snapshot.risks,
         "warnings": snapshot.warnings,
         "metadata": snapshot.metadata,
@@ -842,46 +1463,16 @@ def validate_change(before_path: Path, after_path: Path, plan_payload: dict[str,
 
 
 def parse_docs_source(path: Path) -> list[dict[str, Any]]:
-    text = path.read_text(encoding="utf-8-sig")
-    product = "generic"
-    entries: list[dict[str, Any]] = []
-    current_entry: dict[str, Any] | None = None
-
-    for raw_line in text.splitlines():
-        stripped = raw_line.strip()
-        if stripped.startswith("## "):
-            product = slugify_label(stripped[3:])
-            current_entry = None
-            continue
-        if stripped.startswith("- ") and ": " in stripped:
-            label, url = stripped[2:].split(": ", 1)
-            if url.startswith(URL_PREFIXES):
-                current_entry = {
-                    "product": product,
-                    "title": normalize_whitespace(label),
-                    "url": url.strip(),
-                    "notes": [],
-                    "source": path.name,
-                }
-                entries.append(current_entry)
-                continue
-        if current_entry is not None and stripped.startswith("- "):
-            current_entry["notes"].append(normalize_whitespace(stripped[2:]))
-
-    return entries
+    payload = build_semantic_corpus(path)
+    return payload["documents"]
 
 
 def ingest_official_docs(sources: list[Path]) -> dict[str, Any]:
-    entries: list[dict[str, Any]] = []
-    for source in sources:
-        entries.extend(parse_docs_source(source))
-    products = sorted({entry["product"] for entry in entries})
-    return {
-        "generated_at_utc": now_utc(),
-        "entry_count": len(entries),
-        "products": products,
-        "entries": entries,
-    }
+    if not sources:
+        sources = DEFAULT_DOC_SOURCES
+    if len(sources) != 1:
+        raise ValueError("Strong docs corpus ingestion expects a single canonical manifest source.")
+    return build_semantic_corpus(sources[0])
 
 
 def dump_json(payload: dict[str, Any]) -> str:
@@ -919,6 +1510,7 @@ def catalog_main(argv: list[str] | None = None) -> int:
     snapshot = snapshot_genexus_input(Path(args.input_path))
     payload = {
         "generated_at_utc": now_utc(),
+        "catalog_schema_version": CATALOG_SCHEMA_VERSION,
         "input_kind": snapshot.input_kind,
         "input_path": snapshot.input_path,
         "object_count": snapshot.object_count,
@@ -1055,16 +1647,4 @@ def compare_main(argv: list[str] | None = None) -> int:
 
 
 def docs_corpus_main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build a local indexed corpus from versioned official-reference documents.")
-    parser.add_argument("--source", action="append", help="Markdown source file with official references")
-    parser.add_argument("--out", help="Optional JSON output file")
-    parser.add_argument("--json", action="store_true", help="Emit JSON to stdout")
-    args = parser.parse_args(argv)
-
-    sources = [Path(raw_path) for raw_path in (args.source or [])] or DEFAULT_DOC_SOURCES
-    payload = ingest_official_docs(sources)
-    out_path = Path(args.out) if args.out else DEFAULT_DOC_CORPUS_OUT
-    maybe_write_json_output(payload, out_path)
-    if args.json or not args.out:
-        print(dump_json(payload))
-    return 0
+    return docs_manifest_corpus_main(argv)

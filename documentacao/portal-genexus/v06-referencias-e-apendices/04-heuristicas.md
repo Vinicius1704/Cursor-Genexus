@@ -31,6 +31,7 @@ tags:
 ## Leitura executiva
 
 Este capitulo resume atalhos de classificacao e acao. Ele nao substitui a evidencia local, mas ajuda a iniciar a leitura certa com menos atrito.
+No catalogo forte de `XPZ`, essas heuristicas servem como triagem, nao como prova final: o que decide mesmo e a evidencia do objeto, o tipo declarado e o papel de framework.
 
 ## Heuristicas
 
@@ -41,6 +42,10 @@ Este capitulo resume atalhos de classificacao e acao. Ele nao substitui a eviden
 - Se a KB mostrar `WorkWithPlusDS` e `WWPBaseObjects*`, trate a superficie como `wwp`.
 - Se a KB mostrar `AriesCustom` e `K2BTools Active`, trate a superficie como `k2b`.
 - Se a decisao envolver criacao, escolha o stack antes do objeto.
+- Se estiver em `XPZ`, distinga sempre `tipo declarado`, `familia semantica`, `papel de framework` e `capacidade de mutacao`.
+- `API*` no nome nao basta para `api`; faca o extrator provar que a fonte e de servico.
+- `menu` no nome nao basta para `menu_or_pattern`; confirme a trilha com fonte, namespace e papel.
+- `Procedure`, `Transaction`, `Data Provider`, `Web Panel`, `Web Master Panel`, `SDT` e `Domain` continuam sendo familias GeneXus base mesmo quando coexistem com framework.
 
 ## Tabela rapida de acao
 
@@ -51,6 +56,7 @@ Este capitulo resume atalhos de classificacao e acao. Ele nao substitui a eviden
 | objeto parece gerado | classificar pela familia antes de abrir o XPZ |
 | objeto de carga | XPZ + KB + utilitario read-only |
 | duvida sobre fonte | v06 + docs oficiais |
+| catalogo precisa de confianca | procure `classification`, `semantic_profile` e `framework_profile` no `XPZ` |
 
 ## Regra final
 

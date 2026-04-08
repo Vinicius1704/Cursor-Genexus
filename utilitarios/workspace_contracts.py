@@ -8,6 +8,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+try:
+    from .docs_official_corpus import DEFAULT_DOC_MANIFEST, DEFAULT_HUMAN_DOC_PROJECTIONS, validate_docs_manifest, validate_human_docs_projection
+except ImportError:
+    from docs_official_corpus import DEFAULT_DOC_MANIFEST, DEFAULT_HUMAN_DOC_PROJECTIONS, validate_docs_manifest, validate_human_docs_projection
+
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 PORTAL_ROOT = WORKSPACE_ROOT / "documentacao" / "portal-genexus"
@@ -301,7 +306,22 @@ def validate_portal_document(path: Path) -> list[dict[str, str]]:
     return errors
 
 
-def validate_workspace_contracts() -> dict[str, Any]:
+def validate_workspace_contracts(
+    docs_manifest_path: Path | None = None,
+    *,
+    human_projection_paths: list[Path] | tuple[Path, ...] | None = None,
+) -> dict[str, Any]:
+    return validate_workspace_contracts_with_docs(
+        DEFAULT_DOC_MANIFEST if docs_manifest_path is None else docs_manifest_path,
+        human_projection_paths=human_projection_paths,
+    )
+
+
+def validate_workspace_contracts_with_docs(
+    docs_manifest_path: Path | None,
+    *,
+    human_projection_paths: list[Path] | tuple[Path, ...] | None = None,
+) -> dict[str, Any]:
     errors: list[dict[str, str]] = []
     skill_paths = sorted(SKILLS_ROOT.glob("*/SKILL.md"))
     portal_paths = sorted(PORTAL_ROOT.rglob("*.md"))
@@ -310,6 +330,28 @@ def validate_workspace_contracts() -> dict[str, Any]:
         errors.extend(validate_skill_document(path))
     for path in portal_paths:
         errors.extend(validate_portal_document(path))
+    docs_report = validate_docs_manifest(docs_manifest_path) if docs_manifest_path else None
+    if docs_report is not None:
+        manifest_path = Path(docs_report["manifest_path"])
+        for message in docs_report["errors"]:
+            add_error(errors, manifest_path, message)
+    human_projection_report = (
+        validate_human_docs_projection(
+            docs_manifest_path,
+            human_doc_paths=tuple(human_projection_paths or DEFAULT_HUMAN_DOC_PROJECTIONS),
+        )
+        if docs_manifest_path
+        else None
+    )
+    if human_projection_report is not None:
+        for path_str, missing_docs in human_projection_report["missing_by_path"].items():
+            projection_path = Path(path_str)
+            for document in missing_docs:
+                add_error(
+                    errors,
+                    projection_path,
+                    f"Missing canonical docs entry '{document['doc_id']}' ({document['title']}).",
+                )
 
     return {
         "error_count": len(errors),
@@ -317,8 +359,37 @@ def validate_workspace_contracts() -> dict[str, Any]:
         "counts": {
             "skill_documents": len(skill_paths),
             "portal_documents": len(portal_paths),
+            "docs_documents": 0 if docs_report is None else docs_report["coverage"]["document_count"],
+            "docs_topics": 0 if docs_report is None else docs_report["coverage"]["topic_count"],
         },
         "maturity_criteria": MATURITY_CRITERIA,
+        "docs_manifest": None
+        if docs_report is None
+        else {
+            "path": relative_workspace_path(Path(docs_report["manifest_path"])),
+            "error_count": docs_report["error_count"],
+            "warning_count": docs_report["warning_count"],
+            "coverage": docs_report["coverage"],
+            "warnings": docs_report["warnings"],
+        },
+        "docs_human_projection": None
+        if human_projection_report is None
+        else {
+            "paths": [
+                relative_workspace_path(Path(path_str))
+                if is_relative_to(Path(path_str), WORKSPACE_ROOT.resolve())
+                else path_str
+                for path_str in sorted(human_projection_report["missing_by_path"])
+            ]
+            or [
+                relative_workspace_path(path.resolve())
+                if is_relative_to(path.resolve(), WORKSPACE_ROOT.resolve())
+                else str(path.resolve())
+                for path in tuple(human_projection_paths or DEFAULT_HUMAN_DOC_PROJECTIONS)
+            ],
+            "error_count": human_projection_report["error_count"],
+            "warning_count": len(human_projection_report["warnings"]),
+        },
     }
 
 
@@ -450,8 +521,14 @@ def render_validation_text(payload: dict[str, Any]) -> str:
         "Validacao do workspace:",
         f"- Skills: {payload['counts']['skill_documents']}",
         f"- Portal: {payload['counts']['portal_documents']}",
+        f"- Docs: {payload['counts'].get('docs_documents', 0)}",
+        f"- Topics: {payload['counts'].get('docs_topics', 0)}",
         f"- Errors: {payload['error_count']}",
     ]
+    docs_manifest = payload.get("docs_manifest")
+    if docs_manifest:
+        lines.append(f"- Docs manifest: {docs_manifest['path']}")
+        lines.append(f"- Docs warnings: {docs_manifest['warning_count']}")
     if payload["errors"]:
         lines.append("")
         lines.append("Erros:")
@@ -490,7 +567,7 @@ def render_workspace_catalog_markdown(payload: dict[str, Any]) -> str:
 
 
 def validate_main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate workspace contracts for skills, portal pages, and cross references.")
+    parser = argparse.ArgumentParser(description="Validate workspace contracts for skills, portal pages, cross references, and the canonical official-docs manifest.")
     parser.add_argument("--json", action="store_true", help="Emit JSON output.")
     args = parser.parse_args(argv)
 

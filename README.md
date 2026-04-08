@@ -14,14 +14,21 @@ Este repositorio organiza uma plataforma de aprendizado e operacao para GeneXus 
 Nesta rodada, o workspace tambem ganhou a primeira fundacao da plataforma universal de KB/XPZ:
 
 - snapshot unificado para `KB`, `XPZ` e diretorios mistos
-- catalogo universal de objetos com reconhecimento de familia semantica e cobertura forte em `XPZ`
+- catalogo universal de objetos com catalogo forte em `XPZ`, com classificacao, evidencia semantica, papeis de framework e capacidade de mutacao separados
 - planner deterministico de mudanca
 - aplicacao `XPZ-first` com rollback
 - diff estrutural com tags semanticas limitadas e validacao pos-mudanca com pos-condicoes controladas
-- corpus local inicial de documentacao oficial indexada
+- corpus local forte de documentacao oficial, com manifest canonico, indices semanticos, chunks locais e busca offline para agentes
 
 O diretorio `C:\KBs\ExternalProject` e tratado como fonte somente leitura. Toda escrita acontece apenas dentro deste workspace.
-Como regra de produto, `KB` permanece superficie de leitura e suporte. O artefato canonico para leitura profunda, criacao, mutacao, diff e validacao editavel continua sendo `XPZ`.
+Como regra de produto, `KB` permanece superficie de leitura e suporte. Ele orienta descoberta de contexto, stack, navegacao e evidencia, mas nao e superficie de escrita. O artefato canonico para leitura profunda, criacao, mutacao, diff e validacao editavel continua sendo `XPZ`.
+
+O catalogo universal passou a tratar quatro dimensoes distintas:
+
+- `tipo declarado`: o tipo resolvido a partir de `Dependencies`, namespaces ou fallback controlado
+- `familia semantica`: a classificacao GeneXus base do objeto em `XPZ`
+- `papel de framework`: a camada adicional de `GAM`, `K2BTools` ou `WorkWithPlus` quando a evidencia confirma essa leitura
+- `capacidade de mutacao`: o que pode ser alterado com seguranca no `XPZ`, sem confundir editabilidade com entendimento
 
 `ExternalProject` e `ExternalProject` sao a fronteira publica de privacidade do workspace. Documentacao, codigo versionado, fixtures, stdout e JSON gerado pelos utilitarios devem expor apenas esses aliases. Quando um caminho local real for necessario para execucao, ele deve entrar apenas por variavel de ambiente como `CURSOR_GENEXUS_AURORA_ERP_KB_DIR` ou `CURSOR_GENEXUS_BOREAL_KB_DIR`, nunca como identidade publicada.
 
@@ -41,6 +48,7 @@ Como regra de produto, `KB` permanece superficie de leitura e suporte. O artefat
   - contrato editorial e tecnico para portal, skills e catalogos
 - [documentacao/referencias/](documentacao/referencias)
   - mapa de fontes oficiais e comunitarias
+  - manifest canônico em `documentacao/referencias/corpus-docs-oficiais-manifest.json`
 - [habilidades-em-preparacao/](habilidades-em-preparacao)
   - skills para GeneXus, KB read-only, menu/permissoes e XPZ
 - [utilitarios/](utilitarios)
@@ -77,6 +85,7 @@ python utilitarios/comparar_snapshots_genexus.py "c:\caminho\antes.xpz" "c:\cami
 python utilitarios/inspect_xpz.py "c:\caminho\arquivo.xpz"
 python utilitarios/analyze_aurora_erp_xpz.py "c:\caminho\ExternalProject.xpz"
 python utilitarios/ingestar_docs_oficiais.py --json
+python utilitarios/buscar_docs_oficiais.py --query "Business Component" --json
 python utilitarios/verificar_perfis_genexus.py --json
 python utilitarios/validar_contratos_workspace.py --json
 python utilitarios/exportar_catalogo_workspace.py --stack all --json
@@ -104,7 +113,9 @@ O pacote mais recente endureceu a base apos a rodada de code review e da auditor
 - o portal inteiro passou a declarar `stack_profile` de forma coerente com o volume
 - validacao e exportacao do workspace agora usam `utilitarios/validar_contratos_workspace.py` e `utilitarios/exportar_catalogo_workspace.py`
 - a anonimizacao passou a valer para toda a superficie publica do projeto, incluindo stdout, JSON e dossies derivados
-- a plataforma universal `KB/XPZ` ganhou IR canonica, snapshot unificado, planner, aplicacao XPZ, diff/validacao com pos-condicoes controladas e corpus local inicial de docs oficiais
+- a plataforma universal `KB/XPZ` ganhou IR canonica, snapshot unificado, planner, aplicacao XPZ, diff/validacao com pos-condicoes controladas e corpus local forte de docs oficiais
+- o corpus oficial agora nasce de um manifest versionado, resolve `reference_topics` do catalogo forte, expõe `doc_id`, gera `chunks`/`indexes` e pode ser consultado localmente por `buscar_docs_oficiais.py`
+- `python utilitarios/validar_contratos_workspace.py --json` passou a validar tambem as projeções humanas do corpus, evitando drift silencioso entre o manifest canônico e os catálogos humanos do portal
 - snapshots de `KB` agora anunciam cobertura estrutural de forma honesta, sem inflar suporte semantico
 - a mutacao de `Description` em `XPZ` foi alinhada ao atributo canonico do objeto
 - os wrappers dos CLIs novos passaram a retornar erros amigaveis sem traceback cru

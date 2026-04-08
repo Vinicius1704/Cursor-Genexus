@@ -44,12 +44,43 @@
 - introduz `utilitarios/genexus_platform.py` como camada compartilhada de IR, snapshot, planner, mutacao, diff e validacao
 - adiciona os CLIs `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py`
 - cria snapshot unificado para `KB`, `XPZ` e diretorios mistos, com manifesto comum de entrada
-- adiciona catalogo universal de objetos com reconhecimento de familia semantica e suporte de mutacao
+- adiciona catalogo universal de objetos com reconhecimento de familia semantica, suporte de mutacao e base para analise forte em `XPZ`
 - implementa planner deterministico `XPZ-first` e aplicacao com rollback para `Source`, `part source` e propriedade top-level
 - adiciona diff estrutural entre snapshots com tags semanticas limitadas e validacao pos-mudanca por alvo, operacao e pos-condicoes controladas
 - cria corpus local inicial de documentacao oficial indexada a partir das referencias versionadas
 - documenta a nova plataforma em `documentacao/analises/2026-04-08-plataforma-universal-kb-xpz.md`
 - endurece a politica operacional para manter `KB` como leitura e suporte, deixando `XPZ` como unica superficie canonica de criacao e mutacao
+
+### Strong XPZ catalog contract
+
+- separa no catalogo `XPZ` as camadas `classification`, `semantic_profile`, `framework_profile`, `structure_profile` e `selectors`
+- introduz rastreabilidade por objeto com `declared_type_name`, `semantic_family`, `object_role`, `confidence` e `reference_topics`
+- torna `GAM`, `K2BTools` e `WorkWithPlus` papeis de framework de primeira classe no catalogo, sem substituir a familia GeneXus base
+- reforca a leitura honesta de `KB` como suporte estrutural/read-only, sem inflar semantica forte onde ela nao existe
+- atualiza a documentacao de referencia para incluir `Transaction object`, `Procedure Source`, `API object`, `Business Component property`, `Web Panel`, `SDT`, `Domain`, `Data Provider`, `K2BTools patterns`, `GAM Applications` e fontes WorkWithPlus relacionadas
+
+### Strong local official-docs corpus
+
+- cria o manifest canonico `documentacao/referencias/corpus-docs-oficiais-manifest.json` como fonte de verdade machine-readable para docs oficiais
+- adiciona `utilitarios/docs_official_corpus.py` para validacao, normalizacao, indices semanticos, `chunks`, cobertura e busca local
+- faz `utilitarios/ingestar_docs_oficiais.py` gerar schema forte com `documents`, `topics`, `chunks`, `indexes`, `coverage` e `warnings`
+- adiciona o CLI `utilitarios/buscar_docs_oficiais.py` para consulta local por texto livre, framework, familia e `reference_topic`
+- integra o corpus ao catalogo forte de `XPZ`, que agora pode emitir `reference_doc_ids` junto de `reference_topics`
+- expande `utilitarios/validar_contratos_workspace.py` para validar o manifest canonico, incluindo topicos inexistentes, duplicidades, inconsistencias e topicos sem documento
+- atualiza o portal e as referencias humanas para explicar a diferenca entre manifest canonico, corpus JSON regeneravel, consulta local, projecoes humanas e fonte oficial externa
+
+### Corpus projection hardening after review
+
+- faz o loader do manifest aceitar JSON em `utf-8-sig`, incluindo arquivos salvos com BOM no PowerShell/Windows
+- move `run_cli_entrypoint` para `utilitarios/cli_common.py` e desacopla `ingestar_docs_oficiais.py` e `buscar_docs_oficiais.py` do import de `genexus_platform.py`
+- adiciona validacao de projecoes humanas do corpus para garantir que todo documento canonico apareca em `genexus-k2b-wwp-gam-fontes.md` e em `v06/01-catalogo-fontes.md`
+- alinha o apendice humano do portal e as referencias narrativas com os papeis e classificacoes canonicas do manifest
+
+### Verificacao
+
+- `python -m unittest testes.test_genexus_platform -v` -> `15/15` testes OK
+- `python -m unittest discover -s testes -v` -> `68/68` testes OK
+- `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais, incluindo `0` drift entre manifest canonico e projecoes humanas obrigatorias
 
 ### Review-driven hardening of the universal platform
 

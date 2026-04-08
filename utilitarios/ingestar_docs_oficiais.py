@@ -3,7 +3,12 @@
 
 from __future__ import annotations
 
-from genexus_platform import docs_corpus_main, run_cli_entrypoint
+try:
+    from .cli_common import run_cli_entrypoint
+    from .docs_official_corpus import docs_corpus_main
+except ImportError:
+    from cli_common import run_cli_entrypoint
+    from docs_official_corpus import docs_corpus_main
 
 
 if __name__ == "__main__":

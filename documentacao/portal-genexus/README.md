@@ -100,8 +100,9 @@ A nova camada universal de snapshot, catalogacao, planejamento, mutacao `XPZ-fir
 - Os dossies em `documentacao/analises/` sao o registro factual.
 - Os guias em `documentacao/guias/` sao o metodo de trabalho.
 - As referencias em `documentacao/referencias/` sao a ponte para fontes externas.
+- O manifest canonico do corpus oficial fica em `documentacao/referencias/corpus-docs-oficiais-manifest.json`.
 - Os utilitarios em `utilitarios/` produzem evidencias reproduziveis.
-- `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py` formam a base da nova plataforma universal `KB/XPZ`.
+- `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py`, `ingestar_docs_oficiais.py` e `buscar_docs_oficiais.py` formam a base da nova plataforma universal `KB/XPZ`.
 - As skills em `habilidades-em-preparacao/` continuam como a camada de uso operacional, mesmo que o portal seja a porta de entrada humana.
 - `utilitarios/validar_contratos_workspace.py` valida portal, skills e relacoes cruzadas.
 - `utilitarios/exportar_catalogo_workspace.py` gera o catalogo normalizado para humanos e agentes.

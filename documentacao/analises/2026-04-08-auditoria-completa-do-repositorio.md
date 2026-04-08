@@ -143,7 +143,7 @@ Correcao:
 - foi criada a biblioteca `utilitarios/genexus_platform.py` com IR canonica para `KnowledgeBaseSnapshot`, `XpzSnapshot`, `GeneXusObject`, `ChangeIntent`, `ChangePlan`, `MutationResult` e `ValidationReport`
 - os CLIs `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py` passaram a compartilhar a mesma base
 - a mutacao inicial agora segue fluxo `XPZ-first`, com `KB` mantida apenas como leitura e suporte para orientar `XPZ`, snapshot de entrada, plano explicito, artefato de rollback, diff estrutural com tags semanticas limitadas e validacao pos-mudanca com pos-condicoes controladas
-- a camada nova tambem introduziu um corpus local inicial de documentacao oficial indexada a partir das referencias versionadas do workspace
+- a camada nova tambem introduziu um corpus local forte de documentacao oficial, agora sustentado por manifest canônico, indices semanticos, `chunks` locais e busca offline
 
 Cobertura:
 
@@ -231,7 +231,8 @@ Foi alinhado:
 - catalogo `wwp` regenerado com curadoria curta e ordenacao estavel
 - guias e README alinhados com a regra de anonimizacao global do workspace
 - README e analises centrais alinhados com a nova plataforma universal de KB/XPZ
+- manifest canonico de docs oficiais e projecoes humanas agora alinhados e validados de forma cruzada
 
 ## Resumo tecnico
 
-O nucleo do repositorio esta saudavel: a base de inspecao read-only, edicao de XPZ, wrappers e suites de teste passou integralmente na validacao atual. Os principais desvios encontrados nesta rodada foram corrigidos. O que resta em aberto hoje e mais sobre curadoria e operacao do que sobre quebra funcional imediata.
+O nucleo do repositorio esta saudavel: a base de inspecao read-only, edicao de XPZ, wrappers e suites de teste passou integralmente na validacao atual. Os principais desvios encontrados nesta rodada foram corrigidos, inclusive o drift entre o manifest canonico do corpus oficial e suas projecoes humanas. O que resta em aberto hoje e mais sobre evolucao incremental de cobertura e operacao do que sobre quebra funcional imediata.

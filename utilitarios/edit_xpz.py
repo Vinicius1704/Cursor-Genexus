@@ -164,6 +164,16 @@ def set_source_text(obj: ET.Element, part_type_names: dict[str, str], source_tex
 
 
 def set_property(obj: ET.Element, property_name: str, property_value: str) -> None:
+    if property_name == "Description":
+        obj.attrib["description"] = property_value
+        properties = obj.find("Properties")
+        if properties is not None:
+            for prop in list(properties.findall("./Property")):
+                name_node = prop.find("Name")
+                if name_node is not None and (name_node.text or "").strip() == property_name:
+                    properties.remove(prop)
+        return
+
     properties = obj.find("Properties")
     if properties is None:
         properties = ET.SubElement(obj, "Properties")

@@ -43,9 +43,11 @@ Ele nao substitui os artefatos originais; ele cria uma camada de navegacao, deci
 `ExternalProject` e `ExternalProject` sao os unicos identificadores publicos aceitos para os clientes estudados neste workspace. Os utilitarios locais que recebem `<kb_dir>` ou `--kb-dir` aceitam esses aliases diretamente e podem resolve-los por variavel de ambiente; a resolucao para diretorios reais locais deve permanecer privada e nunca aparecer em documentacao, stdout ou JSON publicado.
 
 O foco aqui e operacional: decidir o que olhar, em que ordem, com qual ferramenta, e quando confiar em um sinal local, em uma fonte oficial ou em um caso da comunidade.
+Na plataforma atual, o `KB` entra como fonte de leitura, catalogacao e suporte ao raciocinio. A superficie canonica para artefatos editaveis, criacao, mutacao e validacao continua sendo `XPZ`.
 
 Leituras de auditoria e manutencao do proprio workspace ficam em `documentacao/analises/`, com destaque para `2026-04-08-auditoria-completa-do-repositorio.md`.
 O contrato editorial e tecnico que agora governa skills, portal e catalogos fica em `documentacao/guias/plataforma-de-contratos-do-workspace.md`.
+A nova camada universal de snapshot, catalogacao, planejamento, mutacao `XPZ-first` e validacao foi resumida em `documentacao/analises/2026-04-08-plataforma-universal-kb-xpz.md`.
 
 ## Regras do portal
 
@@ -59,7 +61,7 @@ O contrato editorial e tecnico que agora governa skills, portal e catalogos fica
 - `K2BTools` e `WorkWithPlus` nao devem ser misturados na mesma receita, laboratorio ou validacao.
 - Toda skill em `habilidades-em-preparacao/` deve usar front matter contratual e secoes obrigatorias.
 - O workspace deve permanecer validavel por `python utilitarios/validar_contratos_workspace.py --json`.
-- Toda saida publica derivada do workspace deve preservar a anonimização com `ExternalProject` e `ExternalProject`.
+- Toda saida publica derivada do workspace deve preservar a anonimizacao com `ExternalProject` e `ExternalProject`.
 
 ## Mapa de leitura
 
@@ -99,6 +101,7 @@ O contrato editorial e tecnico que agora governa skills, portal e catalogos fica
 - Os guias em `documentacao/guias/` sao o metodo de trabalho.
 - As referencias em `documentacao/referencias/` sao a ponte para fontes externas.
 - Os utilitarios em `utilitarios/` produzem evidencias reproduziveis.
+- `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py` formam a base da nova plataforma universal `KB/XPZ`.
 - As skills em `habilidades-em-preparacao/` continuam como a camada de uso operacional, mesmo que o portal seja a porta de entrada humana.
 - `utilitarios/validar_contratos_workspace.py` valida portal, skills e relacoes cruzadas.
 - `utilitarios/exportar_catalogo_workspace.py` gera o catalogo normalizado para humanos e agentes.

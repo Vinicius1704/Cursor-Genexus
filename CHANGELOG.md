@@ -39,6 +39,32 @@
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> executou em modo read-only
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack wwp ...` -> catalogo curado com `10` exemplares e `PessoaWW`/`SolicitacaoServicoWW` classificados como `workwithplus`
 
+### Universal KB/XPZ platform foundation
+
+- introduz `utilitarios/genexus_platform.py` como camada compartilhada de IR, snapshot, planner, mutacao, diff e validacao
+- adiciona os CLIs `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py`
+- cria snapshot unificado para `KB`, `XPZ` e diretorios mistos, com manifesto comum de entrada
+- adiciona catalogo universal de objetos com reconhecimento de familia semantica e suporte de mutacao
+- implementa planner deterministico `XPZ-first` e aplicacao com rollback para `Source`, `part source` e propriedade top-level
+- adiciona diff estrutural entre snapshots com tags semanticas limitadas e validacao pos-mudanca por alvo, operacao e pos-condicoes controladas
+- cria corpus local inicial de documentacao oficial indexada a partir das referencias versionadas
+- documenta a nova plataforma em `documentacao/analises/2026-04-08-plataforma-universal-kb-xpz.md`
+- endurece a politica operacional para manter `KB` como leitura e suporte, deixando `XPZ` como unica superficie canonica de criacao e mutacao
+
+### Review-driven hardening of the universal platform
+
+- corrige a cobertura semantica de snapshots de `KB` para permanecer estrutural quando o objeto nao tem suporte semantico comprovado
+- faz `validar_mudanca_genexus.py` rejeitar pos-condicoes nao verificaveis ou nao suportadas
+- alinha a mutacao de `Description` ao atributo canonico do objeto em `XPZ`, em vez de gravar apenas uma property auxiliar
+- adiciona tratamento de erro amigavel aos wrappers dos CLIs da plataforma universal
+- limpa artefatos de encoding publicados em referencias e no portal
+
+### Verificacao
+
+- `python -m unittest testes.test_genexus_platform -v` -> `12/12` testes OK
+- `python -m unittest discover -s testes -v` -> `55/55` testes OK
+- `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais
+
 ### Harden KB and XPZ tooling after review (`8a183ad`)
 
 - fortalece a leitura de `model.ini` para associar `MODEL` e `DataStores` com prioridade para correspondencia numerica entre secoes

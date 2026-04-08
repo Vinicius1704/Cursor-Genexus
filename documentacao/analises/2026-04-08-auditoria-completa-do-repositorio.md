@@ -12,7 +12,7 @@ Esta auditoria revisa o estado tecnico do workspace `Cursor-GeneXus` com foco em
 
 ## Evidencia executada
 
-- `python -m unittest discover -s testes -v` -> `43/43` testes OK
+- `python -m unittest discover -s testes -v` -> `55/55` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` confirmados como prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> leitura read-only confirmada
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack k2b ...` -> catalogo `k2b` regenerado
@@ -102,11 +102,11 @@ Cobertura:
 - `test_all_skills_follow_contract_schema`
 - `test_all_portal_documents_follow_contract_schema`
 
-### 5. Fronteira global de anonimização
+### 5. Fronteira global de anonimizacao
 
 Problema:
 
-- a anonimização estava forte na documentacao principal, mas ainda havia risco residual em codigo versionado, fixtures, stdout dos CLIs e JSONs derivados
+- a anonimizacao estava forte na documentacao principal, mas ainda havia risco residual em codigo versionado, fixtures, stdout dos CLIs e JSONs derivados
 
 Impacto:
 
@@ -127,6 +127,66 @@ Cobertura:
 - `test_catalogar_objetos_autoria_cli_accepts_documented_alias_via_env_override`
 - `test_analyze_externalproject_kb_wrapper_hides_real_local_path`
 - `test_analyze_aurora_erp_xpz_cli_redacts_confidential_identity_in_outputs`
+
+### 6. Fundacao da plataforma universal de KB/XPZ
+
+Problema:
+
+- o workspace ja tinha leitura forte de KB e XPZ, mas ainda operava com scripts especializados separados para snapshot, catalogacao, mutacao e validacao
+
+Impacto:
+
+- ficava dificil evoluir para um fluxo universal, com a mesma linguagem intermediaria para entender entradas diferentes e planejar mudancas deterministicas
+
+Correcao:
+
+- foi criada a biblioteca `utilitarios/genexus_platform.py` com IR canonica para `KnowledgeBaseSnapshot`, `XpzSnapshot`, `GeneXusObject`, `ChangeIntent`, `ChangePlan`, `MutationResult` e `ValidationReport`
+- os CLIs `snapshot_genexus_input.py`, `catalogar_objetos_genexus.py`, `planejar_mudanca_genexus.py`, `aplicar_mudanca_xpz.py`, `validar_mudanca_genexus.py`, `comparar_snapshots_genexus.py` e `ingestar_docs_oficiais.py` passaram a compartilhar a mesma base
+- a mutacao inicial agora segue fluxo `XPZ-first`, com `KB` mantida apenas como leitura e suporte para orientar `XPZ`, snapshot de entrada, plano explicito, artefato de rollback, diff estrutural com tags semanticas limitadas e validacao pos-mudanca com pos-condicoes controladas
+- a camada nova tambem introduziu um corpus local inicial de documentacao oficial indexada a partir das referencias versionadas do workspace
+
+Cobertura:
+
+- `test_snapshot_genexus_input_cli_detects_kb`
+- `test_snapshot_genexus_input_cli_reports_kb_semantics_as_structural_only`
+- `test_snapshot_genexus_input_cli_detects_xpz`
+- `test_catalogar_objetos_genexus_cli_emits_semantic_catalog`
+- `test_planejar_mudanca_genexus_cli_emits_supported_plan`
+- `test_planejar_mudanca_genexus_cli_treats_kb_as_readonly_support`
+- `test_planejar_mudanca_genexus_cli_reports_user_friendly_error_for_missing_intent`
+- `test_aplicar_mudanca_xpz_cli_generates_output_and_rollback`
+- `test_validar_mudanca_genexus_cli_reports_postconditions`
+- `test_validar_mudanca_genexus_cli_rejects_unverifiable_postconditions`
+- `test_comparar_snapshots_genexus_cli_reports_structural_diff`
+- `test_ingestar_docs_oficiais_cli_builds_local_corpus`
+
+### 7. Correcao dos findings da revisao minuciosa
+
+Problema:
+
+- a plataforma nova ainda inflava a cobertura semantica de `KB`, ignorava pos-condicoes declaradas no plano, aceitava mutacao ambigua de `Description` e devolvia traceback cru nos CLIs novos
+
+Impacto:
+
+- catalogos e snapshots podiam prometer suporte semantico maior do que o realmente comprovado
+- o validador podia aprovar mudancas mesmo quando uma pos-condicao declarada era impossivel ou nao verificavel
+- mutacoes de metadata em `XPZ` podiam escrever no lugar errado
+- erros simples de uso geravam uma experiencia de CLI mais hostil e menos operacional
+
+Correcao:
+
+- `build_semantic_coverage(...)` passou a separar familias com suporte semantico real das familias apenas reconhecidas estruturalmente em `KB`
+- `validate_change(...)` passou a exigir pos-condicoes controladas e a falhar fechado para pos-condicoes nao suportadas
+- `edit_xpz.set_property(...)` agora trata `Description` no atributo canonico `description`
+- os wrappers da plataforma universal passaram a capturar excecoes e devolver mensagens curtas de erro em `stderr`
+- a documentacao central e as referencias publicadas tiveram limpeza de artefatos de encoding
+
+Cobertura:
+
+- `test_snapshot_genexus_input_cli_reports_kb_semantics_as_structural_only`
+- `test_validar_mudanca_genexus_cli_rejects_unverifiable_postconditions`
+- `test_aplicar_mudanca_xpz_cli_generates_output_and_rollback`
+- `test_planejar_mudanca_genexus_cli_reports_user_friendly_error_for_missing_intent`
 
 ## Observacoes operacionais
 
@@ -169,7 +229,8 @@ Foi alinhado:
 - portal central com referencia explicita a auditoria
 - dossies do programa dual e da `ExternalProject` com distincao entre documentos versionados e artefatos locais
 - catalogo `wwp` regenerado com curadoria curta e ordenacao estavel
-- guias e README alinhados com a regra de anonimização global do workspace
+- guias e README alinhados com a regra de anonimizacao global do workspace
+- README e analises centrais alinhados com a nova plataforma universal de KB/XPZ
 
 ## Resumo tecnico
 

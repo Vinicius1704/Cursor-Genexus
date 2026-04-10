@@ -2,7 +2,7 @@
 id: v09-wwp-base-objects-notificacoes-colaboracao
 titulo: Base objects, notificacoes e colaboracao
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: notificacoes, discussions, subscriptions, mail, sms e contexto WWP
 tipo: capitulo
 stack_profile: wwp

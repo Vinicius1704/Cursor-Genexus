@@ -2,7 +2,7 @@
 id: v09-wwp-laboratorio-e-segregacao
 titulo: Laboratorio WWP e segregacao
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: exercicios isolados para validar autoria WWP sem vazamento de outros stacks
 tipo: capitulo
 stack_profile: wwp

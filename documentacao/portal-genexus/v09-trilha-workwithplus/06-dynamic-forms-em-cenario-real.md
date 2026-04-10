@@ -2,7 +2,7 @@
 id: v09-wwp-dynamic-forms-cenario-real
 titulo: Dynamic Forms em cenario real
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: definicao, instancia, validacao e renderizacao de forms dinamicos WWP
 tipo: capitulo
 stack_profile: wwp

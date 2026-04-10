@@ -2,7 +2,7 @@
 id: v01-fundamentos-readonly
 titulo: Fundamentos de leitura read-only da KB GeneXus
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: fundamentos metodologicos e fontes canonicas locais
 tipo: volume
 stack_profile: generic

@@ -2,7 +2,7 @@
 id: v08-k2b-menu-e-security
 titulo: Menu, seguranca e GAM com K2B
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: menu, permissao e startup flow na trilha K2B
 tipo: capitulo
 stack_profile: k2b

@@ -2,7 +2,7 @@
 id: v01-modelo-de-evidencia
 titulo: Modelo de evidencia para estudo read-only da KB
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: classificacao de evidencias e niveis de confianca
 tipo: capitulo
 stack_profile: generic

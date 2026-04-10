@@ -2,7 +2,7 @@
 id: v09-wwp-prompts-dynamic-forms
 titulo: Prompts, Dynamic Forms e menu GAM
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: recursos especificos de WorkWithPlus na trilha WWP
 tipo: capitulo
 stack_profile: wwp
@@ -12,10 +12,14 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
+  - ../../analises/2026-04-08-externalproject-autoria-wwp.md
+  - ../../analises/2026-04-08-externalproject-kb-authoring-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
   - 01-wwp-authoring.md
+  - ../../analises/2026-04-08-externalproject-autoria-wwp.md
+  - ../../analises/2026-04-08-externalproject-kb-authoring-dossie.md
   - ../v05-casos-guiados/01-menu-permissoes.md
 tags:
   - wwp
@@ -47,6 +51,11 @@ Esta e a parte mais especifica da trilha `wwp`. `ExternalProject` traz um conjun
 
 - WorkWithPlus docs para `Filter Prompt`.
 - WorkWithPlus for Web para fluxo de setup e produtividade.
+
+## Leitura cruzada com evidencia local
+
+- `2026-04-08-externalproject-autoria-wwp.md`
+- `2026-04-08-externalproject-kb-authoring-dossie.md`
 
 ## Riscos e limites
 

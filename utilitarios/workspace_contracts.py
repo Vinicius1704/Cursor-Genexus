@@ -5,13 +5,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 try:
     from .docs_official_corpus import DEFAULT_DOC_MANIFEST, DEFAULT_HUMAN_DOC_PROJECTIONS, validate_docs_manifest, validate_human_docs_projection
+    from .front_matter import parse_front_matter_file, parse_front_matter_text
 except ImportError:
     from docs_official_corpus import DEFAULT_DOC_MANIFEST, DEFAULT_HUMAN_DOC_PROJECTIONS, validate_docs_manifest, validate_human_docs_projection
+    from front_matter import parse_front_matter_file, parse_front_matter_text
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
@@ -69,6 +72,15 @@ PORTAL_VOLUME_STACKS = {
     "v09-trilha-workwithplus": "wwp",
 }
 LIST_FIELDS = {"frameworks", "fontes_principais", "relacionados", "tags"}
+MARKDOWN_LINK_PATTERN = re.compile(
+    r'\[.*?\]\(([^)]+)\)'
+    r'|'
+    r'^\[.*?\]:\s*(.+)$',
+    re.MULTILINE,
+)
+ABSOLUTE_LOCAL_PATH_PATTERN = re.compile(
+    r'^([A-Za-z]:[/\\]|/[^/])',
+)
 
 
 def read_text_file(path: Path) -> str:
@@ -111,37 +123,8 @@ def validate_workspace_output_path(output_path: Path) -> Path:
     return resolved_output
 
 
-def parse_front_matter_text(text: str) -> tuple[dict[str, Any], str]:
-    if not text.startswith("---\n"):
-        return {}, text.strip()
-
-    _, front_matter, body = text.split("---", 2)
-    result: dict[str, Any] = {}
-    current_list_key: str | None = None
-
-    for raw_line in front_matter.splitlines():
-        if current_list_key and raw_line.startswith("  - "):
-            result.setdefault(current_list_key, []).append(raw_line[4:].strip().strip('"'))
-            continue
-
-        current_list_key = None
-        if ":" not in raw_line:
-            continue
-
-        key, value = raw_line.split(":", 1)
-        key = key.strip()
-        value = value.strip()
-        if not value:
-            result[key] = []
-            current_list_key = key
-            continue
-        result[key] = value.strip('"')
-
-    return result, body.strip()
-
-
 def parse_markdown_document(path: Path) -> tuple[dict[str, Any], str]:
-    return parse_front_matter_text(read_text_file(path))
+    return parse_front_matter_file(path)
 
 
 def markdown_sections(text: str) -> set[str]:
@@ -213,6 +196,33 @@ def validate_references(
             add_error(errors, path, f"{reference_kind(field_name).capitalize()} '{reference}' does not resolve to an existing file.")
 
 
+def extract_body_links(body: str) -> list[str]:
+    links = []
+    for match in MARKDOWN_LINK_PATTERN.finditer(body):
+        link = (match.group(1) or match.group(2) or "").strip()
+        if link:
+            links.append(link)
+    return links
+
+
+def validate_body_links(
+    path: Path,
+    body: str,
+    errors: list[dict[str, str]],
+) -> None:
+    for link in extract_body_links(body):
+        if link.startswith(("https://", "http://")):
+            continue
+        if link.startswith("#"):
+            continue
+        if ABSOLUTE_LOCAL_PATH_PATTERN.match(link):
+            add_error(errors, path, f"Body link '{link}' uses absolute local path; use a relative path instead.")
+            continue
+        resolved = resolve_workspace_reference(path, link)
+        if resolved is not None and not resolved.exists():
+            add_error(errors, path, f"Body link '{link}' does not resolve to an existing file.")
+
+
 def validate_skill_document(path: Path) -> list[dict[str, str]]:
     front_matter, body = parse_markdown_document(path)
     errors: list[dict[str, str]] = []
@@ -260,11 +270,12 @@ def validate_skill_document(path: Path) -> list[dict[str, str]]:
         if section_name not in sections:
             add_error(errors, path, f"Missing required section '{section_name}'.")
 
+    validate_body_links(path, body, errors)
     return errors
 
 
 def validate_portal_document(path: Path) -> list[dict[str, str]]:
-    front_matter, _ = parse_markdown_document(path)
+    front_matter, body = parse_markdown_document(path)
     errors: list[dict[str, str]] = []
 
     missing_fields = sorted(PORTAL_REQUIRED_FIELDS - set(front_matter))
@@ -303,6 +314,7 @@ def validate_portal_document(path: Path) -> list[dict[str, str]]:
 
     validate_references(path, "fontes_principais", fontes_principais, errors)
     validate_references(path, "relacionados", relacionados, errors)
+    validate_body_links(path, body, errors)
     return errors
 
 

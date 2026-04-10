@@ -2,7 +2,7 @@
 id: v08-laboratorio-k2b-e-segregacao
 titulo: Laboratorio K2B e segregacao
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: exercicios isolados para validar autoria K2B sem vazamento de outros stacks
 tipo: capitulo
 stack_profile: k2b

@@ -1,3 +1,9 @@
+"""Extended tests for proof classes, real certification harness, natural language planning,
+schema version alignment, and strong evidence packs.
+
+Base deterministic tests live in test_genexus_platform.py.
+"""
+
 from __future__ import annotations
 
 import json

@@ -2,7 +2,7 @@
 id: v09-wwp-workwiths-de-negocio-e-filtros
 titulo: Work Withs de negocio e filtros
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: superficies WW custom, filtros, exportacao e buscas de negocio
 tipo: capitulo
 stack_profile: wwp

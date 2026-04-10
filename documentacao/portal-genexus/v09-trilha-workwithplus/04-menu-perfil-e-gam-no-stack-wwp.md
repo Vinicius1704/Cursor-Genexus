@@ -2,7 +2,7 @@
 id: v09-wwp-menu-perfil-gam
 titulo: Menu, perfil e GAM no stack WWP
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: menu dinamico, perfil de usuario, roles e seguranca GAM em WWP
 tipo: capitulo
 stack_profile: wwp

@@ -2,7 +2,7 @@
 id: v08-trilha-k2btools
 titulo: Trilha K2BTools
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: autoria GeneXus com K2BTools e GAM em laboratorio isolado
 tipo: volume
 stack_profile: k2b

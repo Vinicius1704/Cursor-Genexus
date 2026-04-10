@@ -124,3 +124,16 @@ Os testes desta camada cobrem:
 - diff estrutural e semantico entre snapshots
 - ingestao do corpus local de documentacao oficial
 - busca local no corpus por texto, topico, framework, `framework_role`, compatibilidade e familia
+
+## Organizacao do codigo (atualizado 2026-04-09)
+
+A implementacao da plataforma universal esta distribuida em:
+
+- `utilitarios/genexus_platform.py` — fachada publica com dataclasses, snapshot/parsing, analise de objetos e pontos de entrada CLI
+- `utilitarios/genexus_platform_planning.py` — resolucao de alvos e planejamento de mudancas
+- `utilitarios/genexus_platform_mutation.py` — aplicacao de mutacoes XPZ com rollback e bundle
+- `utilitarios/genexus_platform_validation.py` — validacao, diff, comparacao e certificacao
+- `utilitarios/genexus_platform_io.py` — helpers de IO e caminhos do workspace
+- `utilitarios/genexus_platform_docs.py` — integracao com o corpus de docs oficiais
+
+Re-exports via `__getattr__` em `genexus_platform.py` garantem que importacoes existentes continuam funcionando.

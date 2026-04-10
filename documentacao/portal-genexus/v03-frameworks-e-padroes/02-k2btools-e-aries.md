@@ -2,7 +2,7 @@
 id: v03-k2btools-aries
 titulo: K2BTools e Aries no ExternalProject
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: design system, menus, entity services e estrutura Aries
 tipo: capitulo
 stack_profile: generic

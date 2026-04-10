@@ -12,7 +12,7 @@ Esta auditoria revisa o estado tecnico do workspace `Cursor-GeneXus` com foco em
 
 ## Evidencia executada
 
-- `python -m unittest discover -s testes -v` -> `97/97` testes OK
+- na rodada auditada de `2026-04-08`, `python -m unittest discover -s testes -v` -> `97/97` testes OK
 - `python utilitarios\verificar_perfis_genexus.py --json` -> perfis `k2b` e `wwp` confirmados como prontos
 - `python utilitarios\inspect_genexus_kb.py "C:\KBs\ExternalProject"` -> leitura read-only confirmada
 - `python utilitarios\catalogar_objetos_autoria.py --kb-dir C:\KBs\ExternalProject --stack k2b ...` -> catalogo `k2b` regenerado
@@ -84,7 +84,7 @@ Cobertura:
 
 Problema:
 
-- o workspace tinha um portal com front matter parcialmente padronizado, mas as skills ainda dependiam de texto livre como `Stack target:` e nao havia uma camada unica para validar ou exportar o acervo como contrato consumivel por agentes.
+- o workspace tinha um portal com front matter parcialmente padronizado, mas as skills ainda dependiam de metadata textual legada no corpo e nao havia uma camada unica para validar ou exportar o acervo como contrato consumivel por agentes.
 
 Impacto:
 
@@ -273,3 +273,15 @@ Foi alinhado:
 ## Resumo tecnico
 
 O nucleo do repositorio esta saudavel: a base de inspecao read-only, edicao `XPZ-first`, bundle auditavel, corpus oficial local e suites de teste passou integralmente na validacao atual. Os principais desvios encontrados nesta rodada foram corrigidos, inclusive o drift entre o manifest canonico do corpus oficial e suas projecoes humanas e a ausencia de um harness configuravel para certificacao real. O que resta em aberto hoje e mais sobre ampliacao de cobertura semantica e profundidade de matriz por familia/stack do que sobre quebra funcional imediata.
+
+## Suplemento 2026-04-09
+
+Mudancas realizadas apos esta auditoria:
+
+- `workspace_contracts.py` passou a validar tambem links no corpo dos documentos Markdown, rejeitando caminhos absolutos locais e verificando existencia de caminhos relativos
+- `genexus_platform.py` foi decomposto em fachada (1570 linhas) + `genexus_platform_planning.py` (370 linhas), `genexus_platform_mutation.py` (315 linhas) e `genexus_platform_validation.py` (810 linhas), alem dos ja existentes `genexus_platform_io.py` e `genexus_platform_docs.py`
+- `detect_installation_profiles` passou a aceitar caminhos configuraveis, tornando o teste deterministico em CI
+- `gerar_xpz_ficha_cadastral_parceiro.py` passou a validar caminhos de saida contra o workspace
+- imports mortos removidos de `test_dual_authoring_tools.py` e `genexus_kb_readonly.py`
+- 25 campos `snapshot` normalizados de caminhos Windows para aliases (`ExternalProject`, `ExternalProject`)
+- suite atualizada para 114 testes

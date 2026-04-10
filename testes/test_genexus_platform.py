@@ -1,3 +1,9 @@
+"""Base deterministic tests for the GeneXus universal platform (snapshot, catalog, plan, apply, validate, compare).
+
+For extended tests covering real certification, proof classes, natural language planning,
+and schema version alignment, see test_genexus_platform_strong_total.py.
+"""
+
 from __future__ import annotations
 
 import json

@@ -2,7 +2,7 @@
 id: v03-gerado-vs-customizado
 titulo: Gerado vs customizado no ExternalProject
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: heuristicas para diferenciar padrao, extensao e customizacao
 tipo: capitulo
 stack_profile: generic

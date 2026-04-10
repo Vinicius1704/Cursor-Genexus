@@ -2,7 +2,7 @@
 id: v03-frameworks-e-padroes
 titulo: GeneXus, GAM, K2BTools e WorkWithPlus como padroes de leitura
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: interpretacao de frameworks e padroes gerados
 tipo: volume
 stack_profile: generic

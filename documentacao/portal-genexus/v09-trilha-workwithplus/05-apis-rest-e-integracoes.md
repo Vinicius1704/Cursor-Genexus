@@ -2,7 +2,7 @@
 id: v09-wwp-apis-rest-integracoes
 titulo: APIs REST e integracoes
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: borda de integracao, API object, procedures de suporte e web services
 tipo: capitulo
 stack_profile: wwp

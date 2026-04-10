@@ -2,7 +2,7 @@
 id: v03-workwithplus
 titulo: WorkWithPlus no ExternalProject
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: leitura da camada WorkWithPlus e de seus limites
 tipo: capitulo
 stack_profile: generic

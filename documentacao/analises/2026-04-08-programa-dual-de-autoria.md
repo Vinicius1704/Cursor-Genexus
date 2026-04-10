@@ -75,7 +75,7 @@ O portal agora tem tres blocos dedicados a autoria:
 - `documentacao/portal-genexus/v08-trilha-k2btools/`
 - `documentacao/portal-genexus/v09-trilha-workwithplus/`
 
-As skills novas e atualizadas passaram a declarar `Stack target:` explicitamente, o que permite consumo mais seguro por agentes e reduz vazamento de regra entre trilhas.
+As skills novas e atualizadas passaram a declarar `stack_profile` explicitamente no front matter YAML, o que permite consumo mais seguro por agentes e reduz vazamento de regra entre trilhas.
 
 ## Laboratorios e segregacao
 

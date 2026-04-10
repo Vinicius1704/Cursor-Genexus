@@ -149,6 +149,16 @@ Validacao estrutural:
 python utilitarios/validar_contratos_workspace.py --json
 ```
 
+### Links no corpo dos documentos
+
+O validador tambem verifica links inline (`[texto](caminho)`) e de referencia (`[texto]: caminho`) no corpo dos documentos Markdown:
+
+- caminhos absolutos locais (como `C:\...` ou `/caminho/...`) sao rejeitados; use caminhos relativos
+- caminhos relativos sao resolvidos contra o diretorio do documento e verificados contra o filesystem
+- URLs HTTP/HTTPS e links de fragmento (`#secao`) sao ignorados
+
+Essa regra se aplica a todos os documentos do portal e skills validados por `validar_contratos_workspace.py`.
+
 Catalogo normalizado:
 
 ```powershell

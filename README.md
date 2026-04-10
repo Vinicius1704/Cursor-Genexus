@@ -36,6 +36,8 @@ O catalogo universal passou a tratar quatro dimensoes distintas:
 
 ## Estrutura principal
 
+- [documentacao/README.md](documentacao/README.md)
+  - hub da documentacao versionada, indices e contratos
 - [documentacao/portal-genexus/README.md](documentacao/portal-genexus/README.md)
   - porta de entrada do portal enciclopedico
 - [documentacao/analises/](documentacao/analises)
@@ -74,7 +76,7 @@ O catalogo universal passou a tratar quatro dimensoes distintas:
 
 ## Utilitarios principais
 
-Todos os scripts atuais usam apenas a biblioteca padrao do Python.
+Todos os scripts atuais usam apenas a biblioteca padrao do Python, sem dependencias externas (PyPI). Os modulos locais em `utilitarios/` se importam mutuamente via `try/except ImportError`.
 
 ```powershell
 python utilitarios/inspect_genexus_kb.py "C:\KBs\ExternalProject"
@@ -98,13 +100,21 @@ python utilitarios/validar_contratos_workspace.py --json
 python utilitarios/exportar_catalogo_workspace.py --stack all --json
 ```
 
+Utilitario especializado suportado:
+
+```powershell
+python utilitarios/gerar_xpz_ficha_cadastral_parceiro.py --source-xml origem.xml --out artefatos/exportacoes/generic-entity-export.xpz
+```
+
+Esse gerador e suportado pelo workspace como utilitario especializado de GeneXus/XPZ. Ele nao faz parte do nucleo universal `KB/XPZ`, mas entra como ferramenta oficial para empacotamento incremental de um caso recorrente.
+
 Regras operacionais do fluxo `XPZ-first`:
 
 - Se `--bundle-dir` for omitido, o bundle padrao vai para `artefatos/exportacoes/<nome>-<hash>-bundle` dentro do workspace.
 - `--out`, `--rollback-out` e `--bundle-dir` devem ficar dentro do workspace.
 - `--out` e `--rollback-out` nunca podem reutilizar o mesmo caminho do XPZ de entrada nem colidir entre si.
 
-Schema minimo do harness local de certificacao real:
+Schema minimo do harness local de certificacao real (os comandos abaixo sao exemplos ilustrativos; o usuario deve fornecer seus proprios scripts de import e build):
 
 ```json
 {
@@ -136,13 +146,18 @@ python utilitarios/validar_contratos_workspace.py --json
 python -m unittest discover -s testes -v
 ```
 
+O comando acima continua sendo a prova local de referencia da suite. A contagem total de testes pode variar conforme o workspace evolui; o que vale como criterio e a execucao limpa do comando completo.
+
+Checks deterministicos do repositorio tambem passam a ter uma trilha versionada em `.github/workflows/ci.yml`. Validacoes dependentes de `KB` real, ambiente GeneXus e import/build continuam sendo complementares e locais.
+
 ## Ultimas melhorias
 
 O pacote mais recente endureceu a base apos a rodada de code review e da auditoria completa do workspace:
 
 - parser de `model.ini` mais confiavel para associar `MODEL` e `DataStores`
 - leitura de XPZ com suporte a encoding declarado no XML
-- wrappers da skill `genexus-xpz-dadoscarga` alinhados com os scripts canonicos da raiz
+- scripts em `habilidades-em-preparacao/genexus-xpz-dadoscarga/utilitarios/` sao wrappers finos que delegam na implementacao canonica em `utilitarios/`
+- reduz `utilitarios/genexus_platform.py` de ~2985 para 1570 linhas extraindo `genexus_platform_planning.py`, `genexus_platform_mutation.py`, `genexus_platform_validation.py`, `genexus_platform_io.py` e `genexus_platform_docs.py`, mantendo o modulo principal como fachada publica com re-exports retrocompativeis
 - contrato editorial do portal padronizado e coberto por testes de regressao
 - validacao de caminho do modulo de autoria endurecida contra escapes por prefixo textual
 - catalogo `wwp` corrigido para classificar objetos `*WW` como `workwithplus`
@@ -168,7 +183,7 @@ O pacote mais recente endureceu a base apos a rodada de code review e da auditor
 - o diff passou a expor delta semantico por familia e mudancas de papeis de framework
 - snapshots de `KB` agora carregam `evidence_pack`, `candidate_targets`, compatibilidade e limites operacionais explicitos
 - o corpus oficial agora gera `knowledge_packs` e a busca local aceita filtros por `framework_role` e `compatibility`
-- `python -m unittest discover -s testes -v` agora cobre `97/97` cenarios
+- a suite automatizada segue como criterio de validacao oficial via `python -m unittest discover -s testes -v`, sem fixar contagem no texto principal
 
 Resumo desta rodada:
 - [CHANGELOG.md](CHANGELOG.md)

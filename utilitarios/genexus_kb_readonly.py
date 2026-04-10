@@ -13,11 +13,6 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-try:
-    from .cli_common import run_cli_entrypoint
-except ImportError:
-    from cli_common import run_cli_entrypoint
-
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_KB_ROOT = Path(r"C:\KBs")

@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-04-09
+
+### CI neutralization, path guards, body-link contracts, and modularization
+
+- neutraliza a dependencia ambiental da CI refatorando `detect_installation_profiles` para aceitar caminhos configuraveis e reescrevendo o teste para usar fixtures deterministicas com `GeneXus.exe` fake
+- adiciona smoke check real separado com `@unittest.skipUnless` para validacao local opcional de instalacoes GeneXus
+- aplica `validate_workspace_mutation_path` em `gerar_xpz_ficha_cadastral_parceiro.py` para confinar toda escrita dentro do workspace, alinhando o gerador XPZ com a mesma politica de caminho dos outros utilitarios
+- adiciona `validate_body_links` em `workspace_contracts.py` para rejeitar caminhos absolutos locais e validar existencia de caminhos relativos no corpo dos documentos Markdown, estendendo o contrato de front matter para o corpo
+- corrige caminhos absolutos locais em `documentacao/superpoderes/README.md` para caminhos relativos
+- extrai `genexus_platform_planning.py` (370 linhas, 7 funcoes), `genexus_platform_mutation.py` (315 linhas, 11 funcoes) e `genexus_platform_validation.py` (810 linhas, 14 funcoes) de `genexus_platform.py`, reduzindo o modulo principal de 2985 para 1570 linhas
+- re-exports via `__getattr__` garantem compatibilidade retroativa com importacoes existentes
+
+### Verificacao
+
+- `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais
+- `python -m unittest discover -s testes -v` -> `114/114` testes OK
+
+### Workspace hardening, documentation governance, and CI baseline
+
+- estabiliza o smoke dependente de `KB` real em `testes/test_dual_authoring_tools.py`, trocando asserts de nomes rigidos por invariantes contratuais da curadoria de autoria
+- oficializa `utilitarios/gerar_xpz_ficha_cadastral_parceiro.py` e `testes/test_gerar_xpz_ficha_cadastral_parceiro.py` como utilitario especializado suportado, sem promovelo ao nucleo universal `KB/XPZ`
+- cria `utilitarios/front_matter.py` como helper unico para front matter e faz testes, `workspace_contracts.py` e `genexus_authoring_profiles.py` convergirem para a mesma fonte interpretativa
+- reduz a concentracao de `utilitarios/genexus_platform.py` extraindo helpers de IO/runtime para `utilitarios/genexus_platform_io.py` e helpers de docs para `utilitarios/genexus_platform_docs.py`, mantendo o modulo principal como facade publica
+- adiciona indices versionados em `documentacao/README.md`, `documentacao/analises/README.md`, `documentacao/guias/README.md` e `documentacao/referencias/README.md`
+- consolida um hub explicito de contratos na camada `documentacao/`, reforca a trilha `wwp` com referencias locais e torna as matrizes de confianca mais acionaveis com lacunas residuais explicadas
+- adiciona `.github/workflows/ci.yml` para validar contratos e executar a suite deterministica do repositorio sem depender de `KB` real nem de runtime GeneXus
+
+### Verificacao
+
+- `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais
+- `python -m unittest discover -s testes -v` -> `103/103` testes OK
+
 ## 2026-04-08
 
 ### Strong-total phase 1 of the XPZ-first universal program
@@ -19,14 +51,14 @@
 
 ### Verificacao
 
-- `python -m unittest discover -s testes -v` -> `97/97` testes OK
+- na rodada de `2026-04-08`, `python -m unittest discover -s testes -v` -> `97/97` testes OK
 - `python utilitarios\validar_contratos_workspace.py --json` -> `0` erros estruturais, com `21` documentos e `25` topicos no corpus oficial
 
 ### Workspace contract platform and skill retrofit
 
 - introduz `utilitarios/workspace_contracts.py` como biblioteca interna para parser, validacao e exportacao de catalogos do workspace
 - adiciona os CLIs `utilitarios/validar_contratos_workspace.py` e `utilitarios/exportar_catalogo_workspace.py`
-- refatora `genexus_authoring_profiles.py` para consumir metadata normalizada de skills e portal, em vez de depender de `Stack target:` no corpo das skills
+- refatora `genexus_authoring_profiles.py` para consumir metadata normalizada de skills e portal, em vez de depender de metadata textual legada no corpo das skills
 - migra as `18` skills para front matter YAML contratual com `id`, `titulo`, `stack_profile`, `skill_type`, `kb_scope`, `frameworks`, `fontes_principais`, `relacionados`, `maturidade` e `tags`
 - padroniza as `18` skills com as secoes `Purpose`, `When to use`, `Primary references`, `Workflow`, `Guardrails`, `Outputs` e `Handoff`
 - adiciona `stack_profile` nas paginas legadas do portal e fecha a coerencia de volume em `v01` ate `v09`

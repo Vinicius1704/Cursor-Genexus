@@ -2,7 +2,7 @@
 id: v01-leitura-arquivos-base
 titulo: Leitura dos arquivos-base da KB
 data_referencia: 2026-04-07
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: arquivos canonicos para leitura inicial de uma KB GeneXus
 tipo: capitulo
 stack_profile: generic
@@ -10,6 +10,7 @@ frameworks:
   - genexus
   - gam
   - k2btools
+  - workwithplus
 fontes_principais:
   - ../../analises/2026-04-07-external-project-kb-inspecao.md
   - ../../guias/genexus-kb-readonly-playbook.md

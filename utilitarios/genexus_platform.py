@@ -6,49 +6,60 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
-import shutil
-import subprocess
-import sys
-import time
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
-from uuid import uuid4
+from typing import Any
 from xml.etree import ElementTree as ET
 
 try:
     from .docs_official_corpus import (
-        DEFAULT_DOC_CORPUS_OUT,
-        DEFAULT_DOC_MANIFEST,
-        build_semantic_corpus,
-        docs_corpus_main as docs_manifest_corpus_main,
         reference_doc_ids_for_topics,
         reference_topic_titles,
+    )
+    from .genexus_platform_docs import DEFAULT_DOC_SOURCES, docs_corpus_main, ingest_official_docs, parse_docs_source
+    from .genexus_platform_io import (
+        WORKSPACE_ROOT,
+        default_bundle_dir,
+        default_bundle_files,
+        dump_json,
+        load_json_file,
+        load_text_file,
+        maybe_write_json_output,
+        resolve_path,
+        validate_mutation_artifact_targets,
+        validate_workspace_mutation_path,
+        workspace_temp_parent,
     )
     from .edit_xpz import dependency_maps as xpz_dependency_maps
     from .edit_xpz import find_object, read_export_xml, set_property, set_source_text, write_xpz
     from .genexus_kb_readonly import inspect_kb, parse_navigation_index, resolve_kb_target
+    from .cli_common import run_cli_entrypoint
 except ImportError:
     from docs_official_corpus import (
-        DEFAULT_DOC_CORPUS_OUT,
-        DEFAULT_DOC_MANIFEST,
-        build_semantic_corpus,
-        docs_corpus_main as docs_manifest_corpus_main,
         reference_doc_ids_for_topics,
         reference_topic_titles,
+    )
+    from genexus_platform_docs import DEFAULT_DOC_SOURCES, docs_corpus_main, ingest_official_docs, parse_docs_source
+    from genexus_platform_io import (
+        WORKSPACE_ROOT,
+        default_bundle_dir,
+        default_bundle_files,
+        dump_json,
+        load_json_file,
+        load_text_file,
+        maybe_write_json_output,
+        resolve_path,
+        validate_mutation_artifact_targets,
+        validate_workspace_mutation_path,
+        workspace_temp_parent,
     )
     from edit_xpz import dependency_maps as xpz_dependency_maps
     from edit_xpz import find_object, read_export_xml, set_property, set_source_text, write_xpz
     from genexus_kb_readonly import inspect_kb, parse_navigation_index, resolve_kb_target
-
-
-WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
-EXPORTS_ROOT = WORKSPACE_ROOT / "artefatos" / "exportacoes"
-DEFAULT_DOC_SOURCES = [DEFAULT_DOC_MANIFEST]
+    from cli_common import run_cli_entrypoint
 CATALOG_SCHEMA_VERSION = "2.0"
 PLATFORM_SCHEMA_VERSION = "3.0"
 PLAN_SCHEMA_VERSION = "3.0"
@@ -1471,1315 +1482,6 @@ def refresh_object_reference_docs(snapshot: KnowledgeBaseSnapshot | XpzSnapshot)
         )
 
 
-def resolve_target_object(snapshot: KnowledgeBaseSnapshot | XpzSnapshot, target: str) -> tuple[GeneXusObject | None, list[str]]:
-    matches = [
-        obj
-        for obj in snapshot.objects
-        if obj.name == target or obj.fully_qualified_name == target
-    ]
-    if not matches:
-        return None, [f"Target object '{target}' was not found in the snapshot."]
-    if len(matches) > 1:
-        return None, [f"Target object '{target}' is ambiguous in the snapshot."]
-    return matches[0], []
-
-
-def request_candidates_from_keyword(snapshot: KnowledgeBaseSnapshot | XpzSnapshot, request_text: str) -> list[GeneXusObject]:
-    request_lower = request_text.lower()
-    candidates: list[tuple[int, GeneXusObject]] = []
-    for obj in snapshot.objects:
-        score = 0
-        haystack = " ".join(
-            [
-                obj.name.lower(),
-                obj.fully_qualified_name.lower(),
-                obj.semantic_family.lower(),
-                " ".join((obj.framework_profile or {}).get("framework_roles", [])),
-                " ".join((obj.semantic_profile or {}).get("evidence", [])),
-            ]
-        )
-        if "menu" in request_lower and "menu" in haystack:
-            score += 3
-        if "api" in request_lower and obj.semantic_family == "api":
-            score += 3
-        if any(term in request_lower for term in ("transaction", "transacao", "bc", "business component")) and obj.semantic_family == "transaction":
-            score += 3
-        if any(term in request_lower for term in ("procedure", "procedimento", "source", "fonte")) and obj.semantic_family == "procedure":
-            score += 2
-        if any(term in request_lower for term in ("panel", "web panel", "tela")) and obj.semantic_family == "web_panel":
-            score += 2
-        if score:
-            candidates.append((score, obj))
-    return [obj for _, obj in sorted(candidates, key=lambda item: (-item[0], item[1].name.lower()))]
-
-
-def resolve_request_target(snapshot: KnowledgeBaseSnapshot | XpzSnapshot, request_text: str) -> tuple[GeneXusObject | None, list[str], list[str]]:
-    request_lower = request_text.lower()
-    exact_matches = [
-        obj
-        for obj in snapshot.objects
-        if obj.name.lower() in request_lower or obj.fully_qualified_name.lower() in request_lower
-    ]
-    if len(exact_matches) == 1:
-        return exact_matches[0], [], [f"Target resolved from direct request mention: {exact_matches[0].name}"]
-    if len(exact_matches) > 1:
-        names = sorted(dict.fromkeys(obj.name for obj in exact_matches))
-        return None, names, [f"Multiple direct target mentions found: {', '.join(names)}"]
-
-    keyword_matches = request_candidates_from_keyword(snapshot, request_text)
-    if len(keyword_matches) > 1:
-        names = sorted(dict.fromkeys(obj.name for obj in keyword_matches[:10]))
-        return None, names, [f"Multiple semantic candidates found: {', '.join(names)}"]
-    if len(keyword_matches) == 1:
-        names = sorted(dict.fromkeys(obj.name for obj in keyword_matches))
-        return None, names, [f"Request requires an explicit target mention; inferred candidate: {keyword_matches[0].name}"]
-    return None, [], ["No target object could be resolved from the natural-language request."]
-
-
-def extract_request_value(request_text: str, *, keywords: list[str]) -> str:
-    request = request_text.strip()
-    lower_request = request.lower()
-    for keyword in keywords:
-        index = lower_request.find(keyword)
-        if index >= 0:
-            value = request[index + len(keyword) :].strip(" :.-\n\t")
-            return value.strip("`\"'")
-    return ""
-
-
-def interpret_natural_language_intent(
-    snapshot: KnowledgeBaseSnapshot | XpzSnapshot,
-    request_text: str,
-) -> ChangeIntent:
-    normalized_request = request_text.strip()
-    if not normalized_request:
-        raise ValueError("Natural-language request must not be empty.")
-
-    target_object, target_candidates, evidence_refs = resolve_request_target(snapshot, normalized_request)
-    errors: list[str] = []
-    operations: list[dict[str, Any]] = []
-    ambiguity_status = "resolved"
-    target_name = target_object.name if target_object is not None else ""
-    lower_request = normalized_request.lower()
-
-    if target_object is None:
-        ambiguity_status = "ambiguous" if target_candidates else "unresolved"
-        if target_candidates:
-            errors.append(
-                "Natural-language request is ambiguous; plausible targets: "
-                + ", ".join(target_candidates)
-                + "."
-            )
-        else:
-            errors.append("Natural-language request did not resolve to a target object in the snapshot.")
-    elif "description" in lower_request or "descricao" in lower_request:
-        property_match = re.search(
-            r"(?i)(?:description|descricao)\s+de\s+[A-Za-z0-9_.]+\s+(?:por|para)\s+(.+)$",
-            normalized_request,
-        )
-        property_value = property_match.group(1).strip() if property_match else ""
-        if not property_value:
-            errors.append("Natural-language request did not provide the new Description value.")
-        else:
-            operations.append(
-                {
-                    "kind": "set_property",
-                    "target": target_name,
-                    "property_name": "Description",
-                    "property_value": property_value,
-                }
-            )
-            evidence_refs.append("Operation interpreted as Description update")
-    elif "part" in lower_request or "parte" in lower_request:
-        part_match = re.search(
-            r"(?i)(?:part|parte)\s+([A-Za-z][A-Za-z ]+?)\s+de\s+[A-Za-z0-9_.]+\s+(?:por|para)\s+(.+)$",
-            normalized_request,
-        )
-        part_type_name = normalize_whitespace(part_match.group(1)) if part_match else ""
-        source_text = part_match.group(2).strip() if part_match else ""
-        if not part_type_name or not source_text:
-            errors.append("Natural-language request did not provide both the target part and the replacement source text.")
-        else:
-            operations.append(
-                {
-                    "kind": "replace_part_source",
-                    "target": target_name,
-                    "part_type_name": part_type_name,
-                    "source_text": source_text,
-                }
-            )
-            evidence_refs.append(f"Operation interpreted as part-source replacement for {part_type_name}")
-    elif any(term in lower_request for term in ("source", "fonte", "codigo", "código", "body")):
-        source_match = re.search(
-            r"(?i)(?:source|fonte|codigo|código|body)\s+de\s+[A-Za-z0-9_.]+\s+(?:por|para)\s+(.+)$",
-            normalized_request,
-        )
-        source_text = source_match.group(1).strip() if source_match else ""
-        if not source_text:
-            source_text = extract_request_value(
-                normalized_request,
-                keywords=["source por", "source para", "fonte por", "fonte para", "codigo por", "codigo para", "código por", "código para"],
-            )
-        if not source_text:
-            errors.append("Natural-language request did not provide replacement source text.")
-        else:
-            operations.append(
-                {
-                    "kind": "replace_source",
-                    "target": target_name,
-                    "source_text": source_text,
-                }
-            )
-            evidence_refs.append("Operation interpreted as source replacement")
-    else:
-        errors.append("Natural-language request did not map to a supported mutation kind.")
-
-    return ChangeIntent(
-        target=target_name,
-        operations=operations,
-        source_kind="natural_language",
-        request_text=normalized_request,
-        normalized_request=normalize_whitespace(normalized_request),
-        ambiguity_status=ambiguity_status,
-        target_candidates=target_candidates,
-        evidence_refs=evidence_refs,
-        errors=errors,
-    )
-
-
-def normalize_change_intent(payload: dict[str, Any]) -> ChangeIntent:
-    target = str(payload.get("target", "")).strip()
-    operations = payload.get("operations", [])
-    if not target:
-        raise ValueError("Change intent must include a non-empty 'target'.")
-    if not isinstance(operations, list) or not operations:
-        raise ValueError("Change intent must include a non-empty 'operations' list.")
-    return ChangeIntent(
-        target=target,
-        operations=operations,
-        source_kind="structured_intent",
-        request_text=str(payload.get("request_text", "")).strip(),
-        normalized_request=normalize_whitespace(str(payload.get("request_text", "")).strip()),
-    )
-
-
-def plan_change(input_path: Path, intent_payload: dict[str, Any]) -> ChangePlan:
-    snapshot = snapshot_genexus_input(input_path)
-    if str(intent_payload.get("request", "")).strip():
-        intent = interpret_natural_language_intent(snapshot, str(intent_payload.get("request", "")))
-        target_object = next((obj for obj in snapshot.objects if obj.name == intent.target), None) if intent.target else None
-        errors = list(intent.errors)
-    else:
-        intent = normalize_change_intent(intent_payload)
-        target_object, errors = resolve_target_object(snapshot, intent.target)
-    preconditions: list[str] = []
-    postconditions: list[str] = []
-    risks = list(snapshot.risks)
-    normalized_operations: list[dict[str, Any]] = []
-    evidence_refs = list(intent.evidence_refs)
-    supported = not errors and intent.ambiguity_status == "resolved"
-    ambiguity_status = intent.ambiguity_status
-
-    if snapshot.input_kind != "xpz":
-        supported = False
-        errors.append(
-            "KB inputs are read-only support only in the current platform; create or export an XPZ artifact before mutation."
-        )
-
-    for operation in intent.operations:
-        kind = str(operation.get("kind", "")).strip()
-        normalized: dict[str, Any] = {"kind": kind, "target": intent.target}
-        if kind == "replace_source":
-            if target_object is None or not target_object.mutation_support.supports_source:
-                supported = False
-                errors.append(f"Target '{intent.target}' does not support source replacement.")
-                continue
-            normalized["source_text"] = str(operation.get("source_text", ""))
-            preconditions.append("target object exposes a mutable Source part")
-            postconditions.append("object source updated")
-        elif kind == "replace_part_source":
-            part_type_name = str(operation.get("part_type_name", "")).strip()
-            if not part_type_name:
-                supported = False
-                errors.append("replace_part_source requires 'part_type_name'.")
-                continue
-            if target_object is None or not target_object.mutation_support.supports_part_source:
-                supported = False
-                errors.append(f"Target '{intent.target}' does not support part source replacement.")
-                continue
-            normalized["part_type_name"] = part_type_name
-            normalized["source_text"] = str(operation.get("source_text", ""))
-            preconditions.append(f"target object exposes a mutable part '{part_type_name}'")
-            postconditions.append("target part source updated")
-        elif kind == "set_property":
-            property_name = str(operation.get("property_name", "")).strip()
-            if not property_name:
-                supported = False
-                errors.append("set_property requires 'property_name'.")
-                continue
-            normalized["property_name"] = property_name
-            normalized["property_value"] = str(operation.get("property_value", ""))
-            preconditions.append("target object accepts top-level properties")
-            postconditions.append("target property updated")
-        else:
-            supported = False
-            errors.append(f"Unsupported mutation kind '{kind}'.")
-            continue
-        normalized_operations.append(normalized)
-
-    if target_object is not None and target_object.semantic_status != "semantic":
-        risks.append(f"Target '{target_object.name}' is only available with structural coverage.")
-    if target_object is not None:
-        evidence_refs.append(f"Target selectors resolved for {target_object.name}")
-        evidence_refs.extend(
-            f"semantic_evidence: {item}"
-            for item in list((target_object.semantic_profile or {}).get("evidence", []))[:3]
-        )
-
-    fingerprint_payload = {
-        "input_kind": snapshot.input_kind,
-        "input_path": snapshot.input_path,
-        "target": intent.target,
-        "operations": normalized_operations,
-        "request_text": intent.request_text,
-        "source_kind": intent.source_kind,
-    }
-    plan_fingerprint = stable_payload_hash(fingerprint_payload)
-    reference_topics = list((target_object.semantic_profile or {}).get("reference_topics", [])) if target_object is not None else []
-    reference_doc_ids = list((target_object.semantic_profile or {}).get("reference_doc_ids", [])) if target_object is not None else []
-    request_id = stable_payload_hash(
-        {
-            "input_snapshot_ref": snapshot_ref(snapshot),
-            "request_text": intent.request_text,
-            "target": intent.target,
-            "operations": normalized_operations,
-        }
-    )[:12]
-    risk_summary = {
-        "risk_count": len(sorted(set(risks))),
-        "items": sorted(set(risks)),
-        "needs_real_certification": bool(
-            target_object
-            and (
-                target_object.semantic_family in CRITICAL_FAMILIES_FOR_REAL_CERTIFICATION
-                or set((target_object.framework_profile or {}).get("framework_roles", []))
-                & CRITICAL_FRAMEWORK_ROLES_FOR_REAL_CERTIFICATION
-            )
-        ),
-    }
-
-    return ChangePlan(
-        supported=supported,
-        input_kind=snapshot.input_kind,
-        input_path=snapshot.input_path,
-        target_object=object_summary_for_catalog(target_object) if target_object is not None else None,
-        operations=normalized_operations,
-        preconditions=sorted(set(preconditions)),
-        postconditions=sorted(set(postconditions)),
-        risks=sorted(set(risks)),
-        errors=errors,
-        plan_id=plan_fingerprint[:12],
-        request_id=request_id,
-        request_text=intent.request_text,
-        input_snapshot_ref=snapshot_ref(snapshot),
-        resolved_intent={
-            "target": intent.target,
-            "source_kind": intent.source_kind,
-            "normalized_request": intent.normalized_request,
-            "target_candidates": intent.target_candidates,
-            "operations": normalized_operations,
-            "operation_count": len(normalized_operations),
-        },
-        target_selectors=dict(target_object.selectors) if target_object is not None else {},
-        evidence_refs=sorted(dict.fromkeys(ref for ref in evidence_refs if ref)),
-        reference_topics=reference_topics,
-        reference_doc_ids=reference_doc_ids,
-        risk_summary=risk_summary,
-        ambiguity_status=ambiguity_status,
-        compatibility_targets=compatibility_targets_for_snapshot(snapshot),
-    )
-
-
-def part_name_map(root: ET.Element) -> dict[str, str]:
-    _, part_type_names = xpz_dependency_maps(root)
-    return part_type_names
-
-
-def set_named_part_source(obj: ET.Element, part_type_names: dict[str, str], part_type_name: str, source_text: str) -> None:
-    matches = [
-        part
-        for part in obj.findall("./Part")
-        if part_type_names.get(part.attrib.get("type", ""), part.attrib.get("type", "")) == part_type_name
-    ]
-    if not matches:
-        raise ValueError(f"Object '{obj.attrib.get('name', '')}' does not contain a part named '{part_type_name}'.")
-    if len(matches) > 1:
-        raise ValueError(f"Object '{obj.attrib.get('name', '')}' contains multiple parts named '{part_type_name}'.")
-    source_node = matches[0].find("Source")
-    if source_node is None:
-        source_node = ET.SubElement(matches[0], "Source")
-    source_node.text = source_text
-
-
-def apply_operations_to_root(root: ET.Element, operations: list[dict[str, Any]]) -> list[str]:
-    part_type_names = part_name_map(root)
-    changed_objects: list[str] = []
-    for operation in operations:
-        target = str(operation.get("target", "")).strip()
-        kind = str(operation.get("kind", "")).strip()
-        obj = find_object(root, target)
-        if kind == "replace_source":
-            set_source_text(obj, part_type_names, str(operation.get("source_text", "")))
-        elif kind == "replace_part_source":
-            set_named_part_source(
-                obj,
-                part_type_names,
-                str(operation.get("part_type_name", "")),
-                str(operation.get("source_text", "")),
-            )
-        elif kind == "set_property":
-            set_property(obj, str(operation.get("property_name", "")), str(operation.get("property_value", "")))
-        else:
-            raise ValueError(f"Unsupported mutation kind '{kind}'.")
-        if target and target not in changed_objects:
-            changed_objects.append(target)
-    return changed_objects
-
-
-def xml_encoding_from_text(xml_text: str) -> str:
-    match = XML_DECLARATION_ENCODING_PATTERN.search(xml_text[:200])
-    if match is None:
-        return "utf-8"
-    return match.group(1).lower()
-
-
-def bundle_paths(bundle_dir: Path) -> dict[str, Path]:
-    return {
-        "bundle_manifest": bundle_dir / "bundle-manifest.json",
-        "real_certification_log": bundle_dir / "real-certification.log",
-        "resolved_plan": bundle_dir / "resolved-plan.json",
-        "diff": bundle_dir / "diff.json",
-        "validation_report": bundle_dir / "validation-report.json",
-        "certification_report": bundle_dir / "certification-report.json",
-    }
-
-
-def roundtrip_stable_for_xpz(path: Path) -> bool:
-    xml_name, xml_text = read_export_xml(path)
-    root = ET.fromstring(xml_text)
-    roundtrip_path = workspace_temp_parent() / f"roundtrip-{uuid4().hex}.xpz"
-    try:
-        write_xpz(path, xml_name, root, roundtrip_path)
-        return compare_snapshots(path, roundtrip_path)["diff"]["changed_object_count"] == 0
-    finally:
-        if roundtrip_path.exists():
-            roundtrip_path.unlink()
-
-
-def idempotent_reapply_for_plan(path: Path, plan_payload: dict[str, Any]) -> bool:
-    xml_name, xml_text = read_export_xml(path)
-    root = ET.fromstring(xml_text)
-    apply_operations_to_root(root, list(plan_payload.get("operations", [])))
-    candidate_path = workspace_temp_parent() / f"idempotent-{uuid4().hex}.xpz"
-    try:
-        write_xpz(path, xml_name, root, candidate_path)
-        return compare_snapshots(path, candidate_path)["diff"]["changed_object_count"] == 0
-    finally:
-        if candidate_path.exists():
-            candidate_path.unlink()
-
-
-def operation_has_replay_material(operation: dict[str, Any]) -> bool:
-    kind = str(operation.get("kind", "")).strip()
-    if kind == "replace_source":
-        return "source_text" in operation
-    if kind == "replace_part_source":
-        return "part_type_name" in operation and "source_text" in operation
-    if kind == "set_property":
-        return "property_name" in operation and ("property_value" in operation or str(operation.get("property_name", "")) == "Description")
-    return False
-
-
-def plan_is_replayable(plan_payload: dict[str, Any]) -> bool:
-    for operation in plan_payload.get("operations", []):
-        kind = str(operation.get("kind", "")).strip()
-        if kind == "replace_source" and "source_text" not in operation:
-            return False
-        if kind == "replace_part_source" and ("source_text" not in operation or "part_type_name" not in operation):
-            return False
-        if kind == "set_property" and ("property_name" not in operation or "property_value" not in operation):
-            return False
-    return True
-
-
-def normalize_real_certification_step(step_name: str, payload: dict[str, Any] | None) -> dict[str, Any] | None:
-    if payload is None:
-        return None
-    command = payload.get("command")
-    if not isinstance(command, list) or not command:
-        raise ValueError(f"Real certification step '{step_name}' requires a non-empty 'command' list.")
-    return {
-        "command": [str(item) for item in command],
-        "timeout_seconds": int(payload.get("timeout_seconds", 300)),
-    }
-
-
-def load_real_certification_config(config_path: Path | None = None) -> dict[str, Any]:
-    resolved_path = config_path
-    if resolved_path is None:
-        env_value = os.environ.get(REAL_CERT_CONFIG_ENV, "").strip()
-        if env_value:
-            resolved_path = Path(env_value)
-    if resolved_path is None:
-        return {
-            "policy": "disabled",
-            "import": None,
-            "build": None,
-            "config_source": None,
-            "configured": False,
-        }
-    payload = load_json_file(resolved_path)
-    policy = str(payload.get("policy", "critical_only")).strip().lower()
-    if policy not in {"disabled", "critical_only", "always"}:
-        raise ValueError("Real certification policy must be one of: disabled, critical_only, always.")
-    return {
-        "policy": policy,
-        "import": normalize_real_certification_step("import", payload.get("import")),
-        "build": normalize_real_certification_step("build", payload.get("build")),
-        "config_source": str(resolved_path),
-        "configured": True,
-    }
-
-
-def real_certification_context(
-    *,
-    before_path: Path,
-    after_path: Path,
-    bundle_dir: Path | None,
-    certification: dict[str, Any],
-) -> dict[str, str]:
-    return {
-        "before_path": str(before_path),
-        "after_path": str(after_path),
-        "bundle_dir": str(bundle_dir) if bundle_dir is not None else "",
-        "changed_families_csv": ",".join(certification.get("changed_families", [])),
-        "changed_framework_roles_csv": ",".join(certification.get("changed_framework_roles", [])),
-        "proof_class": str(certification.get("proof_class", "")),
-    }
-
-
-def expand_real_certification_command(command: list[str], context: dict[str, str]) -> list[str]:
-    try:
-        return [item.format(**context) for item in command]
-    except KeyError as exc:
-        raise ValueError(f"Unknown placeholder in real certification command: {exc.args[0]}") from exc
-
-
-def run_real_certification_step(
-    *,
-    step_name: str,
-    step_config: dict[str, Any],
-    context: dict[str, str],
-    log_path: Path | None = None,
-) -> dict[str, Any]:
-    command = expand_real_certification_command(step_config["command"], context)
-    started = time.perf_counter()
-    try:
-        result = subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=int(step_config["timeout_seconds"]),
-        )
-        timed_out = False
-        returncode = result.returncode
-        stdout = result.stdout
-        stderr = result.stderr
-    except subprocess.TimeoutExpired as exc:
-        timed_out = True
-        returncode = -1
-        stdout = exc.stdout or ""
-        stderr = exc.stderr or f"Timed out after {step_config['timeout_seconds']} seconds."
-    duration_ms = int((time.perf_counter() - started) * 1000)
-    step_report = {
-        "name": step_name,
-        "command": command,
-        "timeout_seconds": int(step_config["timeout_seconds"]),
-        "duration_ms": duration_ms,
-        "returncode": returncode,
-        "passed": returncode == 0 and not timed_out,
-        "timed_out": timed_out,
-        "stdout": stdout,
-        "stderr": stderr,
-    }
-    if log_path is not None:
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        with log_path.open("a", encoding="utf-8") as handle:
-            handle.write(f"[{step_name}] command={' '.join(command)}\n")
-            handle.write(f"[{step_name}] returncode={returncode} duration_ms={duration_ms} timed_out={timed_out}\n")
-            if stdout:
-                handle.write(f"[{step_name}] stdout:\n{stdout}\n")
-            if stderr:
-                handle.write(f"[{step_name}] stderr:\n{stderr}\n")
-            handle.write("\n")
-    return step_report
-
-
-def enrich_with_real_certification(
-    certification: dict[str, Any],
-    *,
-    before_path: Path,
-    after_path: Path,
-    bundle_dir: Path | None,
-    config_path: Path | None,
-) -> dict[str, Any]:
-    config = load_real_certification_config(config_path)
-    real_report = {
-        "attempted": False,
-        "eligible": certification["critical_surface"],
-        "status": "disabled",
-        "details": "Real import/build certification is disabled in the current environment.",
-        "config_source": config["config_source"],
-        "steps": [],
-        "supported_proof_classes": ["structural_verified", "certified_real_import", "certified_real_build"],
-    }
-    structural_ok = certification.get("proof_class") == "structural_verified"
-    if not structural_ok:
-        real_report["status"] = "skipped_due_to_structural_failure"
-        real_report["details"] = "Structural verification failed, so real certification was not attempted."
-        certification["real_certification"] = real_report
-        return certification
-    if config["policy"] == "disabled":
-        certification["real_certification"] = real_report
-        return certification
-    if config["policy"] == "critical_only" and not certification["critical_surface"]:
-        real_report["status"] = "not_required"
-        real_report["details"] = "Real certification is configured for critical surfaces only."
-        certification["real_certification"] = real_report
-        return certification
-
-    configured_steps = [(name, config[name]) for name in ("import", "build") if config[name] is not None]
-    if not configured_steps:
-        real_report["status"] = "failed_configuration"
-        real_report["details"] = "Real certification was requested by policy, but no import/build command was configured."
-        certification["proof_class"] = "structural_failed"
-        certification["real_certification"] = real_report
-        return certification
-
-    real_report["attempted"] = True
-    real_report["status"] = "running"
-    real_report["details"] = "Running configured real certification steps."
-    log_path = (bundle_dir / "real-certification.log") if bundle_dir is not None else None
-    context = real_certification_context(
-        before_path=before_path,
-        after_path=after_path,
-        bundle_dir=bundle_dir,
-        certification=certification,
-    )
-    for step_name, step_config in configured_steps:
-        step_report = run_real_certification_step(
-            step_name=step_name,
-            step_config=step_config,
-            context=context,
-            log_path=log_path,
-        )
-        real_report["steps"].append(step_report)
-        if not step_report["passed"]:
-            real_report["status"] = "failed"
-            real_report["details"] = f"Real certification step '{step_name}' failed."
-            certification["proof_class"] = "structural_failed"
-            certification["real_certification"] = real_report
-            return certification
-
-    if any(name == "build" for name, _ in configured_steps):
-        certification["proof_class"] = "certified_real_build"
-    else:
-        certification["proof_class"] = "certified_real_import"
-    real_report["status"] = "passed"
-    real_report["details"] = "Configured real certification completed successfully."
-    certification["real_certification"] = real_report
-    return certification
-
-
-def build_certification_report(
-    before_path: Path,
-    after_path: Path,
-    plan_payload: dict[str, Any],
-    validation_report: ValidationReport,
-    *,
-    bundle_dir: Path | None = None,
-    real_cert_config_path: Path | None = None,
-) -> dict[str, Any]:
-    before_snapshot = snapshot_genexus_input(before_path)
-    after_snapshot = snapshot_genexus_input(after_path)
-    before_xml_text = read_export_xml(before_path)[1]
-    after_xml_text = read_export_xml(after_path)[1]
-    after_lookup = object_lookup(after_snapshot)
-    operation_targets = [str(operation.get("target", "")).strip() for operation in plan_payload.get("operations", []) if str(operation.get("target", "")).strip()]
-    targets_resolved = all(target in after_lookup for target in operation_targets)
-    invariants = {
-        **validation_report.invariants,
-        "xml_valid": True,
-        "encoding_preserved": xml_encoding_from_text(before_xml_text) == xml_encoding_from_text(after_xml_text),
-        "roundtrip_stable": roundtrip_stable_for_xpz(after_path),
-        "targets_resolved": targets_resolved,
-        "idempotent_reapply": idempotent_reapply_for_plan(after_path, plan_payload) if plan_is_replayable(plan_payload) else True,
-    }
-    certification = certification_summary(
-        before_snapshot=before_snapshot,
-        after_snapshot=after_snapshot,
-        diff=validation_report.diff,
-        plan_payload=plan_payload,
-        request_consistency=validation_report.request_consistency,
-        invariants=invariants,
-    )
-    proof_ok = (
-        validation_report.ok
-        and invariants["input_kind_stable"]
-        and invariants["dependency_graph_preserved"]
-        and invariants["objects_removed"]
-        and invariants["xml_valid"]
-        and invariants["encoding_preserved"]
-        and invariants["roundtrip_stable"]
-        and invariants["targets_resolved"]
-        and invariants["idempotent_reapply"]
-    )
-    certification["invariants"] = invariants
-    if not proof_ok:
-        certification["proof_class"] = "structural_failed"
-    return enrich_with_real_certification(
-        certification,
-        before_path=before_path,
-        after_path=after_path,
-        bundle_dir=bundle_dir,
-        config_path=real_cert_config_path,
-    )
-
-
-def apply_change_plan(
-    input_xpz: Path,
-    plan_payload: dict[str, Any],
-    *,
-    output_path: Path,
-    rollback_path: Path,
-    bundle_dir: Path | None = None,
-    real_cert_config_path: Path | None = None,
-) -> MutationResult:
-    if not bool(plan_payload.get("supported")):
-        raise ValueError("Cannot apply an unsupported change plan.")
-    if str(plan_payload.get("input_kind", "xpz")) != "xpz":
-        raise ValueError("Only XPZ change plans can be applied.")
-
-    requested_bundle_dir = bundle_dir or default_bundle_dir(input_xpz)
-    resolved_input_xpz, resolved_output_path, resolved_rollback_path, resolved_bundle_dir = validate_mutation_artifact_targets(
-        input_xpz,
-        output_path,
-        rollback_path,
-        requested_bundle_dir,
-    )
-
-    resolved_rollback_path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(resolved_input_xpz, resolved_rollback_path)
-
-    xml_name, xml_text = read_export_xml(resolved_input_xpz)
-    root = ET.fromstring(xml_text)
-    changed_objects = apply_operations_to_root(root, list(plan_payload.get("operations", [])))
-
-    resolved_output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_xpz(resolved_input_xpz, xml_name, root, resolved_output_path)
-    resolved_bundle_dir.mkdir(parents=True, exist_ok=True)
-    validation_report = validate_change(
-        resolved_input_xpz,
-        resolved_output_path,
-        plan_payload,
-        real_cert_config_path=real_cert_config_path,
-        bundle_dir=resolved_bundle_dir,
-    )
-    certification = validation_report.certification
-    bundle_file_map = bundle_paths(resolved_bundle_dir)
-    bundle_file_map["output_xpz"] = resolved_output_path
-    bundle_file_map["rollback_xpz"] = resolved_rollback_path
-    bundle_payloads = {
-        bundle_file_map["resolved_plan"]: {
-            "generated_at_utc": now_utc(),
-            "bundle_schema_version": BUNDLE_SCHEMA_VERSION,
-            **plan_payload,
-        },
-        bundle_file_map["diff"]: {
-            "generated_at_utc": now_utc(),
-            "bundle_schema_version": BUNDLE_SCHEMA_VERSION,
-            "before_path": resolved_input_xpz.name,
-            "after_path": resolved_output_path.name,
-            "diff": validation_report.diff,
-        },
-        bundle_file_map["validation_report"]: {
-            "generated_at_utc": now_utc(),
-            "bundle_schema_version": BUNDLE_SCHEMA_VERSION,
-            "ok": validation_report.ok,
-            "changed_objects": validation_report.changed_objects,
-            "diff": validation_report.diff,
-            "errors": validation_report.errors,
-            "warnings": validation_report.warnings,
-            "request_consistency": validation_report.request_consistency,
-            "certification": certification,
-            "invariants": certification["invariants"],
-            "proof_class": certification["proof_class"],
-        },
-        bundle_file_map["certification_report"]: {
-            "generated_at_utc": now_utc(),
-            "bundle_schema_version": BUNDLE_SCHEMA_VERSION,
-            **certification,
-        },
-    }
-    for path, payload in bundle_payloads.items():
-        path.write_text(dump_json(payload), encoding="utf-8")
-
-    bundle_manifest_payload = {
-        "generated_at_utc": now_utc(),
-        "bundle_schema_version": BUNDLE_SCHEMA_VERSION,
-        "input_snapshot_ref": snapshot_ref(snapshot_genexus_input(resolved_input_xpz)),
-        "output_snapshot_ref": snapshot_ref(snapshot_genexus_input(resolved_output_path)),
-        "validation_ok": validation_report.ok,
-        "proof_class": certification["proof_class"],
-        "artifacts": {
-            key: {
-                "path": str(path),
-                "sha1": file_sha1(path),
-            }
-            for key, path in {
-                "output_xpz": resolved_output_path,
-                "rollback_xpz": resolved_rollback_path,
-                **{key: value for key, value in bundle_file_map.items() if key != "bundle_manifest"},
-            }.items()
-            if path.exists()
-        },
-    }
-    bundle_file_map["bundle_manifest"].write_text(dump_json(bundle_manifest_payload), encoding="utf-8")
-    result_ok = validation_report.ok and certification["proof_class"] in {
-        "structural_verified",
-        "certified_real_import",
-        "certified_real_build",
-    }
-
-    return MutationResult(
-        ok=result_ok,
-        input_path=resolved_input_xpz.name,
-        output_path=str(resolved_output_path),
-        rollback_path=str(resolved_rollback_path),
-        changed_objects=changed_objects,
-        operation_count=len(list(plan_payload.get("operations", []))),
-        warnings=list(validation_report.warnings),
-        bundle_dir=str(resolved_bundle_dir),
-        bundle_files={
-            "output_xpz": str(resolved_output_path),
-            "rollback_xpz": str(resolved_rollback_path),
-            **{key: str(value) for key, value in bundle_file_map.items()},
-        },
-        certification=certification,
-    )
-
-
-def object_lookup(snapshot: KnowledgeBaseSnapshot | XpzSnapshot) -> dict[str, GeneXusObject]:
-    return {obj.fully_qualified_name or obj.name: obj for obj in snapshot.objects}
-
-
-def semantic_state_for_object(obj: GeneXusObject) -> dict[str, Any]:
-    source_text = first_source_text(obj.parts)
-    if obj.semantic_family == "procedure":
-        return {
-            "markers": source_markers(
-                source_text,
-                {
-                    "parm(": "parm",
-                    "sub(": "sub",
-                    "for each": "for each",
-                    "call(": "call",
-                },
-            ),
-            "main_program": truthy_text(obj.properties.values.get("MainProgram")),
-        }
-    if obj.semantic_family == "transaction":
-        return {
-            "business_component": truthy_text(obj.properties.values.get("Business Component")),
-            "integrated_security_permission_prefix": obj.properties.values.get("IntegratedSecurityPermissionPrefix", ""),
-            "has_rules_part": "Rules" in list_object_parts(obj.parts),
-            "has_structure_part": "Structure" in list_object_parts(obj.parts),
-        }
-    if obj.semantic_family == "data_provider":
-        return {
-            "markers": source_markers(
-                source_text,
-                {
-                    "{": "declarative_block",
-                    "=": "assignment_mapping",
-                },
-            ),
-        }
-    if obj.semantic_family == "api":
-        service_source = source_text_for_part(obj.parts, "Service Source") or source_text
-        mappings = parse_api_service_mappings(service_source)
-        return {
-            "service_names": [mapping["service_name"] for mapping in mappings],
-            "implementations": [mapping["implementation"] for mapping in mappings],
-            "event_part_present": "Events" in list_object_parts(obj.parts),
-        }
-    if obj.semantic_family == "web_panel":
-        return {
-            "markers": source_markers(
-                " ".join(part.source_text or "" for part in obj.parts),
-                {
-                    "prompt": "prompt",
-                    "filter": "filter",
-                    "export": "export",
-                    "context": "context",
-                    "masterpage": "masterpage",
-                    "dynamicforms": "dynamicforms",
-                    "dynamicform": "dynamicform",
-                },
-            ),
-            "extractor_id": (obj.semantic_profile or {}).get("extractor_id", ""),
-        }
-    if obj.semantic_family == "menu_or_pattern":
-        return {
-            "markers": source_markers(
-                " ".join(part.source_text or "" for part in obj.parts),
-                {
-                    "menuitem": "menuitem",
-                    "menu": "menu",
-                    "pattern": "pattern",
-                    "loadmenu": "loadmenu",
-                },
-            ),
-            "layout_present": "Layout" in list_object_parts(obj.parts),
-        }
-    if obj.semantic_family in {"sdt", "domain"}:
-        return {
-            "structure_hash": sha1_text(source_text_for_part(obj.parts, "Structure") or source_text),
-        }
-    return {}
-
-
-def semantic_state_changes(before_state: dict[str, Any], after_state: dict[str, Any]) -> dict[str, Any]:
-    changed_fields: dict[str, Any] = {}
-    for key in sorted(set(before_state) | set(after_state)):
-        before_value = before_state.get(key)
-        after_value = after_state.get(key)
-        if before_value != after_value:
-            changed_fields[key] = {"before": before_value, "after": after_value}
-    before_markers = before_state.get("markers", []) if isinstance(before_state.get("markers", []), list) else []
-    after_markers = after_state.get("markers", []) if isinstance(after_state.get("markers", []), list) else []
-    return {
-        "changed_fields": changed_fields,
-        "markers_added": [marker for marker in after_markers if marker not in before_markers],
-        "markers_removed": [marker for marker in before_markers if marker not in after_markers],
-    }
-
-
-def compare_object(before: GeneXusObject, after: GeneXusObject) -> dict[str, Any]:
-    changed_properties = sorted(
-        name
-        for name in set(before.properties.values) | set(after.properties.values)
-        if before.properties.values.get(name) != after.properties.values.get(name)
-    )
-    changed_parts: list[str] = []
-    before_parts = {part.type_name: part for part in before.parts}
-    after_parts = {part.type_name: part for part in after.parts}
-    for part_name in sorted(set(before_parts) | set(after_parts)):
-        before_part = before_parts.get(part_name)
-        after_part = after_parts.get(part_name)
-        before_hash = before_part.source_hash if before_part is not None else None
-        after_hash = after_part.source_hash if after_part is not None else None
-        if before_hash != after_hash:
-            changed_parts.append(part_name)
-    semantic_changes = semantic_state_changes(semantic_state_for_object(before), semantic_state_for_object(after))
-    framework_roles_before = set((before.framework_profile or {}).get("framework_roles", []))
-    framework_roles_after = set((after.framework_profile or {}).get("framework_roles", []))
-    classification_changes = {
-        field_name: {
-            "before": (before.classification or {}).get(field_name),
-            "after": (after.classification or {}).get(field_name),
-        }
-        for field_name in ("semantic_family", "object_role", "confidence", "status")
-        if (before.classification or {}).get(field_name) != (after.classification or {}).get(field_name)
-    }
-
-    return {
-        "description_changed": before.description != after.description,
-        "changed_properties": changed_properties,
-        "changed_parts": changed_parts,
-        "semantic_family_changed": before.semantic_family != after.semantic_family,
-        "semantic_diff": {
-            "family": after.semantic_family or before.semantic_family,
-            "before_summary": (before.semantic_profile or {}).get("summary", ""),
-            "after_summary": (after.semantic_profile or {}).get("summary", ""),
-            "summary_changed": normalize_whitespace((before.semantic_profile or {}).get("summary", "")) != normalize_whitespace(
-                (after.semantic_profile or {}).get("summary", "")
-            ),
-            "markers_added": semantic_changes["markers_added"],
-            "markers_removed": semantic_changes["markers_removed"],
-            "state_changes": semantic_changes["changed_fields"],
-            "framework_roles_added": sorted(framework_roles_after - framework_roles_before),
-            "framework_roles_removed": sorted(framework_roles_before - framework_roles_after),
-            "framework_role_changes": {
-                "added": sorted(framework_roles_after - framework_roles_before),
-                "removed": sorted(framework_roles_before - framework_roles_after),
-            },
-            "classification_changes": classification_changes,
-            "invariants_checked": [
-                "semantic_family_stable" if before.semantic_family == after.semantic_family else "semantic_family_changed",
-                "framework_role_delta_tracked",
-            ],
-        },
-        "changed": bool(
-            changed_properties
-            or changed_parts
-            or before.description != after.description
-            or before.semantic_family != after.semantic_family
-            or semantic_changes["changed_fields"]
-            or framework_roles_before != framework_roles_after
-        ),
-    }
-
-
-def compare_snapshots(before_path: Path, after_path: Path) -> dict[str, Any]:
-    before_snapshot = snapshot_genexus_input(before_path)
-    after_snapshot = snapshot_genexus_input(after_path)
-    before_lookup = object_lookup(before_snapshot)
-    after_lookup = object_lookup(after_snapshot)
-    added = sorted(name for name in after_lookup if name not in before_lookup)
-    removed = sorted(name for name in before_lookup if name not in after_lookup)
-    changed_details: dict[str, Any] = {}
-    for name in sorted(set(before_lookup) & set(after_lookup)):
-        detail = compare_object(before_lookup[name], after_lookup[name])
-        if detail["changed"]:
-            changed_details[name] = detail
-    changed_families = sorted(
-        {
-            detail["semantic_diff"]["family"]
-            for detail in changed_details.values()
-            if detail.get("semantic_diff", {}).get("family")
-        }
-    )
-    changed_framework_roles = sorted(
-        {
-            role
-            for detail in changed_details.values()
-            for role in detail.get("semantic_diff", {}).get("framework_roles_added", [])
-            + detail.get("semantic_diff", {}).get("framework_roles_removed", [])
-        }
-    )
-
-    return {
-        "compare_schema_version": COMPARE_SCHEMA_VERSION,
-        "before": snapshot_to_dict(before_snapshot),
-        "after": snapshot_to_dict(after_snapshot),
-        "diff": {
-            "added_objects": added,
-            "added_object_details": [object_delta_summary(after_lookup[name]) for name in added],
-            "removed_objects": removed,
-            "removed_object_details": [object_delta_summary(before_lookup[name]) for name in removed],
-            "changed_objects": sorted(changed_details),
-            "changed_object_count": len(changed_details),
-            "semantic_changed_objects": sorted(
-                name
-                for name, detail in changed_details.items()
-                if (
-                    detail.get("semantic_diff", {}).get("summary_changed")
-                    or detail.get("semantic_diff", {}).get("state_changes")
-                    or detail.get("semantic_diff", {}).get("markers_added")
-                    or detail.get("semantic_diff", {}).get("markers_removed")
-                    or detail.get("semantic_diff", {}).get("framework_roles_added")
-                    or detail.get("semantic_diff", {}).get("framework_roles_removed")
-                )
-            ),
-            "changed_details": changed_details,
-            "proof_hints": {
-                "semantic_diff_level": "strong",
-                "changed_families": changed_families,
-                "changed_framework_roles": changed_framework_roles,
-            },
-        },
-    }
-
-
-def certification_summary(
-    *,
-    before_snapshot: KnowledgeBaseSnapshot | XpzSnapshot,
-    after_snapshot: KnowledgeBaseSnapshot | XpzSnapshot,
-    diff: dict[str, Any],
-    plan_payload: dict[str, Any] | None,
-    request_consistency: dict[str, Any],
-    invariants: dict[str, Any],
-) -> dict[str, Any]:
-    changed_lookup = object_lookup(after_snapshot)
-    changed_families = sorted(
-        dict.fromkeys(
-            changed_lookup[name].semantic_family
-            for name in diff["changed_objects"]
-            if name in changed_lookup
-        )
-    )
-    changed_framework_roles = sorted(
-        {
-            role
-            for name in diff["changed_objects"]
-            if name in changed_lookup
-            for role in (changed_lookup[name].framework_profile or {}).get("framework_roles", [])
-        }
-    )
-    critical_surface = bool(
-        set(changed_families) & CRITICAL_FAMILIES_FOR_REAL_CERTIFICATION
-        or set(changed_framework_roles) & CRITICAL_FRAMEWORK_ROLES_FOR_REAL_CERTIFICATION
-    )
-    trail = [
-        {
-            "name": "after_snapshot_parse",
-            "status": "passed",
-            "details": "Mutated artifact was reparsed successfully.",
-        },
-        {
-            "name": "dependency_graph_preserved",
-            "status": "passed" if invariants["dependency_graph_preserved"] else "failed",
-            "details": "Dependency graph must stay stable across XPZ mutations.",
-        },
-        {
-            "name": "request_consistency",
-            "status": "passed" if request_consistency["target_resolved"] and request_consistency["operations_backed_by_diff"] else "failed",
-            "details": (
-                "Resolved plan target exists in the mutated snapshot and operations are observable in the structural/semantic diff."
-                if request_consistency["target_resolved"] and request_consistency["operations_backed_by_diff"]
-                else "Resolved plan target is missing or its operations are not observable in the structural/semantic diff."
-            ),
-        },
-        {
-            "name": "idempotent_reapply",
-            "status": "passed" if invariants.get("idempotent_reapply", True) else "failed",
-            "details": "Reapplying the same plan over the already-mutated artifact should be a no-op.",
-        },
-    ]
-    proof_class = (
-        "structural_verified"
-        if invariants["input_kind_stable"]
-        and invariants["dependency_graph_preserved"]
-        and invariants.get("idempotent_reapply", True)
-        and invariants["objects_removed"]
-        and request_consistency["target_resolved"]
-        and request_consistency["operations_backed_by_diff"]
-        else "structural_failed"
-    )
-    return {
-        "proof_policy": "mixed",
-        "proof_class": proof_class,
-        "changed_families": changed_families,
-        "changed_framework_roles": changed_framework_roles,
-        "critical_surface": critical_surface,
-        "recommendations": (
-            ["Real import/build certification recommended for this critical family or framework surface."]
-            if critical_surface
-            else []
-        ),
-        "compatibility_targets": compatibility_targets_for_snapshot(after_snapshot),
-        "trail": trail,
-        "reference_doc_ids": list(plan_payload.get("reference_doc_ids", [])) if plan_payload else [],
-    }
-
-
-def validate_change(
-    before_path: Path,
-    after_path: Path,
-    plan_payload: dict[str, Any] | None = None,
-    *,
-    real_cert_config_path: Path | None = None,
-    bundle_dir: Path | None = None,
-) -> ValidationReport:
-    comparison = compare_snapshots(before_path, after_path)
-    before_snapshot = snapshot_genexus_input(before_path)
-    after_snapshot = snapshot_genexus_input(after_path)
-    diff = comparison["diff"]
-    errors: list[str] = []
-    request_consistency = {
-        "request_text_present": bool(plan_payload and str(plan_payload.get("request_text", "")).strip()),
-        "target_resolved": False,
-        "operations_backed_by_diff": True,
-        "source_kind": str((plan_payload or {}).get("resolved_intent", {}).get("source_kind", "")).strip(),
-    }
-    invariants = {
-        "input_kind_stable": before_snapshot.input_kind == after_snapshot.input_kind,
-        "dependency_graph_preserved": before_snapshot.metadata.get("dependency_graph") == after_snapshot.metadata.get("dependency_graph"),
-        "objects_removed": not bool(diff["removed_objects"]),
-        "idempotent_reapply": True,
-        "xml_valid": True,
-        "encoding_preserved": True,
-        "roundtrip_stable": True,
-        "targets_resolved": True,
-    }
-
-    if not invariants["input_kind_stable"]:
-        errors.append("Input kind changed across validation boundaries.")
-    if before_snapshot.input_kind == "xpz" and not invariants["dependency_graph_preserved"]:
-        errors.append("XPZ dependency graph changed unexpectedly after mutation.")
-    if not invariants["objects_removed"]:
-        errors.append("Objects were removed unexpectedly after mutation.")
-    if before_snapshot.input_kind == "xpz" and after_snapshot.input_kind == "xpz":
-        before_xml_text = read_export_xml(before_path)[1]
-        after_xml_text = read_export_xml(after_path)[1]
-        invariants["encoding_preserved"] = xml_encoding_from_text(before_xml_text) == xml_encoding_from_text(after_xml_text)
-        invariants["roundtrip_stable"] = roundtrip_stable_for_xpz(after_path)
-        if not invariants["encoding_preserved"]:
-            errors.append("XML encoding changed unexpectedly after mutation.")
-        if not invariants["roundtrip_stable"]:
-            errors.append("Mutated XPZ failed the roundtrip stability check.")
-    if plan_payload is not None:
-        operations = list(plan_payload.get("operations", []))
-        target_name = str((plan_payload.get("target_object") or {}).get("name", "")).strip()
-        after_lookup = object_lookup(after_snapshot)
-        target_detail = diff["changed_details"].get(target_name)
-        request_consistency["target_resolved"] = bool(target_name and target_name in after_lookup and target_name not in diff["removed_objects"])
-        invariants["targets_resolved"] = bool(
-            not target_name
-            or (
-                target_name in after_lookup
-                and target_name not in diff["removed_objects"]
-            )
-        )
-        if target_name and target_name not in diff["changed_objects"]:
-            errors.append(f"Target '{target_name}' did not change.")
-            request_consistency["operations_backed_by_diff"] = False
-        if target_name and not invariants["targets_resolved"]:
-            errors.append(f"Target '{target_name}' was not resolved in the mutated snapshot.")
-            request_consistency["operations_backed_by_diff"] = False
-        for operation in operations:
-            kind = str(operation.get("kind", "")).strip()
-            if not target_name or target_detail is None:
-                continue
-            if kind == "replace_source" and "Source" not in target_detail["changed_parts"]:
-                errors.append(f"Target '{target_name}' did not change its Source part.")
-                request_consistency["operations_backed_by_diff"] = False
-            if kind == "replace_part_source":
-                part_type_name = str(operation.get("part_type_name", "")).strip()
-                if part_type_name and part_type_name not in target_detail["changed_parts"]:
-                    errors.append(f"Target '{target_name}' did not change part '{part_type_name}'.")
-                    request_consistency["operations_backed_by_diff"] = False
-            if kind == "set_property":
-                property_name = str(operation.get("property_name", "")).strip()
-                property_changed = property_name in target_detail["changed_properties"]
-                if property_name == "Description" and target_detail["description_changed"]:
-                    property_changed = True
-                if property_name and not property_changed:
-                    errors.append(f"Target '{target_name}' did not change property '{property_name}'.")
-                    request_consistency["operations_backed_by_diff"] = False
-
-        postconditions = [str(item).strip() for item in plan_payload.get("postconditions", []) if str(item).strip()]
-        for postcondition in postconditions:
-            if not target_name or target_detail is None:
-                continue
-            if postcondition == "object source updated":
-                if not any(str(op.get("kind", "")).strip() == "replace_source" for op in operations):
-                    errors.append("Postcondition 'object source updated' is not backed by a replace_source operation.")
-                elif "Source" not in target_detail["changed_parts"]:
-                    errors.append(f"Target '{target_name}' did not satisfy postcondition 'object source updated'.")
-                continue
-            if postcondition == "target part source updated":
-                matching_ops = [op for op in operations if str(op.get("kind", "")).strip() == "replace_part_source"]
-                if not matching_ops:
-                    errors.append("Postcondition 'target part source updated' is not backed by a replace_part_source operation.")
-                    continue
-                for operation in matching_ops:
-                    part_type_name = str(operation.get("part_type_name", "")).strip()
-                    if part_type_name and part_type_name not in target_detail["changed_parts"]:
-                        errors.append(
-                            f"Target '{target_name}' did not satisfy postcondition 'target part source updated' for part '{part_type_name}'."
-                        )
-                continue
-            if postcondition == "target property updated":
-                matching_ops = [op for op in operations if str(op.get("kind", "")).strip() == "set_property"]
-                if not matching_ops:
-                    errors.append("Postcondition 'target property updated' is not backed by a set_property operation.")
-                    continue
-                for operation in matching_ops:
-                    property_name = str(operation.get("property_name", "")).strip()
-                    property_changed = property_name in target_detail["changed_properties"]
-                    if property_name == "Description" and target_detail["description_changed"]:
-                        property_changed = True
-                    if property_name and not property_changed:
-                        errors.append(
-                            f"Target '{target_name}' did not satisfy postcondition 'target property updated' for property '{property_name}'."
-                        )
-                continue
-            errors.append(f"Unsupported postcondition '{postcondition}'.")
-
-    if (
-        plan_payload is not None
-        and bool(plan_payload.get("supported"))
-        and before_snapshot.input_kind == "xpz"
-        and after_snapshot.input_kind == "xpz"
-        and plan_is_replayable(plan_payload)
-        and invariants["targets_resolved"]
-    ):
-        try:
-            invariants["idempotent_reapply"] = idempotent_reapply_for_plan(after_path, plan_payload)
-        except Exception:
-            invariants["idempotent_reapply"] = False
-        if not invariants["idempotent_reapply"]:
-            errors.append("Mutation is not idempotent when the same plan is reapplied to the mutated XPZ.")
-
-    certification = certification_summary(
-        before_snapshot=before_snapshot,
-        after_snapshot=after_snapshot,
-        diff=diff,
-        plan_payload=plan_payload,
-        request_consistency=request_consistency,
-        invariants=invariants,
-    )
-    if errors:
-        certification["proof_class"] = "structural_failed"
-    certification["invariants"] = invariants
-    certification = enrich_with_real_certification(
-        certification,
-        before_path=before_path,
-        after_path=after_path,
-        bundle_dir=bundle_dir,
-        config_path=real_cert_config_path,
-    )
-    if errors:
-        certification["proof_class"] = "structural_failed"
-    return ValidationReport(
-        ok=not errors,
-        changed_objects=diff["changed_objects"],
-        diff=diff,
-        errors=errors,
-        warnings=[],
-        request_consistency=request_consistency,
-        certification=certification,
-        invariants=invariants,
-    )
-
-
-def parse_docs_source(path: Path) -> list[dict[str, Any]]:
-    payload = build_semantic_corpus(path)
-    return payload["documents"]
-
-
-def ingest_official_docs(sources: list[Path]) -> dict[str, Any]:
-    if not sources:
-        sources = DEFAULT_DOC_SOURCES
-    if len(sources) != 1:
-        raise ValueError("Strong docs corpus ingestion expects a single canonical manifest source.")
-    return build_semantic_corpus(sources[0])
-
-
-def dump_json(payload: dict[str, Any]) -> str:
-    return json.dumps(payload, indent=2, ensure_ascii=True)
-
-
-def maybe_write_json_output(payload: dict[str, Any], output_path: Path | None) -> None:
-    if output_path is None:
-        return
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(dump_json(payload), encoding="utf-8")
-
-
 def snapshot_main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate a normalized snapshot for a KB, XPZ, or mixed directory.")
     parser.add_argument("input_path", help="Path to a KB directory, XPZ file, or mixed directory")
@@ -2820,108 +1522,6 @@ def catalog_main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def load_json_file(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8-sig"))
-
-
-def load_text_file(path: Path) -> str:
-    return path.read_text(encoding="utf-8-sig")
-
-
-def resolve_path(path: Path) -> Path:
-    return path.expanduser().resolve(strict=False)
-
-
-def is_relative_to(path: Path, candidate_parent: Path) -> bool:
-    try:
-        path.relative_to(candidate_parent)
-        return True
-    except ValueError:
-        return False
-
-
-def validate_workspace_mutation_path(path: Path, *, label: str) -> Path:
-    resolved = resolve_path(path)
-    if not is_relative_to(resolved, WORKSPACE_ROOT.resolve()):
-        raise ValueError(f"{label} must stay inside the workspace: {WORKSPACE_ROOT}")
-    return resolved
-
-
-def default_bundle_dir(input_xpz: Path, explicit_bundle_dir: Path | None = None) -> Path:
-    if explicit_bundle_dir is not None:
-        return explicit_bundle_dir
-    normalized_name = re.sub(r"[^A-Za-z0-9._-]+", "-", input_xpz.stem).strip("-") or "xpz"
-    path_hash = hashlib.sha1(str(resolve_path(input_xpz)).encode("utf-8")).hexdigest()[:8]
-    return EXPORTS_ROOT / f"{normalized_name}-{path_hash}-bundle"
-
-
-def validate_mutation_artifact_targets(
-    input_xpz: Path,
-    output_path: Path,
-    rollback_path: Path,
-    bundle_dir: Path,
-) -> tuple[Path, Path, Path, Path]:
-    resolved_input = resolve_path(input_xpz)
-    resolved_output = validate_workspace_mutation_path(output_path, label="Output XPZ path")
-    resolved_rollback = validate_workspace_mutation_path(rollback_path, label="Rollback XPZ path")
-    resolved_bundle = validate_workspace_mutation_path(bundle_dir, label="Bundle directory")
-
-    if resolved_output == resolved_input:
-        raise ValueError("Output XPZ path must differ from the input XPZ path.")
-    if resolved_rollback == resolved_input:
-        raise ValueError("Rollback XPZ path must differ from the input XPZ path.")
-    if resolved_output == resolved_rollback:
-        raise ValueError("Output XPZ path must differ from the rollback XPZ path.")
-    if resolved_bundle in {resolved_output, resolved_rollback}:
-        raise ValueError("Bundle directory must differ from output and rollback XPZ file paths.")
-
-    return resolved_input, resolved_output, resolved_rollback, resolved_bundle
-
-
-def workspace_temp_parent() -> Path:
-    path = WORKSPACE_ROOT / "artefatos" / "temporarios"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
-
-
-def default_bundle_files(bundle_dir: Path) -> dict[str, Path]:
-    return {
-        "output_xpz": bundle_dir / "output.xpz",
-        "rollback_xpz": bundle_dir / "rollback.xpz",
-        "bundle_manifest": bundle_dir / "bundle-manifest.json",
-        "real_certification_log": bundle_dir / "real-certification.log",
-        "resolved_plan": bundle_dir / "resolved-plan.json",
-        "diff": bundle_dir / "diff.json",
-        "validation_report": bundle_dir / "validation-report.json",
-        "certification_report": bundle_dir / "certification-report.json",
-    }
-
-
-def perform_idempotence_check(plan_payload: dict[str, Any], output_path: Path, bundle_dir: Path) -> dict[str, Any]:
-    second_output = bundle_dir / ".idempotence-output.xpz"
-    second_rollback = bundle_dir / ".idempotence-rollback.xpz"
-    try:
-        apply_change_plan(output_path, plan_payload, output_path=second_output, rollback_path=second_rollback)
-        idempotence_diff = compare_snapshots(output_path, second_output)["diff"]
-        return {
-            "checked": True,
-            "passed": idempotence_diff["changed_object_count"] == 0,
-            "changed_object_count": idempotence_diff["changed_object_count"],
-        }
-    finally:
-        for path in (second_output, second_rollback):
-            if path.exists():
-                path.unlink()
-
-
-def run_cli_entrypoint(callback: Callable[[], int], *, failure_prefix: str) -> int:
-    try:
-        return callback()
-    except Exception as exc:
-        print(f"{failure_prefix}: {exc}", file=sys.stderr)
-        return 1
-
-
 def plan_main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Transform GeneXus context plus change intent into a deterministic change plan. KB inputs are read-only support; supported write plans target XPZ artifacts."
@@ -2943,7 +1543,11 @@ def plan_main(argv: list[str] | None = None) -> int:
     else:
         intent_payload = {"request": load_text_file(Path(args.request_file))}
 
-    plan = plan_change(Path(args.input_path), intent_payload)
+    try:
+        from .genexus_platform_planning import plan_change as _plan_change
+    except ImportError:
+        from genexus_platform_planning import plan_change as _plan_change
+    plan = _plan_change(Path(args.input_path), intent_payload)
     payload = {
         "generated_at_utc": now_utc(),
         "plan_schema_version": PLAN_SCHEMA_VERSION,
@@ -2992,7 +1596,11 @@ def apply_main(argv: list[str] | None = None) -> int:
     bundle_files = default_bundle_files(bundle_dir)
     output_path = Path(args.out) if args.out else bundle_files["output_xpz"]
     rollback_path = Path(args.rollback_out) if args.rollback_out else bundle_files["rollback_xpz"]
-    result = apply_change_plan(
+    try:
+        from .genexus_platform_mutation import apply_change_plan as _apply_change_plan
+    except ImportError:
+        from genexus_platform_mutation import apply_change_plan as _apply_change_plan
+    result = _apply_change_plan(
         input_xpz,
         plan_payload,
         output_path=output_path,
@@ -3037,7 +1645,11 @@ def validate_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON to stdout")
     args = parser.parse_args(argv)
 
-    report = validate_change(
+    try:
+        from .genexus_platform_validation import validate_change as _validate_change
+    except ImportError:
+        from genexus_platform_validation import validate_change as _validate_change
+    report = _validate_change(
         Path(args.before_path),
         Path(args.after_path),
         load_json_file(Path(args.plan_file)) if args.plan_file else None,
@@ -3071,12 +1683,62 @@ def compare_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON to stdout")
     args = parser.parse_args(argv)
 
-    payload = compare_snapshots(Path(args.before_path), Path(args.after_path))
+    try:
+        from .genexus_platform_validation import compare_snapshots as _compare_snapshots
+    except ImportError:
+        from genexus_platform_validation import compare_snapshots as _compare_snapshots
+    payload = _compare_snapshots(Path(args.before_path), Path(args.after_path))
     maybe_write_json_output(payload, Path(args.out) if args.out else None)
     if args.json or not args.out:
         print(dump_json(payload))
     return 0
 
 
-def docs_corpus_main(argv: list[str] | None = None) -> int:
-    return docs_manifest_corpus_main(argv)
+_REEXPORT_MAP: dict[str, str] = {
+    "resolve_target_object": "genexus_platform_planning",
+    "request_candidates_from_keyword": "genexus_platform_planning",
+    "resolve_request_target": "genexus_platform_planning",
+    "extract_request_value": "genexus_platform_planning",
+    "interpret_natural_language_intent": "genexus_platform_planning",
+    "normalize_change_intent": "genexus_platform_planning",
+    "plan_change": "genexus_platform_planning",
+    "part_name_map": "genexus_platform_mutation",
+    "set_named_part_source": "genexus_platform_mutation",
+    "apply_operations_to_root": "genexus_platform_mutation",
+    "xml_encoding_from_text": "genexus_platform_mutation",
+    "bundle_paths": "genexus_platform_mutation",
+    "roundtrip_stable_for_xpz": "genexus_platform_mutation",
+    "idempotent_reapply_for_plan": "genexus_platform_mutation",
+    "operation_has_replay_material": "genexus_platform_mutation",
+    "plan_is_replayable": "genexus_platform_mutation",
+    "perform_idempotence_check": "genexus_platform_mutation",
+    "apply_change_plan": "genexus_platform_mutation",
+    "object_lookup": "genexus_platform_validation",
+    "semantic_state_for_object": "genexus_platform_validation",
+    "semantic_state_changes": "genexus_platform_validation",
+    "compare_object": "genexus_platform_validation",
+    "compare_snapshots": "genexus_platform_validation",
+    "certification_summary": "genexus_platform_validation",
+    "build_certification_report": "genexus_platform_validation",
+    "normalize_real_certification_step": "genexus_platform_validation",
+    "load_real_certification_config": "genexus_platform_validation",
+    "real_certification_context": "genexus_platform_validation",
+    "expand_real_certification_command": "genexus_platform_validation",
+    "run_real_certification_step": "genexus_platform_validation",
+    "enrich_with_real_certification": "genexus_platform_validation",
+    "validate_change": "genexus_platform_validation",
+}
+
+
+def __getattr__(name: str):  # noqa: E402
+    if name in _REEXPORT_MAP:
+        import importlib
+        module_name = _REEXPORT_MAP[name]
+        try:
+            mod = importlib.import_module(f".{module_name}", __package__)
+        except (ImportError, TypeError):
+            mod = importlib.import_module(module_name)
+        value = getattr(mod, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

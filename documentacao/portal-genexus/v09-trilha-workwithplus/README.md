@@ -2,7 +2,7 @@
 id: v09-trilha-workwithplus
 titulo: Trilha WorkWithPlus
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: autoria GeneXus com WorkWithPlus e GAM em laboratorio isolado
 tipo: volume
 stack_profile: wwp
@@ -12,6 +12,8 @@ frameworks:
   - workwithplus
 fontes_principais:
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
+  - ../../analises/2026-04-08-externalproject-autoria-wwp.md
+  - ../../analises/2026-04-08-externalproject-kb-authoring-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - ../v07-fundamentos-de-autoria/README.md
@@ -34,6 +36,8 @@ tags:
 ## Leitura executiva
 
 Esta trilha traduz `ExternalProject` em um laboratorio de autoria `wwp`. O foco e usar `WorkWithPlusDS`, `WWPBaseObjects`, `DynamicForms`, `PessoaWW`, `SolicitacaoServicoWW` e os objetos `GAMWW*` como espinha de aprendizagem e validacao.
+
+As evidencias locais mais fortes desta trilha estao consolidadas em `2026-04-08-externalproject-autoria-wwp.md` e `2026-04-08-externalproject-kb-authoring-dossie.md`, que devem ser lidos junto com este volume quando a duvida for de autoria real e nao apenas de referencia externa.
 
 ## Regras da trilha
 

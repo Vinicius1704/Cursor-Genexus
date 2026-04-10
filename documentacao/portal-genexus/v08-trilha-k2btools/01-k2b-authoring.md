@@ -2,7 +2,7 @@
 id: v08-k2b-authoring
 titulo: Autoria com K2BTools
 data_referencia: 2026-04-08
-snapshot: C:\\KBs\\ExternalProject
+snapshot: ExternalProject
 escopo: patterns, extensao segura e estudos de caso K2B
 tipo: capitulo
 stack_profile: k2b

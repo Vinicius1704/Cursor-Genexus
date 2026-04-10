@@ -5,7 +5,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import textwrap
 import unittest
 from contextlib import contextmanager
@@ -20,6 +19,8 @@ PORTAL_ROOT = ROOT / "documentacao" / "portal-genexus"
 SKILLS_ROOT = ROOT / "habilidades-em-preparacao"
 
 from utilitarios.genexus_kb_readonly import resolve_documented_kb_alias
+from utilitarios.genexus_authoring_profiles import K2B_INSTALL_PATH, WWP_INSTALL_PATH
+from utilitarios.front_matter import front_matter_scalar, parse_front_matter_file
 
 REAL_AURORA_KB = resolve_documented_kb_alias("external-project")
 REAL_BOREAL_KB = resolve_documented_kb_alias("externalproject")
@@ -62,46 +63,6 @@ PORTAL_REQUIRED_FIELDS = {
 }
 PORTAL_ALLOWED_TYPES = {"portal", "volume", "capitulo", "apendice"}
 PORTAL_ALLOWED_CONFIDENCE = {"confirmado", "sinal forte", "sinal fraco", "desconhecido"}
-
-
-def parse_front_matter_scalar(path: Path, field_name: str) -> str | None:
-    front_matter = parse_front_matter(path)
-    value = front_matter.get(field_name)
-    if isinstance(value, list):
-        raise AssertionError(f"{path} field {field_name} is not a scalar.")
-    return value
-
-
-def parse_front_matter(path: Path) -> dict[str, str | list[str]]:
-    text = path.read_text(encoding="utf-8-sig")
-    if not text.startswith("---\n"):
-        raise AssertionError(f"{path} is missing YAML front matter.")
-
-    _, front_matter, _ = text.split("---", 2)
-    result: dict[str, str | list[str]] = {}
-    current_list_key: str | None = None
-
-    for raw_line in front_matter.splitlines():
-        if current_list_key and raw_line.startswith("  - "):
-            result.setdefault(current_list_key, [])
-            assert isinstance(result[current_list_key], list)
-            result[current_list_key].append(raw_line[4:].strip().strip('"'))
-            continue
-
-        current_list_key = None
-        if ":" not in raw_line:
-            continue
-
-        key, value = raw_line.split(":", 1)
-        key = key.strip()
-        value = value.strip()
-        if not value:
-            result[key] = []
-            current_list_key = key
-            continue
-        result[key] = value.strip('"')
-
-    return result
 
 
 @contextmanager
@@ -206,7 +167,11 @@ class DualAuthoringProfilesTests(unittest.TestCase):
     def test_detect_installation_profiles_reports_both_known_stacks(self) -> None:
         from utilitarios.genexus_authoring_profiles import detect_installation_profiles
 
-        profiles = detect_installation_profiles()
+        with make_workspace_tempdir() as temp_k2b, make_workspace_tempdir() as temp_wwp:
+            (temp_k2b / "GeneXus.exe").write_bytes(b"")
+            (temp_wwp / "GeneXus.exe").write_bytes(b"")
+
+            profiles = detect_installation_profiles(k2b_path=temp_k2b, wwp_path=temp_wwp)
 
         self.assertIn("k2b", profiles["ready_profiles"])
         self.assertIn("wwp", profiles["ready_profiles"])
@@ -358,6 +323,19 @@ class DualAuthoringProfilesTests(unittest.TestCase):
         self.assertIn("coverage_summary", payload)
         self.assertIn("missing_evidence", payload)
         self.assertIn("warnings", payload)
+
+    def test_render_confidence_matrix_markdown_humanizes_status_and_explains_gaps(self) -> None:
+        from utilitarios.genexus_authoring_profiles import build_confidence_matrix, render_confidence_matrix_markdown
+
+        payload = build_confidence_matrix(stack_profile="generic")
+        markdown = render_confidence_matrix_markdown(payload)
+
+        self.assertIn("status=`sinal forte`", markdown)
+        self.assertIn("status=`sinal fraco`", markdown)
+        self.assertNotIn("status=`strong_signal`", markdown)
+        self.assertIn("## Lacunas residuais", markdown)
+        self.assertIn("motivo:", markdown)
+        self.assertIn("criterio de saida:", markdown)
 
     def test_export_training_corpus_records_include_stack_profile(self) -> None:
         from utilitarios.genexus_authoring_profiles import export_training_corpus_records
@@ -590,7 +568,8 @@ class DualAuthoringStructureTests(unittest.TestCase):
         for folder, expected_stack_profile in expectations.items():
             for path in sorted(folder.rglob("*.md")):
                 with self.subTest(path=path):
-                    stack_profile = parse_front_matter_scalar(path, "stack_profile")
+                    front_matter, _ = parse_front_matter_file(path)
+                    stack_profile = front_matter_scalar(front_matter, "stack_profile")
                     self.assertEqual(
                         stack_profile,
                         expected_stack_profile,
@@ -600,7 +579,7 @@ class DualAuthoringStructureTests(unittest.TestCase):
     def test_all_portal_documents_follow_contract_schema(self) -> None:
         for path in sorted(PORTAL_ROOT.rglob("*.md")):
             with self.subTest(path=path):
-                front_matter = parse_front_matter(path)
+                front_matter, _ = parse_front_matter_file(path)
                 self.assertTrue(PORTAL_REQUIRED_FIELDS.issubset(front_matter.keys()), msg=f"{path} is missing portal fields.")
                 self.assertIn(front_matter["tipo"], PORTAL_ALLOWED_TYPES, msg=f"{path} has invalid tipo.")
                 self.assertIn(front_matter["stack_profile"], SKILL_ALLOWED_STACKS, msg=f"{path} has invalid stack_profile.")
@@ -616,7 +595,7 @@ class DualAuthoringStructureTests(unittest.TestCase):
     def test_all_skills_follow_contract_schema(self) -> None:
         for path in sorted(SKILLS_ROOT.glob("*/SKILL.md")):
             with self.subTest(path=path):
-                front_matter = parse_front_matter(path)
+                front_matter, _ = parse_front_matter_file(path)
                 text = path.read_text(encoding="utf-8-sig")
                 self.assertTrue(SKILL_REQUIRED_FIELDS.issubset(front_matter.keys()), msg=f"{path} is missing skill fields.")
                 self.assertIn(front_matter["stack_profile"], SKILL_ALLOWED_STACKS, msg=f"{path} has invalid stack_profile.")
@@ -641,7 +620,7 @@ class DualAuthoringStructureTests(unittest.TestCase):
 
         for path in legacy_paths:
             with self.subTest(path=path):
-                front_matter = parse_front_matter(path)
+                front_matter, _ = parse_front_matter_file(path)
                 text = path.read_text(encoding="utf-8-sig")
                 self.assertTrue(SKILL_REQUIRED_FIELDS.issubset(front_matter.keys()), msg=f"{path} is missing skill fields.")
                 for section in SKILL_REQUIRED_SECTIONS:
@@ -699,17 +678,31 @@ class DualAuthoringStructureTests(unittest.TestCase):
 
 
 class DualAuthoringSmokeChecks(unittest.TestCase):
+    @unittest.skipUnless(
+        K2B_INSTALL_PATH.exists() and WWP_INSTALL_PATH.exists(),
+        "Real GeneXus installations not available",
+    )
+    def test_real_installation_profiles_smoke(self) -> None:
+        from utilitarios.genexus_authoring_profiles import detect_installation_profiles
+
+        profiles = detect_installation_profiles()
+        self.assertIn("k2b", profiles["ready_profiles"])
+        self.assertIn("wwp", profiles["ready_profiles"])
+
     @unittest.skipUnless(REAL_AURORA_KB is not None, "ExternalProject KB alias could not be resolved locally")
-    def test_real_externalproject_erp_catalog_smoke(self) -> None:
+    def test_real_aurora_erp_catalog_smoke(self) -> None:
         from utilitarios.genexus_authoring_profiles import catalog_authoring_objects
 
         assert REAL_AURORA_KB is not None
         payload = catalog_authoring_objects(REAL_AURORA_KB, stack_profile="k2b")
 
         self.assertEqual(payload["stack_profile"], "k2b")
-        exemplar_names = {item["name"] for item in payload["candidate_exemplars"]}
-        self.assertIn("WWPedido", exemplar_names)
-        self.assertIn("prAPIClienteEmpresaCRUD", exemplar_names)
+        self.assertTrue(payload["candidate_exemplars"])
+        self.assertEqual(payload["pattern_signals"]["inferred_kb_profile"], "k2b")
+        route_ids = {item["route_id"] for item in payload["training_routes"]}
+        self.assertTrue({"k2b-menu-security", "k2b-authoring-hybrid-workwith", "k2b-procedure-api"}.issubset(route_ids))
+        self.assertTrue(any(item["framework"] == "k2btools" for item in payload["candidate_exemplars"]))
+        self.assertTrue(any(item["name"].lower().startswith("pr") or "api" in item["name"].lower() for item in payload["candidate_exemplars"]))
 
     @unittest.skipUnless(REAL_BOREAL_KB is not None, "ExternalProject KB alias could not be resolved locally")
     def test_real_externalproject_catalog_smoke(self) -> None:
@@ -719,9 +712,12 @@ class DualAuthoringSmokeChecks(unittest.TestCase):
         payload = catalog_authoring_objects(REAL_BOREAL_KB, stack_profile="wwp")
 
         self.assertEqual(payload["stack_profile"], "wwp")
-        exemplar_names = {item["name"] for item in payload["candidate_exemplars"]}
-        self.assertIn("PessoaWW", exemplar_names)
-        self.assertIn("SolicitacaoServicoWW", exemplar_names)
+        self.assertTrue(payload["candidate_exemplars"])
+        self.assertEqual(payload["pattern_signals"]["inferred_kb_profile"], "wwp")
+        route_ids = {item["route_id"] for item in payload["training_routes"]}
+        self.assertTrue({"wwp-dynamic-forms", "wwp-masterpage-menu-gam", "wwp-workwith-custom"}.issubset(route_ids))
+        self.assertTrue(any(item["framework"] == "workwithplus" for item in payload["candidate_exemplars"]))
+        self.assertTrue(any(item["name"].lower().endswith("ww") for item in payload["candidate_exemplars"]))
 
 
 if __name__ == "__main__":

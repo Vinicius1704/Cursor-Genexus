@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from .front_matter import parse_front_matter_file
     from .genexus_kb_readonly import (
         ensure_kb_directory,
         inspect_kb,
@@ -20,6 +21,7 @@ try:
     )
     from .workspace_contracts import export_workspace_catalog, validate_workspace_output_path as validate_contract_output_path
 except ImportError:
+    from front_matter import parse_front_matter_file
     from genexus_kb_readonly import (
         ensure_kb_directory,
         inspect_kb,
@@ -110,7 +112,7 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
             ],
             "kb_evidence": [],
             "validation_mode": "lab+gxtest",
-            "status": "sinal fraco",
+            "status": "weak_signal",
         },
     ],
     "k2b": [
@@ -131,7 +133,7 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
                 "ExternalProject: WWPedido",
             ],
             "validation_mode": "kb+lab-k2b",
-            "status": "confirmado",
+            "status": "confirmed",
         },
         {
             "topic_id": "k2b-menu-and-security",
@@ -150,7 +152,7 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
                 "ExternalProject: K2BFSG.FastStartGAMMenu",
             ],
             "validation_mode": "kb+lab-k2b",
-            "status": "confirmado",
+            "status": "confirmed",
         },
     ],
     "wwp": [
@@ -173,7 +175,7 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
                 "ExternalProject: WWPBaseObjects.LoadMenu_GAMMenu",
             ],
             "validation_mode": "kb+lab-wwp",
-            "status": "confirmado",
+            "status": "confirmed",
         },
         {
             "topic_id": "wwp-dynamic-forms",
@@ -191,7 +193,7 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
                 "ExternalProject: WorkWithPlus.DynamicForms.WWP_DF_Wizard_WC",
             ],
             "validation_mode": "kb+lab-wwp",
-            "status": "confirmado",
+            "status": "confirmed",
         },
         {
             "topic_id": "wwp-gam-integration",
@@ -210,7 +212,7 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
                 "ExternalProject: WWPBaseObjects.LoadMenu_GAMMenu",
             ],
             "validation_mode": "kb+lab-wwp",
-            "status": "confirmado",
+            "status": "confirmed",
         },
     ],
 }
@@ -252,9 +254,15 @@ def inspect_installation(installation_path: Path, stack_profile: str) -> dict[st
     }
 
 
-def detect_installation_profiles() -> dict[str, Any]:
-    k2b_installation = inspect_installation(K2B_INSTALL_PATH, "k2b")
-    wwp_installation = inspect_installation(WWP_INSTALL_PATH, "wwp")
+def detect_installation_profiles(
+    *,
+    k2b_path: Path | None = None,
+    wwp_path: Path | None = None,
+) -> dict[str, Any]:
+    k2b = k2b_path or K2B_INSTALL_PATH
+    wwp = wwp_path or WWP_INSTALL_PATH
+    k2b_installation = inspect_installation(k2b, "k2b")
+    wwp_installation = inspect_installation(wwp, "wwp")
     ready_profiles = [
         profile
         for profile, payload in (("k2b", k2b_installation), ("wwp", wwp_installation))
@@ -268,8 +276,8 @@ def detect_installation_profiles() -> dict[str, Any]:
         warnings.append("WWP installation is missing GeneXus.exe")
 
     return {
-        "k2b_installation_path": str(K2B_INSTALL_PATH),
-        "wwp_installation_path": str(WWP_INSTALL_PATH),
+        "k2b_installation_path": str(k2b),
+        "wwp_installation_path": str(wwp),
         "k2b_installation": k2b_installation,
         "wwp_installation": wwp_installation,
         "ready_profiles": ready_profiles,
@@ -557,12 +565,34 @@ def build_confidence_matrix(stack_profile: str) -> dict[str, Any]:
     if normalized_stack in {"k2b", "wwp"}:
         topics.extend(TOPIC_LIBRARY[normalized_stack])
 
-    missing_evidence = [
-        topic["topic_id"]
-        for topic in topics
-        if topic["validation_mode"] in {"lab+gxtest", "kb+lab"}
-        and topic["status"] not in {"confirmado", "confirmed"}
-    ]
+    missing_evidence: list[str] = []
+    gap_details: list[dict[str, str]] = []
+    for topic in topics:
+        if topic["validation_mode"] not in {"lab+gxtest", "kb+lab"}:
+            continue
+        if topic["status"] == "confirmed":
+            continue
+
+        topic_id = str(topic["topic_id"])
+        missing_evidence.append(topic_id)
+        if topic["validation_mode"] == "kb+lab":
+            gap_details.append(
+                {
+                    "topic_id": topic_id,
+                    "motivo": "a KB e a base oficial sustentam o tema, mas ainda falta uma prova de laboratorio controlada para elevar a cobertura",
+                    "evidencia_que_falta": "laboratorio reprodutivel com objeto exemplar e resultado validado",
+                    "criterio_de_saida": "registrar laboratorio concluido e promover o topico para confirmed",
+                }
+            )
+            continue
+        gap_details.append(
+            {
+                "topic_id": topic_id,
+                "motivo": "o tema depende de automacao de validacao mais forte do que a leitura estrutural da KB",
+                "evidencia_que_falta": "suite GXtest ou equivalente comprovando o fluxo de validacao",
+                "criterio_de_saida": "adicionar prova automatizada recorrente e promover o topico para confirmed",
+            }
+        )
 
     return {
         "stack_profile": normalized_stack,
@@ -574,35 +604,9 @@ def build_confidence_matrix(stack_profile: str) -> dict[str, Any]:
             "community_topic_count": sum(1 for topic in topics if topic["community_sources"]),
         },
         "missing_evidence": missing_evidence,
+        "gap_details": gap_details,
         "warnings": [],
     }
-
-
-def parse_front_matter(path: Path) -> tuple[dict[str, Any], str]:
-    text = read_text_file(path)
-    if not text.startswith("---\n"):
-        return {}, text
-
-    _, front_matter, body = text.split("---", 2)
-    result: dict[str, Any] = {}
-    current_list_key: str | None = None
-    for line in front_matter.splitlines():
-        if line.startswith("  - ") and current_list_key is not None:
-            result.setdefault(current_list_key, []).append(line[4:].strip().strip('"'))
-            continue
-        current_list_key = None
-        if ":" not in line:
-            continue
-        key, value = line.split(":", 1)
-        key = key.strip()
-        value = value.strip()
-        if not value:
-            result[key] = []
-            current_list_key = key
-        else:
-            result[key] = value.strip('"')
-    return result, body.strip()
-
 
 def document_stack_profile(front_matter: dict[str, Any], default_profile: str = "generic") -> str:
     stack_profile = str(front_matter.get("stack_profile", default_profile)).strip().lower()
@@ -673,6 +677,12 @@ def render_authoring_catalog_markdown(payload: dict[str, Any]) -> str:
 
 
 def render_confidence_matrix_markdown(payload: dict[str, Any]) -> str:
+    status_labels = {
+        "confirmed": "confirmado",
+        "strong_signal": "sinal forte",
+        "weak_signal": "sinal fraco",
+        "unknown": "desconhecido",
+    }
     lines = [
         f"# Matriz de confianca: {payload['stack_profile']}",
         "",
@@ -683,10 +693,15 @@ def render_confidence_matrix_markdown(payload: dict[str, Any]) -> str:
         "",
     ]
     for topic in payload["topics"]:
-        lines.append(f"- `{topic['topic_id']}` | status=`{topic['status']}` | validacao=`{topic['validation_mode']}`")
-    lines.extend(["", "## Lacunas", ""])
-    if payload["missing_evidence"]:
-        lines.extend(f"- {item}" for item in payload["missing_evidence"])
+        status = status_labels.get(str(topic["status"]), str(topic["status"]))
+        lines.append(f"- `{topic['topic_id']}` | status=`{status}` | validacao=`{topic['validation_mode']}`")
+    lines.extend(["", "## Lacunas residuais", ""])
+    if payload["gap_details"]:
+        for gap in payload["gap_details"]:
+            lines.append(f"- `{gap['topic_id']}`")
+            lines.append(f"  motivo: {gap['motivo']}")
+            lines.append(f"  evidencia que falta: {gap['evidencia_que_falta']}")
+            lines.append(f"  criterio de saida: {gap['criterio_de_saida']}")
     else:
         lines.append("- <nenhuma>")
     lines.append("")

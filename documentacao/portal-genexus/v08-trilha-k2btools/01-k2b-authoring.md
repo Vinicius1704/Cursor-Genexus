@@ -1,7 +1,7 @@
 ---
 id: v08-k2b-authoring
 titulo: Autoria com K2BTools
-data_referencia: 2026-04-08
+data_referencia: 2026-04-11
 snapshot: ExternalProject
 escopo: patterns, extensao segura e estudos de caso K2B
 tipo: capitulo
@@ -57,3 +57,27 @@ No stack `k2b`, a regra principal e preservar a fronteira entre objeto base, con
 
 - Para telas e manutencao de entidade, comece pela transacao e depois verifique a camada de pattern.
 - Para estudo de caso, use `WWPedido` como superficie e `prAPIClienteEmpresaCRUD` como contraponto de codigo custom.
+
+## Padrao confirmado para popup com upload e tabela Arquivo
+
+No stack `k2b`, quando a manutencao abre em popup e a `Transaction` possui FK para `Arquivo`, o fluxo seguro e manter o mesmo `ArquivoId` desde a abertura da tela ate o `Salvar`.
+
+- Abra `Insert/Update/Delete` pelo pattern de `Entity Services`, nao por patch manual no `Web Layout`.
+- Se a tela depende de `ArquivoId`, crie primeiro o registro pendente em `Arquivo` por `Procedure` e passe esse `ArquivoId` para a `Transaction`.
+- O `FileUpload` deve completar os dados do mesmo registro pendente de `Arquivo`; nao troque o `ArquivoId` no meio do fluxo.
+- O vinculo em `ProdutoImagem` deve usar o `ArquivoId` que ja existe, evitando FK invalida no `Salvar`.
+- Limpeza de cancelamento e exclusao continua em `Procedure`, nunca como escrita direta em `Events` da `Transaction`.
+
+## Armadilha real observada
+
+Em `ProdutoImagem`, a validacao da FK de `Arquivo` acontece antes do momento em que varias customizacoes tentam corrigir o dado no ciclo de `Save`. Se o popup foi aberto com um `ArquivoId` e o upload apaga esse registro para criar outro, a `Transaction` pode chegar ao `Salvar` com uma chave que ja nao existe.
+
+- Sintoma tipico: mensagem `Nao existe 'Arquivo'.`
+- Causa tipica: o upload cria um novo `ArquivoId` e o popup continua com o `ArquivoId` antigo.
+- Correcao segura: preservar o `ArquivoId` do popup e atualizar o mesmo registro de `Arquivo` com os metadados finais do upload.
+
+## Exemplos uteis de leitura
+
+- `wcImagensProdutos` + `prCrudArquivosProdutos`: upload primeiro grava em `Arquivo` e depois usa `ArquivoId` para o vinculo.
+- `wcOportunidadeSubirArquivo`: exemplo de `FileUpload.UploadComplete` desacoplado da `Transaction`.
+- `ProdutoImagem`: caso em que popup K2B, upload e FK exigem estabilidade do `ArquivoId`.

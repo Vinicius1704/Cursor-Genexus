@@ -1,7 +1,7 @@
 ---
 id: portal-genexus-v05-03
 titulo: Customizacao Sem Quebrar Pattern
-data_referencia: 2026-04-07
+data_referencia: 2026-04-11
 snapshot: ExternalProject
 escopo: jornada guiada de extensao segura
 tipo: capitulo
@@ -56,4 +56,29 @@ Isso tambem vale para a escolha da instalacao: extensao `k2b` so no laboratorio 
 Se a customizacao pode ser feita sem desligar o pattern, prefira isso.
 Se o ajuste exige sair do pattern, documente a ruptura explicitamente e mantenha o motivo visivel.
 Se houver duvida sobre qual pattern esta no controle, volte ao selector do v07 antes de editar qualquer coisa.
+
+## Estudo de caso: ProdutoImagem com popup K2B e upload em Arquivo
+
+Este caso fixa uma regra importante para superficies K2B que abrem em popup e dependem de `Arquivo`.
+
+1. O botao `Novo` deve nascer do `Entity Services` ou do `Trn Form`, nao de navegacao manual fora do pattern.
+2. Antes de abrir a `Transaction`, uma `Procedure` cria o registro pendente em `Arquivo`.
+3. O popup recebe esse `ArquivoId` desde a abertura.
+4. O `FileUpload` grava o binario e os metadados no mesmo `ArquivoId`.
+5. A `Transaction` salva o vinculo em `ProdutoImagem` usando o `ArquivoId` ja existente.
+
+## O que nao fazer nesse cenario
+
+- nao editar o `Web Layout` gerado como se fosse o ponto autoral principal
+- nao tentar mudar `ArquivoId` no meio do ciclo de `Save`
+- nao apagar o `Arquivo` pendente para criar outro `ArquivoId` apos o upload
+- nao escrever em banco a partir de `Events` da `Transaction` quando a logica deve viver em `Procedure`
+
+## Checklist de diagnostico
+
+- o popup esta sendo aberto pelo pattern correto do K2B?
+- o `Arquivo` ja existe antes do `Salvar`?
+- o `ArquivoId` passado para a `Transaction` e o mesmo que permanece apos o upload?
+- a limpeza de cancelamento e exclusao esta em `Procedure`?
+- o XPZ incremental contem os objetos de pattern e de backend alterados, sem `Knowledge Base`, `Version` ou `Environment Properties`?
 

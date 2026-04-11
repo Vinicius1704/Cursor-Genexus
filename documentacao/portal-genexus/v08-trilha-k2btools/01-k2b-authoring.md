@@ -58,15 +58,17 @@ No stack `k2b`, a regra principal e preservar a fronteira entre objeto base, con
 - Para telas e manutencao de entidade, comece pela transacao e depois verifique a camada de pattern.
 - Para estudo de caso, use `WWPedido` como superficie e `prAPIClienteEmpresaCRUD` como contraponto de codigo custom.
 
-## Padrao confirmado para popup com upload e tabela Arquivo
+## Estudo de caso contextual: popup K2B com upload e tabela Arquivo
 
-No stack `k2b`, quando a manutencao abre em popup e a `Transaction` possui FK para `Arquivo`, o fluxo seguro e manter o mesmo `ArquivoId` desde a abertura da tela ate o `Salvar`.
+O fluxo abaixo foi consolidado a partir de um caso especifico analisado no workspace. Ele e util como referencia, mas nao deve ser promovido automaticamente a regra universal para toda manutencao `k2b`.
 
-- Abra `Insert/Update/Delete` pelo pattern de `Entity Services`, nao por patch manual no `Web Layout`.
-- Se a tela depende de `ArquivoId`, crie primeiro o registro pendente em `Arquivo` por `Procedure` e passe esse `ArquivoId` para a `Transaction`.
-- O `FileUpload` deve completar os dados do mesmo registro pendente de `Arquivo`; nao troque o `ArquivoId` no meio do fluxo.
-- O vinculo em `ProdutoImagem` deve usar o `ArquivoId` que ja existe, evitando FK invalida no `Salvar`.
-- Limpeza de cancelamento e exclusao continua em `Procedure`, nunca como escrita direta em `Events` da `Transaction`.
+No caso analisado em stack `k2b`, quando a manutencao abre em popup e a `Transaction` possui FK para `Arquivo`, o fluxo confirmado foi manter o mesmo `ArquivoId` desde a abertura da tela ate o `Salvar`.
+
+- No caso estudado, `Insert/Update/Delete` nasceram do pattern de `Entity Services`, e nao de patch manual no `Web Layout`.
+- Quando a tela dependia de `ArquivoId`, o registro pendente em `Arquivo` foi criado primeiro por `Procedure` e esse mesmo `ArquivoId` foi passado para a `Transaction`.
+- No fluxo confirmado, o `FileUpload` completou os dados do mesmo registro pendente de `Arquivo`, sem trocar o `ArquivoId` no meio do processo.
+- Nesse vinculo de `ProdutoImagem`, o `ArquivoId` ja existente foi preservado para evitar FK invalida no `Salvar`.
+- A limpeza de cancelamento e exclusao permaneceu em `Procedure`, e nao como escrita direta em `Events` da `Transaction`.
 
 ## Armadilha real observada
 
@@ -74,7 +76,7 @@ Em `ProdutoImagem`, a validacao da FK de `Arquivo` acontece antes do momento em 
 
 - Sintoma tipico: mensagem `Nao existe 'Arquivo'.`
 - Causa tipica: o upload cria um novo `ArquivoId` e o popup continua com o `ArquivoId` antigo.
-- Correcao segura: preservar o `ArquivoId` do popup e atualizar o mesmo registro de `Arquivo` com os metadados finais do upload.
+- Correcao confirmada neste caso: preservar o `ArquivoId` do popup e atualizar o mesmo registro de `Arquivo` com os metadados finais do upload.
 
 ## Exemplos uteis de leitura
 

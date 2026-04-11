@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +81,16 @@ MARKDOWN_LINK_PATTERN = re.compile(
 )
 ABSOLUTE_LOCAL_PATH_PATTERN = re.compile(
     r'^([A-Za-z]:[/\\]|/[^/])',
+)
+FORBIDDEN_ANONYMIZATION_TOKEN_CODES = (
+    (107, 97, 114, 112, 97, 116),
+    (116, 101, 111, 99, 111, 109, 112, 101, 114, 112),
+    (116, 101, 111, 99, 111, 109, 112),
+)
+FORBIDDEN_ANONYMIZATION_PATTERN = re.compile(
+    r"(?i)\b("
+    + "|".join(re.escape("".join(chr(value) for value in token_codes)) for token_codes in FORBIDDEN_ANONYMIZATION_TOKEN_CODES)
+    + r")\b"
 )
 
 
@@ -177,6 +188,54 @@ def validate_list_field(
 
 def add_error(errors: list[dict[str, str]], path: Path, message: str) -> None:
     errors.append({"path": relative_workspace_path(path), "message": message})
+
+
+def tracked_workspace_files() -> list[Path]:
+    try:
+        result = subprocess.run(
+            ["git", "ls-files"],
+            cwd=WORKSPACE_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        relative_paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        return [WORKSPACE_ROOT / relative_path for relative_path in relative_paths]
+    except (OSError, subprocess.CalledProcessError):
+        return [
+            path
+            for path in WORKSPACE_ROOT.rglob("*")
+            if path.is_file() and ".git" not in path.parts
+        ]
+
+
+def validate_forbidden_workspace_tokens(paths: list[Path] | tuple[Path, ...] | None = None) -> list[dict[str, str]]:
+    errors: list[dict[str, str]] = []
+    candidate_paths = sorted(paths or tracked_workspace_files())
+
+    for path in candidate_paths:
+        if FORBIDDEN_ANONYMIZATION_PATTERN.search(path.as_posix()):
+            add_error(
+                errors,
+                path,
+                "Tracked file path contains forbidden non-anonymized identifier.",
+            )
+            continue
+
+        try:
+            content = read_text_file(path)
+        except (OSError, UnicodeDecodeError):
+            continue
+
+        match = FORBIDDEN_ANONYMIZATION_PATTERN.search(content)
+        if match:
+            add_error(
+                errors,
+                path,
+                "Tracked file content contains forbidden non-anonymized identifier.",
+            )
+
+    return errors
 
 
 def validate_references(
@@ -342,6 +401,7 @@ def validate_workspace_contracts_with_docs(
         errors.extend(validate_skill_document(path))
     for path in portal_paths:
         errors.extend(validate_portal_document(path))
+    errors.extend(validate_forbidden_workspace_tokens())
     docs_report = validate_docs_manifest(docs_manifest_path) if docs_manifest_path else None
     if docs_report is not None:
         manifest_path = Path(docs_report["manifest_path"])

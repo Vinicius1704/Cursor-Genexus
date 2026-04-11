@@ -28,6 +28,46 @@ Regra pratica:
 
 - se um dado so existe para a maquina local funcionar, ele nao deve virar conteudo publicado do workspace
 
+Existe uma lista interna de identificadores reais proibidos na superficie versionada.
+
+Esses identificadores nao devem aparecer nem em conteudo nem em nome de arquivo versionado, e o validador do workspace deve falhar se qualquer um deles reaparecer.
+
+Corolario operacional:
+
+- consolidacoes tecnicas recentes devem transformar detalhes sensiveis em padroes, fluxos e aliases publicos
+- estudos de caso podem citar objetos e familias tecnicas, mas nao devem expor tenant, empresa, cookie, credencial, banco, host ou identificador real
+
+## Contrato de leitura: universal versus contextual
+
+Use `documentacao/guias/` e `documentacao/portal-genexus/` como fonte das regras permanentes do workspace.
+Use `documentacao/analises/` para evidencias, sessoes datadas e estudos de caso.
+
+Regra pratica:
+
+- se uma regra so apareceu em um dossie ou caso guiado, trate como aprendizado contextual
+- se ela tambem foi promovida para guia ou trilha, trate como contrato universal
+
+## Contrato de exportacao incremental
+
+Quando a saida publica do trabalho envolver `XPZ`, o contrato operacional padrao do workspace e:
+
+- exportar apenas o delta necessario
+- incluir todo objeto novo
+- incluir todo objeto alterado
+- excluir `Knowledge Base`, `Version` e `Environment Properties` quando nao fizerem parte funcional da mudanca
+
+Regra pratica:
+
+- se o pacote leva configuracao de ambiente sem necessidade funcional, ele esta grande demais e ruidoso demais
+
+## Contrato de higiene operacional
+
+Regras operacionais consolidadas nesta fase:
+
+- o workspace deve manter um branch principal canonico
+- branch auxiliar de tarefa deve ser removido depois da integracao
+- arquivos temporarios de execucao nao devem permanecer no worktree ao fim da rodada
+
 ## Contrato das skills
 
 Toda `SKILL.md` deve ter front matter YAML com:

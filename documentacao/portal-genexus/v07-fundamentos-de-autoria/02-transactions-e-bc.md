@@ -1,7 +1,7 @@
 ---
 id: v07-transactions-e-bc
 titulo: Transactions e Business Components
-data_referencia: 2026-04-08
+data_referencia: 2026-04-11
 snapshot: ExternalProject + ExternalProject
 escopo: escolha e uso de Transaction e BC em GeneXus
 tipo: capitulo
@@ -39,6 +39,31 @@ Use `Transaction` quando a KB precisa definir estrutura persistente e regras lig
 - Use `Transaction` para mestre-detalhe, regras, integridade e persistencia.
 - Use `BC` para salvar, validar e expor a transacao por codigo.
 - Nao use `BC` como desculpa para esconder regra de negocio em pattern.
+
+## Separacao importante: Transaction versus Procedure
+
+Uma `Transaction` define a persistencia principal e as validacoes compativeis com seu ciclo de vida. Isso nao significa que toda escrita relacionada deva acontecer dentro dela.
+
+Regra pratica consolidada:
+
+- deixe na `Transaction` o que pertence a integridade da entidade
+- mova para `Procedure` o que envolve efeitos externos, preparacao de registros auxiliares, upload, storage, cache, limpeza e orquestracao
+
+### Exemplo contextual com Arquivo
+
+Em alguns fluxos estudados, uma entidade de negocio depende de `Arquivo` e precisa receber um `ArquivoId` ja existente no momento do `Save`.
+
+Leitura correta:
+
+1. trate isso como um padrao confirmado para esses casos
+2. nao generalize automaticamente para toda e qualquer `Transaction`
+3. valide no objeto alvo se o registro auxiliar realmente precisa existir antes do vinculo principal
+
+Quando o caso confirmar essa necessidade, o anti-pattern correspondente e:
+
+- tentar criar, destruir ou substituir `Arquivo` a partir de `Events` da `Transaction`
+
+Esse anti-pattern tende a conflitar com as validacoes do proprio runtime GeneXus e com telas geradas por pattern.
 
 ## Exemplares reais do ExternalProject e ExternalProject
 

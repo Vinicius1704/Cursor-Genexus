@@ -1,7 +1,7 @@
 ---
 id: portal-genexus-v04-03
 titulo: Troubleshooting e Sintomas
-data_referencia: 2026-04-07
+data_referencia: 2026-04-11
 snapshot: ExternalProject
 escopo: diagnostico por sintoma e leitura de risco
 tipo: capitulo
@@ -56,6 +56,45 @@ Este capitulo organiza sintomas comuns em uma linguagem curta de diagnostico. O 
 - duvida sobre onde customizar sem perder compatibilidade
 - conflito entre XPZ e KB
 - objeto de negocio com aparencia de framework
+
+## Como ler sintomas reais
+
+Os sintomas reais abaixo nasceram de casos observados no workspace.
+Eles ajudam a orientar a depuracao, mas nao substituem confirmacao no objeto e no fluxo especifico que voce estiver analisando.
+
+## Sintoma real: popup K2B com upload e FK de Arquivo
+
+Quando uma manutencao `k2b` abre em popup e depende de `Arquivo`, um sintoma comum e a tela aceitar o upload visualmente, mas falhar no `Salvar` com erro de chave estrangeira para `Arquivo`.
+
+Leitura segura:
+
+- o problema pode nao estar no componente visual do upload
+- o problema pode estar no fato de a tela ter sido aberta com um `ArquivoId` e o backend ter trocado esse `ArquivoId` por outro durante o fluxo
+
+Hipotese prioritária:
+
+- o popup carrega uma FK de `Arquivo`
+- o upload apaga o registro pendente e cria um novo
+- a `Transaction` continua validando a chave antiga
+
+Proxima verificacao de alto retorno:
+
+1. confirmar se o `Arquivo` e criado antes da abertura do popup
+2. confirmar se o `ArquivoId` permanece o mesmo depois do upload
+3. confirmar se a limpeza do arquivo ocorre apenas em cancelamento ou exclusao, e nao durante o caminho feliz
+
+## Sintoma real: correcao tardia demais no ciclo da Transaction
+
+Se a tentativa de corrigir o `ArquivoId` acontece tarde demais no ciclo de validacao, a tela pode continuar falhando mesmo que a procedure de upload retorne sucesso.
+
+Sinal de alerta:
+
+- a regra ou evento parece "ajustar" o `ArquivoId`, mas o erro de FK continua aparecendo no `Salvar`
+
+Interpretacao:
+
+- a validacao da FK pode estar ocorrendo antes do ponto onde a customizacao tenta acertar o dado
+- em casos como este, a leitura mais forte e arquitetural: abrir a tela ja com o `ArquivoId` correto e estavel
 
 ## Saida padrao para um diagnostico bom
 

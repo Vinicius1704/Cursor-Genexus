@@ -59,6 +59,8 @@ Se houver duvida sobre qual pattern esta no controle, volte ao selector do v07 a
 
 ## Estudo de caso: ProdutoImagem com popup K2B e upload em Arquivo
 
+Este estudo de caso registra um fluxo real analisado no workspace. Use-o como referencia de extensao segura, nao como receita universal para qualquer tela com upload.
+
 Este caso fixa uma regra importante para superficies K2B que abrem em popup e dependem de `Arquivo`.
 
 1. O botao `Novo` deve nascer do `Entity Services` ou do `Trn Form`, nao de navegacao manual fora do pattern.

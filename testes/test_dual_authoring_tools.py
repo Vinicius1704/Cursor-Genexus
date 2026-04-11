@@ -536,6 +536,19 @@ class DualAuthoringStructureTests(unittest.TestCase):
         self.assertEqual(payload["error_count"], 0, msg=json.dumps(payload, ensure_ascii=True, indent=2))
         self.assertEqual(payload["errors"], [])
 
+    def test_workspace_contract_validator_flags_forbidden_non_anonymized_tokens(self) -> None:
+        from utilitarios.workspace_contracts import validate_forbidden_workspace_tokens
+
+        with make_workspace_tempdir() as tmp_dir:
+            forbidden_name = "".join(chr(value) for value in (116, 101, 111, 99, 111, 109, 112))
+            forbidden_path = Path(tmp_dir) / f"{forbidden_name}-fixture.txt"
+            forbidden_path.write_text(f"Projeto {forbidden_name} precisa ser anonimizado.", encoding="utf-8")
+
+            errors = validate_forbidden_workspace_tokens([forbidden_path])
+
+        self.assertGreater(len(errors), 0)
+        self.assertTrue(any("forbidden non-anonymized identifier" in error["message"] for error in errors))
+
     def test_workspace_catalog_export_includes_portal_skills_and_matrices(self) -> None:
         from utilitarios.workspace_contracts import export_workspace_catalog
 

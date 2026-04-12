@@ -1,71 +1,62 @@
 ---
 name: genexus-k2b-authoring
-description: Use when a GeneXus authoring request is explicitly in the K2BTools stack and needs K2B-specific guidance for patterns, generated surfaces, or safe extension points.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus k2b authoring.
 id: genexus-k2b-authoring
-titulo: GeneXus K2B Authoring
+titulo: Genexus K2B Authoring
 stack_profile: k2b
 skill_type: authoring
-kb_scope: external-project
+kb_scope: k2b
 frameworks:
   - genexus
-  - gam
   - k2btools
 fontes_principais:
   - ../../documentacao/portal-genexus/v08-trilha-k2btools/README.md
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md
-  - ../../documentacao/analises/2026-04-08-external-project-autoria-k2b.md
-  - ../../documentacao/analises/2026-04-08-matriz-confianca-k2b.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-stack-selector/SKILL.md
-  - ../external-project-kb-adapter/SKILL.md
-  - ../genexus-k2b-menu-and-security/SKILL.md
-  - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
+  - genexus
   - k2b
-  - authoring
-  - external-project
-  - patterns
+  - genexus-k2b-authoring
 ---
 
-# GeneXus K2B Authoring
+# Genexus K2B Authoring
 
 ## Purpose
 
-Provide K2B-specific authoring guidance while keeping generated surfaces, safe extension points, and validation paths clearly separated.
+Fornecer orientacao operacional generica para o tema `genexus-k2b-authoring` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the stack is confirmed as `k2b` and the user needs practical authoring guidance for K2BTools-owned flows.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `k2b`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
-- `documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md`
-- `documentacao/analises/2026-04-08-external-project-autoria-k2b.md`
-- `documentacao/analises/2026-04-08-matriz-confianca-k2b.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Confirm the stack is `k2b`.
-2. Anchor the answer in ExternalProject exemplars when a concrete example helps.
-3. Separate data model, business logic, and pattern-owned UI.
-4. Call out what is safe to extend versus what is generated.
-5. State the K2B validation path.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Never recommend the WWP installation for this stack.
-- Never treat `K2BFSG` or `K2BListAll*` as generic GeneXus objects.
-- Never reuse a WorkWithPlus recipe in this flow.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- K2B-specific authoring recommendation
-- Safe extension boundary
-- Validation path and confidence statement
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-k2b-menu-and-security` when the request is about startup, visibility, or permissions.
-- Route to `genexus-validation-and-gxtest` for the lab and verification path.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

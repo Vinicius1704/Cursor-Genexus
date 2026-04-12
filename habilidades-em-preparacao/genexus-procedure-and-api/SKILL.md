@@ -1,64 +1,62 @@
 ---
 name: genexus-procedure-and-api
-description: Use when the GeneXus task is about designing procedures, orchestration flows, service APIs, or integration routines.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus procedure and api.
 id: genexus-procedure-and-api
-titulo: GeneXus Procedure and API
+titulo: Genexus Procedure And API
 stack_profile: generic
 skill_type: authoring
 kb_scope: generic
 frameworks:
   - genexus
+  - gam
 fontes_principais:
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/03-procedures-e-apis.md
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md
-  - ../../documentacao/portal-genexus/v09-trilha-workwithplus/05-apis-rest-e-integracoes.md
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-authoring-foundations/SKILL.md
-  - ../genexus-transaction-and-bc/SKILL.md
-  - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
-  - procedure
-  - api
-  - integration
+  - genexus
   - generic
+  - genexus-procedure-and-api
 ---
 
-# GeneXus Procedure and API
+# Genexus Procedure And API
 
 ## Purpose
 
-Keep orchestration, business rules, and service contracts separate from UI and pattern-owned surfaces.
+Fornecer orientacao operacional generica para o tema `genexus-procedure-and-api` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the object in question is a procedure, integration routine, service API, or orchestration flow.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/03-procedures-e-apis.md`
-- `documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md`
-- `documentacao/portal-genexus/v09-trilha-workwithplus/05-apis-rest-e-integracoes.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Classify the object as batch, business rule, orchestration, or external API.
-2. Keep data contracts separate from UI behavior.
-3. Use BCs and SDTs when persistence or structured payloads must be explicit.
-4. Anchor the answer in a project exemplar when a real KB is available.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Do not confuse a pattern helper procedure with business orchestration.
-- Do not tie the API contract to a screen-specific implementation.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Procedure or API shape recommendation
-- Contract and orchestration boundaries
-- Validation path for the chosen flow
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-transaction-and-bc` when persistence semantics become central.
-- Route to `genexus-validation-and-gxtest` when the answer needs a verification plan.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

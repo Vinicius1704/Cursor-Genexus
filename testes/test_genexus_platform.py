@@ -1,4 +1,4 @@
-"""Base deterministic tests for the GeneXus universal platform (snapshot, catalog, plan, apply, validate, compare).
+﻿"""Base deterministic tests for the GeneXus universal platform (snapshot, catalog, plan, apply, validate, compare).
 
 For extended tests covering real certification, proof classes, natural language planning,
 and schema version alignment, see test_genexus_platform_strong_total.py.
@@ -94,8 +94,8 @@ def write_sample_xpz(path: Path, *, procedure_source: str = "msg('hello');", pro
             <MinorVersion>0</MinorVersion>
             <Build>1</Build>
           </KMW>
-          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\ExternalProject">
-            <Version guid="version-guid" name="ExternalProject" />
+          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\SampleProject">
+            <Version guid="version-guid" name="SampleProject" />
           </Source>
           <Dependencies>
             <Reference Package="" Type="Object" Id="PROCTYPE">
@@ -117,11 +117,11 @@ def write_sample_xpz(path: Path, *, procedure_source: str = "msg('hello');", pro
           <ObjectsIdentityMapping />
           <Objects>
             <Object
-              name="GenericLoadRoutine"
+              name="SeedDataLoader"
               description="{procedure_description}"
               guid="proc-guid"
               type="PROCTYPE"
-              fullyQualifiedName="GenericLoadRoutine"
+              fullyQualifiedName="SeedDataLoader"
               lastUpdate="2026-04-08T00:00:00">
               <Properties>
                 <Property>
@@ -175,8 +175,8 @@ def write_strong_catalog_xpz(path: Path) -> None:
             <MinorVersion>0</MinorVersion>
             <Build>1</Build>
           </KMW>
-          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\ExternalProject">
-            <Version guid="version-guid" name="ExternalProject" />
+          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\SampleProject">
+            <Version guid="version-guid" name="SampleProject" />
           </Source>
           <Dependencies>
             <Reference Package="" Type="Object" Id="PROCTYPE"><Properties Name="Procedure" PackageName="" /></Reference>
@@ -197,7 +197,7 @@ def write_strong_catalog_xpz(path: Path) -> None:
           </Dependencies>
           <ObjectsIdentityMapping />
           <Objects>
-            <Object name="GenericLoadRoutine" description="Main startup procedure" guid="proc-guid" type="PROCTYPE" fullyQualifiedName="GenericLoadRoutine" lastUpdate="2026-04-08T00:00:00">
+            <Object name="SeedDataLoader" description="Main startup procedure" guid="proc-guid" type="PROCTYPE" fullyQualifiedName="SeedDataLoader" lastUpdate="2026-04-08T00:00:00">
               <Properties>
                 <Property><Name>MainProgram</Name><Value>1</Value></Property>
               </Properties>
@@ -227,7 +227,7 @@ def write_strong_catalog_xpz(path: Path) -> None:
               <Part type="PARTSERVICE"><Source><![CDATA[Customer{ ListCustomers(out:&SDTCustomers) => ClienteListDataProvider(&SDTCustomers); }]]></Source></Part>
               <Part type="PARTEVENTS"><Source><![CDATA[Event ListCustomers.Before EndEvent]]></Source></Part>
             </Object>
-            <Object name="WWPedido" description="WorkWithPlus business surface" guid="ww-guid" type="WPTYPE" fullyQualifiedName="WWPedido" lastUpdate="2026-04-08T00:00:00">
+            <Object name="WWSalesOrder" description="WorkWithPlus business surface" guid="ww-guid" type="WPTYPE" fullyQualifiedName="WWSalesOrder" lastUpdate="2026-04-08T00:00:00">
               <Part type="PARTSOURCE"><Source><![CDATA[Event Start call(PromptCliente); EndEvent]]></Source></Part>
               <Part type="PARTEVENTS"><Source><![CDATA[Event Grid.Load EndEvent]]></Source></Part>
               <Part type="PARTLAYOUT"><Source><![CDATA[Grid]]></Source></Part>
@@ -282,7 +282,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                 installation_path=r"C:\Program Files (x86)\Genexus U14 K2B Tools",
                 navigation_objects=[
                     ("K2BFSG.FastStartGAMMenu", r"GXSPC002\GEN41\NVG\K2BFSG\FastStartGAMMenu.xml"),
-                    ("WWPedido", r"GXSPC002\GEN41\NVG\WWPedido.xml"),
+                    ("WWSalesOrder", r"GXSPC002\GEN41\NVG\WWSalesOrder.xml"),
                 ],
             )
 
@@ -337,7 +337,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                 k2b_status="Active",
                 navigation_objects=[
                     ("K2BFSG.FastStartGAMMenu", r"GXSPC002\GEN41\NVG\K2BFSG\FastStartGAMMenu.xml"),
-                    ("WWPedido", r"GXSPC002\GEN41\NVG\WWPedido.xml"),
+                    ("WWSalesOrder", r"GXSPC002\GEN41\NVG\WWSalesOrder.xml"),
                 ],
             )
 
@@ -376,7 +376,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertEqual(payload["input_kind"], "xpz")
         self.assertEqual(payload["object_count"], 3)
         self.assertIn("procedure", payload["semantic_coverage"]["supported_families"])
-        self.assertIn("GenericLoadRoutine", {item["name"] for item in payload["objects"]})
+        self.assertIn("SeedDataLoader", {item["name"] for item in payload["objects"]})
 
     def test_catalogar_objetos_genexus_cli_emits_semantic_catalog(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -395,8 +395,8 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertEqual(payload["input_kind"], "xpz")
         entries = {item["name"]: item for item in payload["objects"]}
-        self.assertEqual(entries["GenericLoadRoutine"]["semantic_family"], "procedure")
-        self.assertTrue(entries["GenericLoadRoutine"]["mutation_support"]["supports_source"])
+        self.assertEqual(entries["SeedDataLoader"]["semantic_family"], "procedure")
+        self.assertTrue(entries["SeedDataLoader"]["mutation_support"]["supports_source"])
         self.assertEqual(entries["Pedido"]["semantic_family"], "transaction")
 
     def test_catalogar_objetos_genexus_cli_emits_strong_catalog_contract_for_xpz(self) -> None:
@@ -420,7 +420,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertIn("object_role_counts", payload["semantic_coverage"])
 
         entries = {item["name"]: item for item in payload["objects"]}
-        proc = entries["GenericLoadRoutine"]
+        proc = entries["SeedDataLoader"]
         self.assertEqual(proc["semantic_family"], "procedure")
         self.assertEqual(proc["classification"]["declared_type_name"], "Procedure")
         self.assertEqual(proc["classification"]["declared_type_source"], "dependency_graph")
@@ -537,7 +537,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
             intent_path.write_text(
                 json.dumps(
                     {
-                        "target": "GenericLoadRoutine",
+                        "target": "SeedDataLoader",
                         "operations": [
                             {
                                 "kind": "replace_source",
@@ -567,7 +567,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         payload = json.loads(result.stdout)
         self.assertTrue(payload["supported"])
-        self.assertEqual(payload["target_object"]["name"], "GenericLoadRoutine")
+        self.assertEqual(payload["target_object"]["name"], "SeedDataLoader")
         self.assertEqual(payload["operations"][0]["kind"], "replace_source")
 
     def test_planejar_mudanca_genexus_cli_accepts_natural_language_request(self) -> None:
@@ -581,7 +581,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                     str(ROOT / "utilitarios" / "planejar_mudanca_genexus.py"),
                     str(xpz_path),
                     "--request",
-                    "No objeto GenericLoadRoutine, substitua o source por msg('new');",
+                    "No objeto SeedDataLoader, substitua o source por msg('new');",
                     "--json",
                 ],
                 capture_output=True,
@@ -594,7 +594,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertTrue(payload["supported"])
         self.assertEqual(payload["ambiguity_status"], "resolved")
-        self.assertEqual(payload["resolved_intent"]["target"], "GenericLoadRoutine")
+        self.assertEqual(payload["resolved_intent"]["target"], "SeedDataLoader")
         self.assertEqual(payload["operations"][0]["kind"], "replace_source")
         self.assertTrue(payload["request_id"])
         self.assertTrue(payload["input_snapshot_ref"])
@@ -688,16 +688,16 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "input_kind": "xpz",
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [
                             {
                                 "kind": "replace_source",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "source_text": "msg('new');",
                             },
                             {
                                 "kind": "set_property",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "property_name": "Description",
                                 "property_value": "Atualizado",
                             },
@@ -740,7 +740,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertIn("msg('new');", xml_text)
         self.assertIn('description="Atualizado"', xml_text)
         self.assertNotIn("<Name>Description</Name>", xml_text)
-        self.assertEqual(payload["changed_objects"], ["GenericLoadRoutine"])
+        self.assertEqual(payload["changed_objects"], ["SeedDataLoader"])
 
     def test_aplicar_mudanca_xpz_cli_generates_complete_bundle_with_certification(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -756,14 +756,14 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                         "request_id": "req-bundle",
                         "input_snapshot_ref": "xpz:entrada-bundle.xpz",
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "source_kind": "structured_intent",
                         },
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [
                             {
                                 "kind": "replace_source",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "source_text": "parm(in:&Mode); for each Customer call(SubProcess); endfor",
                             }
                         ],
@@ -821,11 +821,11 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "input_kind": "xpz",
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [
                             {
                                 "kind": "replace_source",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "source_text": "msg('new');",
                             }
                         ],
@@ -875,11 +875,11 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "input_kind": "xpz",
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [
                             {
                                 "kind": "replace_source",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "source_text": "msg('new');",
                             }
                         ],
@@ -931,10 +931,10 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                 json.dumps(
                     {
                         "supported": True,
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [
-                            {"kind": "replace_source", "target": "GenericLoadRoutine"},
-                            {"kind": "set_property", "target": "GenericLoadRoutine", "property_name": "Description"},
+                            {"kind": "replace_source", "target": "SeedDataLoader"},
+                            {"kind": "set_property", "target": "SeedDataLoader", "property_name": "Description"},
                         ],
                         "postconditions": [
                             "object source updated",
@@ -964,7 +964,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         payload = json.loads(result.stdout)
         self.assertTrue(payload["ok"])
-        self.assertIn("GenericLoadRoutine", payload["changed_objects"])
+        self.assertIn("SeedDataLoader", payload["changed_objects"])
         self.assertGreaterEqual(payload["diff"]["changed_object_count"], 1)
 
     def test_validar_mudanca_genexus_cli_reports_request_consistency_and_proof(self) -> None:
@@ -979,14 +979,14 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "request_id": "req-consistency",
-                        "request_text": "No objeto GenericLoadRoutine, substitua o source por um loop com call.",
+                        "request_text": "No objeto SeedDataLoader, substitua o source por um loop com call.",
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "source_kind": "natural_language",
                         },
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [
-                            {"kind": "replace_source", "target": "GenericLoadRoutine"},
+                            {"kind": "replace_source", "target": "SeedDataLoader"},
                         ],
                         "postconditions": ["object source updated"],
                     }
@@ -1028,7 +1028,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
                 json.dumps(
                     {
                         "supported": True,
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "operations": [],
                         "postconditions": ["custom impossible postcondition"],
                     }
@@ -1129,7 +1129,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertEqual(payload["before"]["input_kind"], "xpz")
         self.assertEqual(payload["after"]["input_kind"], "xpz")
-        self.assertIn("GenericLoadRoutine", payload["diff"]["changed_objects"])
+        self.assertIn("SeedDataLoader", payload["diff"]["changed_objects"])
 
     def test_comparar_snapshots_genexus_cli_reports_semantic_diff_by_family(self) -> None:
         with make_workspace_tempdir() as temp_dir:
@@ -1154,7 +1154,7 @@ class GeneXusPlatformCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         payload = json.loads(result.stdout)
-        semantic_diff = payload["diff"]["changed_details"]["GenericLoadRoutine"]["semantic_diff"]
+        semantic_diff = payload["diff"]["changed_details"]["SeedDataLoader"]["semantic_diff"]
         self.assertEqual(semantic_diff["family"], "procedure")
         self.assertTrue(semantic_diff["before_summary"])
         self.assertTrue(semantic_diff["after_summary"])
@@ -1286,3 +1286,4 @@ class GeneXusPlatformCliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

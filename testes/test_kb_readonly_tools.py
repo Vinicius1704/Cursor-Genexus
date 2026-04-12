@@ -12,6 +12,7 @@ PYTHON = sys.executable
 FIXTURES = ROOT / "testes" / "fixtures"
 KB_FAKE = FIXTURES / "kb_fake"
 KB_MISSING_INDEXES = FIXTURES / "kb_missing_indexes"
+TEMP_ROOT = ROOT / "artefatos" / "temporarios"
 
 
 class InspectGeneXusKbTests(unittest.TestCase):
@@ -46,13 +47,22 @@ class InspectGeneXusKbTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_safe_output_path(KB_FAKE, forbidden)
 
-    def test_output_path_outside_allowed_workspace_roots_is_rejected(self) -> None:
+    def test_output_path_outside_ephemeral_roots_is_rejected(self) -> None:
         from utilitarios.genexus_kb_readonly import validate_safe_output_path
 
-        forbidden = ROOT / "fora-do-escopo.json"
+        forbidden = ROOT / "documentacao" / "analises" / "report.json"
 
         with self.assertRaises(ValueError):
             validate_safe_output_path(KB_FAKE, forbidden)
+
+    def test_output_path_inside_temporarios_is_allowed(self) -> None:
+        from utilitarios.genexus_kb_readonly import validate_safe_output_path
+
+        allowed = TEMP_ROOT / "saida.json"
+
+        resolved = validate_safe_output_path(KB_FAKE, allowed)
+
+        self.assertEqual(resolved, allowed.resolve(strict=False))
 
     def test_inspect_kb_cli_supports_json_stdout(self) -> None:
         result = subprocess.run(

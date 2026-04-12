@@ -1,76 +1,62 @@
 ---
 name: genexus-kb-readonly
-description: Use when analyzing GeneXus KB directories, XPZ exports, or generated artifacts as read-only inputs in the current workspace without modifying the source KB.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus kb readonly.
 id: genexus-kb-readonly
-titulo: GeneXus KB Read-Only Analysis
+titulo: Genexus Kb Readonly
 stack_profile: generic
 skill_type: analysis
 kb_scope: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../documentacao/portal-genexus/README.md
-  - ../../documentacao/portal-genexus/v01-fundamentos/README.md
-  - ../../documentacao/guias/genexus-kb-readonly-playbook.md
-  - ../../utilitarios/inspect_genexus_kb.py
-  - ../../utilitarios/search_nav_objects.py
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-framework-triage/SKILL.md
-  - ../genexus-menu-security/SKILL.md
-  - ../external-project-kb-adapter/SKILL.md
-  - ../externalproject-kb-adapter/SKILL.md
-maturidade: audited
+maturidade: operational
 tags:
-  - kb-readonly
-  - analysis
-  - xpz
-  - workspace-contract
+  - genexus
+  - generic
+  - genexus-kb-readonly
 ---
 
-# GeneXus KB Read-Only Analysis
+# Genexus Kb Readonly
 
 ## Purpose
 
-Provide a safe, repeatable workflow for reading KBs, XPZs, and generated artifacts without writing into the source directories.
+Fornecer orientacao operacional generica para o tema `genexus-kb-readonly` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the task is to understand, explain, inspect, or triage a KB, XPZ, or export while keeping the source material read-only.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/README.md`
-- `documentacao/portal-genexus/v01-fundamentos/README.md`
-- `documentacao/guias/genexus-kb-readonly-playbook.md`
-- `utilitarios/inspect_genexus_kb.py`
-- `utilitarios/search_nav_objects.py`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Treat the KB or XPZ as read-only input from the first step.
-2. Start with the portal and the closest workspace dossier before reopening source material.
-3. Use `inspect_genexus_kb.py` for a KB overview and `search_nav_objects.py` for targeted lookups.
-4. Separate framework signals from business signals before explaining ownership.
-5. Route to a project adapter or stack skill when the request becomes project-specific or authoring-specific.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Never write into `C:\KBs\ExternalProject` or `C:\KBs\ExternalProject`.
-- Do not present inferred behavior as confirmed KB evidence.
-- Keep outputs in the workspace only.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Read-only summary anchored in workspace evidence
-- Object and framework slices involved
-- Gaps or uncertainties that still require source verification
-- The next skill or utility to use if the request narrows
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-framework-triage` for ownership classification.
-- Route to `genexus-menu-security` when access or menus are central.
-- Route to `external-project-kb-adapter` or `externalproject-kb-adapter` when the KB is known.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

@@ -1,60 +1,38 @@
 ---
-id: portal-genexus-v04
-titulo: Operacao e Diagnostico
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: leitura operacional, decisao e troubleshooting
+id: v04-operacao-e-diagnostico
+titulo: V04 Operacao E Diagnostico
 tipo: volume
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../guias/genexus-kb-readonly-playbook.md
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - ../README.md
+  - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - 01-ponto-de-partida.md
   - 02-matrizes-operacionais.md
   - 03-troubleshooting.md
-  - ../v07-fundamentos-de-autoria/README.md
-  - ../v08-trilha-k2btools/README.md
-  - ../v09-trilha-workwithplus/README.md
 tags:
-  - operacao
-  - diagnostico
-  - kb-readonly
+  - portal
+  - generic
+  - volume
+  - v04-operacao-e-diagnostico
 ---
 
-# Volume 4 - Operacao e Diagnostico
+# V04 Operacao E Diagnostico
 
-## Leitura executiva
+Este volume reune material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. Ele foi mantido em formato neutro para permitir reutilizacao em diferentes KBs e XPZs, sem ancoragem em um caso real versionado.
 
-Este volume responde a pergunta pratica: o que olhar primeiro quando a KB pede diagnostico, decisao ou comparacao entre fontes.
-Ele transforma os sinais do ExternalProject em rotas de leitura e em matrizes de decisao.
+## Escopo
 
-## O que este volume cobre
+- explicar o problema tecnico atendido por este volume
+- fornecer linguagem comum para humanos e agentes
+- manter referencias cruzadas para o restante do portal
 
-- ponto de partida para qualquer investigacao
-- matrices para escolher entre KB, XPZ, docs oficiais, utilitario ou leitura manual
-- comparacao de sinais entre gerado e customizado
-- sintomas comuns de menu, permissao, GAM, K2B e WWP
-- limites do que o portal pode afirmar com confianca
+## Entradas principais
 
-## Capitulos
-
-1. [Ponto de partida](01-ponto-de-partida.md)
-2. [Matrizes operacionais](02-matrizes-operacionais.md)
-3. [Troubleshooting](03-troubleshooting.md)
-
-## Uso pratico
-
-- Use `inspect_genexus_kb.py` quando a pergunta for sobre a KB como estrutura.
-- Use `search_nav_objects.py` quando o problema for nome, familia ou caminho de navegacao.
-- Use `inspect_xpz.py` quando o foco for o export do XPZ e sua superficie de objetos.
-- Use o playbook quando a pergunta for "como ler sem mexer".
-- Use `catalogar_objetos_autoria.py` e `montar_matriz_confianca.py` quando a pergunta for de autoria com separacao por stack.
-
+- [Ponto De Partida](01-ponto-de-partida.md)
+- [Matrizes Operacionais](02-matrizes-operacionais.md)
+- [Troubleshooting](03-troubleshooting.md)

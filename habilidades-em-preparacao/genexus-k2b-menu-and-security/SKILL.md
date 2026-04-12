@@ -1,67 +1,62 @@
 ---
 name: genexus-k2b-menu-and-security
-description: Use when the request is specifically about menus, startup flows, permissions, GAM, or visibility in a K2BTools-based GeneXus solution.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus k2b menu and security.
 id: genexus-k2b-menu-and-security
-titulo: GeneXus K2B Menu and Security
+titulo: Genexus K2B Menu And Security
 stack_profile: k2b
 skill_type: authoring
-kb_scope: external-project
+kb_scope: k2b
 frameworks:
   - genexus
-  - gam
   - k2btools
 fontes_principais:
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md
-  - ../../documentacao/portal-genexus/v05-casos-guiados/01-menu-permissoes.md
-  - ../../documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md
+  - ../../documentacao/portal-genexus/v08-trilha-k2btools/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-menu-security/SKILL.md
-  - ../external-project-kb-adapter/SKILL.md
-  - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
+  - genexus
   - k2b
-  - menu
-  - security
-  - authoring
+  - genexus-k2b-menu-and-security
 ---
 
-# GeneXus K2B Menu and Security
+# Genexus K2B Menu And Security
 
 ## Purpose
 
-Translate menu, startup, GAM, and visibility questions into K2B-specific authoring guidance instead of generic analysis only.
+Fornecer orientacao operacional generica para o tema `genexus-k2b-menu-and-security` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the stack is `k2b` and the task is about menu construction, startup objects, permissions, or visibility behavior.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `k2b`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md`
-- `documentacao/portal-genexus/v05-casos-guiados/01-menu-permissoes.md`
-- `documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Confirm the stack is `k2b`.
-2. Map startup objects, menu objects, and GAM sources together.
-3. Explain visibility, permission, and reachability as different layers.
-4. Use ExternalProject exemplars when you need a concrete path.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Do not route this guidance through WorkWithPlus menu helpers.
-- Do not assume hidden means blocked.
-- Keep pattern-owned menu infrastructure separate from business authorization rules.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- K2B menu/security authoring recommendation
-- Objects and layers involved
-- Validation path for the K2B lab
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-menu-security` for read-only investigation first when the source of truth is still unclear.
-- Route to `genexus-validation-and-gxtest` before claiming the flow is verified.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

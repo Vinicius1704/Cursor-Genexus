@@ -1,57 +1,36 @@
 ---
-id: v01-fundamentos-readonly
-titulo: Fundamentos de leitura read-only da KB GeneXus
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: fundamentos metodologicos e fontes canonicas locais
+id: v01-fundamentos
+titulo: V01 Fundamentos
 tipo: volume
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
-  - ../../guias/genexus-kb-readonly-playbook.md
-confianca_maxima: confirmado
-relacionados:
   - ../README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
+confianca_maxima: confirmado
+relacionados:
+  - 01-modelo-de-evidencia.md
+  - 02-leitura-dos-arquivos-base.md
 tags:
-  - kb-readonly
-  - evidencia
-  - metodologia
-  - genexus
+  - portal
+  - generic
+  - volume
+  - v01-fundamentos
 ---
 
-# Fundamentos
+# V01 Fundamentos
 
-## Leitura executiva
+Este volume reune material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. Ele foi mantido em formato neutro para permitir reutilizacao em diferentes KBs e XPZs, sem ancoragem em um caso real versionado.
 
-Este volume define a disciplina de leitura da KB sem escrita, para que o restante do portal se apoie em evidencias e nao em impressao visual ou memoria operacional. A regra e simples: primeiro confirmar o que a KB diz, depois separar o que e inferencia, e so entao cruzar com a documentacao externa.
+## Escopo
 
-O foco aqui nao e o negocio, e sim o metodo. Se o metodo falha, o atlas do projeto e os capitulos de frameworks tambem ficam inseguros.
+- explicar o problema tecnico atendido por este volume
+- fornecer linguagem comum para humanos e agentes
+- manter referencias cruzadas para o restante do portal
 
-## Capitulos
+## Entradas principais
 
-- [Modelo de evidencia](01-modelo-de-evidencia.md)
-- [Leitura dos arquivos-base](02-leitura-dos-arquivos-base.md)
-
-## O que este volume garante
-
-- O KB fonte continua intocavel.
-- Os fatos locais sao documentados como fatos, nao como conclusoes.
-- As inferencias sempre carregam um nivel de confianca.
-- Os capitulos seguintes usam a mesma linguagem de classificacao.
-
-## Relacao com o restante do portal
-
-Este volume alimenta o atlas do ExternalProject e os capitulos de frameworks. Quando houver duvida entre "o que a KB mostra" e "o que a ferramenta costuma gerar", o leitor deve voltar para os fundamentos antes de tirar conclusao.
-
-## Uso pratico
-
-- Use este volume antes de qualquer conclusao sobre ownership, menu, permissao ou customizacao.
-- Se a resposta depender de decisao operacional, avance para o v04 depois de fechar o metodo.
-
+- [Modelo De Evidencia](01-modelo-de-evidencia.md)
+- [Leitura Dos Arquivos Base](02-leitura-dos-arquivos-base.md)

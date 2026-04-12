@@ -1,9 +1,6 @@
 ---
 id: v08-trilha-k2btools
-titulo: Trilha K2BTools
-data_referencia: 2026-04-08
-snapshot: ExternalProject
-escopo: autoria GeneXus com K2BTools e GAM em laboratorio isolado
+titulo: V08 Trilha K2BTools
 tipo: volume
 stack_profile: k2b
 frameworks:
@@ -11,42 +8,32 @@ frameworks:
   - gam
   - k2btools
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - ../README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
-  - ../v07-fundamentos-de-autoria/README.md
   - 01-k2b-authoring.md
   - 02-k2b-menu-e-security.md
   - 03-laboratorio-k2b-e-segregacao.md
 tags:
+  - portal
   - k2b
-  - external-project
-  - autoria
+  - volume
+  - v08-trilha-k2btools
 ---
 
-# Volume 8 - Trilha K2BTools
+# V08 Trilha K2BTools
 
-## Leitura executiva
+Este volume reune material generico para orientar autoria e manutencao em stacks com K2BTools. Ele foi mantido em formato neutro para permitir reutilizacao em diferentes KBs e XPZs, sem ancoragem em um caso real versionado.
 
-Esta trilha traduz o conhecimento do `ExternalProject` para autoria segura com `K2BTools`. Ela assume instalacao dedicada em `C:\Program Files (x86)\Genexus U14 K2B Tools` e trata `K2BFSG`, `K2BListAll*`, `GenericLoadRoutine`, `WWPedido` e APIs custom como estudos de caso centrais.
+## Escopo
 
-## Regras da trilha
+- explicar o problema tecnico atendido por este volume
+- fornecer linguagem comum para humanos e agentes
+- manter referencias cruzadas para o restante do portal
 
-- KB exemplar: `C:\KBs\ExternalProject`
-- Instalacao alvo: `C:\Program Files (x86)\Genexus U14 K2B Tools`
-- Laboratorio alvo: `artefatos/temporarios/laboratorios/gx18u14-k2btools/`
-- Nunca reutilizar receita desta trilha na instalacao `wwp`
+## Entradas principais
 
-## Capitulos
-
-1. [Autoria com K2BTools](01-k2b-authoring.md)
-2. [Menu, seguranca e GAM com K2B](02-k2b-menu-e-security.md)
-3. [Laboratorio K2B e segregacao](03-laboratorio-k2b-e-segregacao.md)
-
-## Uso pratico
-
-- Use este volume quando o stack ja estiver confirmado como `k2b`.
-- Use o laboratorio dedicado para qualquer ajuste que precise de prova pratica de segregacao.
-- Se a tarefa for de leitura apenas, combine com o atlas do `ExternalProject`.
+- [K2B Authoring](01-k2b-authoring.md)
+- [K2B Menu E Security](02-k2b-menu-e-security.md)
+- [Laboratorio K2B E Segregacao](03-laboratorio-k2b-e-segregacao.md)

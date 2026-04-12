@@ -1,55 +1,36 @@
 ---
-id: portal-genexus-v06-02
+id: v06-referencias-e-apendices-02-glossario
 titulo: Glossario
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: termos e abreviacoes do portal
-tipo: apendice
+tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
-  - 01-catalogo-fontes.md
-  - 04-heuristicas.md
+  - README.md
 tags:
-  - glossario
-  - termos
+  - portal
+  - generic
+  - capitulo
+  - v06-referencias-e-apendices
 ---
 
 # Glossario
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-Este glossario estabiliza o vocabulario do portal. Ele existe para reduzir ambiguidades entre KB, XPZ, pattern, framework, menu, permissao e outras palavras que costumam variar de sentido.
+## Quando consultar
 
-## Termos principais
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-- `KB`: knowledge base GeneXus.
-- `XPZ`: export da KB usado como pacote de leitura ou edicao.
-- `GAM`: GeneXus Access Manager.
-- `K2BTools`: conjunto de pads e objetos de plataforma usados no ExternalProject.
-- `WorkWithPlus`: camada de produtividade e experiencia visual.
-- `nav_objs.xml`: index de objetos de navegacao.
-- `iar_objs.xml`: index auxiliar de objetos e tabelas.
-- `DataStore GAM`: data store dedicado a seguranca e identidade.
-- `Aries`: design system K2B presente na KB local.
+## Perguntas que este capitulo ajuda a responder
 
-## Classificacao de confianca
-
-- `confirmado`: evidenciado por arquivo ou fonte direta.
-- `sinal forte`: muito provavel, mas ainda dependente de contexto.
-- `sinal fraco`: util para explorar, mas nao fecha conclusao.
-- `desconhecido`: ainda sem base suficiente.
-
-## Uso pratico
-
-- Use este glossario quando um termo estiver sendo usado com sentidos concorrentes na KB, no XPZ ou na doc oficial.
-- Em respostas futuras, prefira o vocabulario definido aqui para manter consistencia.
-
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

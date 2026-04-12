@@ -83,5 +83,5 @@ No estado atual, essa camada tambem pode ser filtrada por `framework_role` e `co
 ## Amarracao com a KB local
 
 - `model.ini` mostra `K2BToolsStatus=Active`, recursos `K2BEntityServices` e `K2BMenu`, alem de sinalizadores ligados a `GAM`.
-- `GXRESTSPC\ExternalProject` mostra servicos com e sem `HasGAM`, o que ajuda a distinguir integracao de seguranca de endpoints puramente funcionais.
+- `GXRESTSPC\projeto externo` mostra servicos com e sem `HasGAM`, o que ajuda a distinguir integracao de seguranca de endpoints puramente funcionais.
 - `SDTMenu` e `SDTPermissao` indicam que menu e permissao foram modelados com nomes e campos ligados ao GAM.

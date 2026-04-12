@@ -1,4 +1,4 @@
-"""Extended tests for proof classes, real certification harness, natural language planning,
+﻿"""Extended tests for proof classes, real certification harness, natural language planning,
 schema version alignment, and strong evidence packs.
 
 Base deterministic tests live in test_genexus_platform.py.
@@ -100,8 +100,8 @@ def write_phase1_xpz(
             <MinorVersion>0</MinorVersion>
             <Build>1</Build>
           </KMW>
-          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\ExternalProject">
-            <Version guid="version-guid" name="ExternalProject" />
+          <Source kb="kb-guid" username="tester" UNCPath="C:\\KBs\\SampleProject">
+            <Version guid="version-guid" name="SampleProject" />
           </Source>
           <Dependencies>
             <Reference Package="" Type="Object" Id="PROCTYPE"><Properties Name="Procedure" PackageName="" /></Reference>
@@ -116,7 +116,7 @@ def write_phase1_xpz(
           </Dependencies>
           <ObjectsIdentityMapping />
           <Objects>
-            <Object name="GenericLoadRoutine" description="Startup procedure" guid="proc-guid" type="PROCTYPE" fullyQualifiedName="GenericLoadRoutine" lastUpdate="2026-04-08T00:00:00">
+            <Object name="SeedDataLoader" description="Startup procedure" guid="proc-guid" type="PROCTYPE" fullyQualifiedName="SeedDataLoader" lastUpdate="2026-04-08T00:00:00">
               <Properties>
                 <Property><Name>MainProgram</Name><Value>1</Value></Property>
               </Properties>
@@ -186,7 +186,7 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                 installation_path=r"C:\Program Files (x86)\Genexus U14 K2B Tools",
                 navigation_objects=[
                     ("K2BFSG.FastStartGAMMenu", r"GXSPC002\GEN41\NVG\K2BFSG\FastStartGAMMenu.xml"),
-                    ("WWPedido", r"GXSPC002\GEN41\NVG\WWPedido.xml"),
+                    ("WWSalesOrder", r"GXSPC002\GEN41\NVG\WWSalesOrder.xml"),
                 ],
             )
 
@@ -252,7 +252,7 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                     str(ROOT / "utilitarios" / "planejar_mudanca_genexus.py"),
                     str(xpz_path),
                     "--request-text",
-                    "Troque o source de GenericLoadRoutine para msg('novo');",
+                    "Troque o source de SeedDataLoader para msg('novo');",
                     "--json",
                 ],
                 capture_output=True,
@@ -265,7 +265,7 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertTrue(payload["supported"])
         self.assertEqual(payload["ambiguity_status"], "resolved")
-        self.assertEqual(payload["resolved_intent"]["target"], "GenericLoadRoutine")
+        self.assertEqual(payload["resolved_intent"]["target"], "SeedDataLoader")
         self.assertEqual(payload["resolved_intent"]["operations"][0]["kind"], "replace_source")
         self.assertIn("request_id", payload)
         self.assertIn("target_selectors", payload)
@@ -314,23 +314,23 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                         "input_path": xpz_path.name,
                         "request_id": "req-123",
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [
                                 {"kind": "replace_source", "source_text": "msg('novo');"},
                             ],
                         },
-                        "target_object": {"name": "GenericLoadRoutine"},
-                        "target_selectors": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
+                        "target_selectors": {"name": "SeedDataLoader"},
                         "operations": [
                             {
                                 "kind": "replace_source",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "source_text": "msg('novo');",
                             }
                         ],
                         "postconditions": ["object source updated"],
                         "reference_doc_ids": ["genexus-procedure-source"],
-                        "evidence_refs": ["snapshot:GenericLoadRoutine"],
+                        "evidence_refs": ["snapshot:SeedDataLoader"],
                         "ambiguity_status": "resolved",
                     },
                     ensure_ascii=True,
@@ -410,17 +410,17 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                         "input_path": xpz_path.name,
                         "request_id": "req-unsupported-postcondition",
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [
                                 {"kind": "replace_source", "source_text": "msg('novo');"},
                             ],
                         },
-                        "target_object": {"name": "GenericLoadRoutine"},
-                        "target_selectors": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
+                        "target_selectors": {"name": "SeedDataLoader"},
                         "operations": [
                             {
                                 "kind": "replace_source",
-                                "target": "GenericLoadRoutine",
+                                "target": "SeedDataLoader",
                                 "source_text": "msg('novo');",
                             }
                         ],
@@ -475,12 +475,12 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                         "input_path": xpz_path.name,
                         "request_id": "req-real-build",
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [{"kind": "replace_source", "source_text": "msg('novo');"}],
                         },
-                        "target_object": {"name": "GenericLoadRoutine"},
-                        "target_selectors": {"name": "GenericLoadRoutine"},
-                        "operations": [{"kind": "replace_source", "target": "GenericLoadRoutine", "source_text": "msg('novo');"}],
+                        "target_object": {"name": "SeedDataLoader"},
+                        "target_selectors": {"name": "SeedDataLoader"},
+                        "operations": [{"kind": "replace_source", "target": "SeedDataLoader", "source_text": "msg('novo');"}],
                         "postconditions": ["object source updated"],
                         "reference_doc_ids": ["genexus-procedure-source"],
                         "ambiguity_status": "resolved",
@@ -553,12 +553,12 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "input_kind": "xpz",
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [{"kind": "replace_source", "source_text": "msg('novo');"}],
                         },
-                        "operations": [{"kind": "replace_source", "target": "GenericLoadRoutine", "source_text": "msg('novo');"}],
+                        "operations": [{"kind": "replace_source", "target": "SeedDataLoader", "source_text": "msg('novo');"}],
                         "postconditions": ["object source updated"],
                     },
                     ensure_ascii=True,
@@ -623,12 +623,12 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "input_kind": "xpz",
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [{"kind": "replace_source", "source_text": "msg('novo');"}],
                         },
-                        "operations": [{"kind": "replace_source", "target": "GenericLoadRoutine", "source_text": "msg('novo');"}],
+                        "operations": [{"kind": "replace_source", "target": "SeedDataLoader", "source_text": "msg('novo');"}],
                         "postconditions": ["object source updated"],
                     },
                     ensure_ascii=True,
@@ -694,11 +694,11 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                         "input_path": xpz_path.name,
                         "request_id": "req-real-fail",
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [{"kind": "replace_source", "source_text": "msg('novo');"}],
                         },
-                        "target_object": {"name": "GenericLoadRoutine"},
-                        "operations": [{"kind": "replace_source", "target": "GenericLoadRoutine", "source_text": "msg('novo');"}],
+                        "target_object": {"name": "SeedDataLoader"},
+                        "operations": [{"kind": "replace_source", "target": "SeedDataLoader", "source_text": "msg('novo');"}],
                         "postconditions": ["object source updated"],
                     },
                     ensure_ascii=True,
@@ -777,7 +777,7 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["compare_schema_version"], "3.0")
-        proc_diff = payload["diff"]["changed_details"]["GenericLoadRoutine"]
+        proc_diff = payload["diff"]["changed_details"]["SeedDataLoader"]
         wwp_diff = payload["diff"]["changed_details"]["WWPBaseObjects.LoadMenu_GAMMenu"]
         self.assertIn("semantic_diff", proc_diff)
         self.assertTrue(proc_diff["semantic_diff"]["summary_changed"])
@@ -796,12 +796,12 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                     {
                         "supported": True,
                         "input_kind": "xpz",
-                        "target_object": {"name": "GenericLoadRoutine"},
+                        "target_object": {"name": "SeedDataLoader"},
                         "resolved_intent": {
-                            "target": "GenericLoadRoutine",
+                            "target": "SeedDataLoader",
                             "operations": [{"kind": "replace_source", "source_text": "msg('novo');"}],
                         },
-                        "operations": [{"kind": "replace_source", "target": "GenericLoadRoutine", "source_text": "msg('novo');"}],
+                        "operations": [{"kind": "replace_source", "target": "SeedDataLoader", "source_text": "msg('novo');"}],
                         "postconditions": ["object source updated"],
                     },
                     ensure_ascii=True,
@@ -815,7 +815,7 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
                     str(ROOT / "utilitarios" / "planejar_mudanca_genexus.py"),
                     str(before_path),
                     "--request-text",
-                    "Troque o source de GenericLoadRoutine para msg('novo');",
+                    "Troque o source de SeedDataLoader para msg('novo');",
                     "--json",
                 ],
                 capture_output=True,
@@ -887,3 +887,4 @@ class GeneXusPlatformStrongTotalCliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

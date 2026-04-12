@@ -32,4 +32,3 @@ artefatos/temporarios/*
 
 artefatos/relatorios/*
 !artefatos/relatorios/.gitkeep
-!artefatos/relatorios/external-project-kb-inspecao.json

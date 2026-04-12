@@ -1,72 +1,62 @@
 ---
 name: genexus-menu-security
-description: Use when analyzing GeneXus menus, startup flows, permissions, roles, groups, and GAM-driven visibility in a read-only KB or XPZ.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus menu security.
 id: genexus-menu-security
-titulo: GeneXus Menu and Security Analysis
-stack_profile: k2b
-skill_type: analysis
-kb_scope: external-project
+titulo: Genexus Menu Security
+stack_profile: generic
+skill_type: authoring
+kb_scope: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
 fontes_principais:
-  - ../../documentacao/portal-genexus/v05-casos-guiados/README.md
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md
-  - ../../documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md
-  - ../../documentacao/analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-kb-readonly/SKILL.md
-  - ../genexus-framework-triage/SKILL.md
-  - ../external-project-kb-adapter/SKILL.md
-  - ../genexus-k2b-menu-and-security/SKILL.md
-maturidade: audited
+maturidade: operational
 tags:
-  - menu
-  - security
-  - gam
-  - k2b
+  - genexus
+  - generic
+  - genexus-menu-security
 ---
 
-# GeneXus Menu and Security Analysis
+# Genexus Menu Security
 
 ## Purpose
 
-Explain startup wiring, menu construction, visibility, and access control without mixing UI reachability with permission truth.
+Fornecer orientacao operacional generica para o tema `genexus-menu-security` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the request is about menus, startup, roles, groups, permissions, GAM, or visible versus hidden functionality in the current workspace.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v05-casos-guiados/README.md`
-- `documentacao/portal-genexus/v08-trilha-k2btools/02-k2b-menu-e-security.md`
-- `documentacao/portal-genexus/v02-atlas-external-project/02-menu-seguranca-gam.md`
-- `documentacao/analises/2026-04-07-external-project-kb-readonly-dossie.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Map the startup chain, menu builders, and GAM sources together.
-2. Separate visibility, permission, and reachability as different concerns.
-3. Inspect `GenericLoadRoutine`, `K2BFSG.FastStartGAMMenu`, `K2BListAllStaticMenus`, and `K2BListAllMenusInitializations` as one cluster when applicable.
-4. Summarize where the real blocker lives: menu wiring, role/group assignment, or startup configuration.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Do not assume hidden means blocked.
-- Do not explain K2B startup behavior through WorkWithPlus menu helpers.
-- Keep the analysis read-only unless the user explicitly asks for XPZ mutation.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Access map for the affected flow
-- Menu and security objects involved
-- Mismatch or risk detected
-- Recommended next verification step
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `external-project-kb-adapter` for project-specific context.
-- Route to `genexus-k2b-menu-and-security` when the user wants authoring guidance instead of analysis.
-- Route to `genexus-xpz-dadoscarga` when permissions must be changed through `GenericLoadRoutine`.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

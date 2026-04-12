@@ -23,12 +23,13 @@ PORTAL_ROOT = WORKSPACE_ROOT / "documentacao" / "portal-genexus"
 SKILLS_ROOT = WORKSPACE_ROOT / "habilidades-em-preparacao"
 ANALYSES_ROOT = WORKSPACE_ROOT / "documentacao" / "analises"
 REPORTS_ROOT = WORKSPACE_ROOT / "artefatos" / "relatorios"
+TEMP_ROOT = WORKSPACE_ROOT / "artefatos" / "temporarios"
 STACK_CHOICES = ("generic", "k2b", "wwp")
 PORTAL_ALLOWED_TYPES = {"portal", "volume", "capitulo", "apendice"}
 PORTAL_ALLOWED_CONFIDENCE = {"confirmado", "sinal forte", "sinal fraco", "desconhecido"}
 ALLOWED_FRAMEWORKS = {"genexus", "gam", "k2btools", "workwithplus"}
 SKILL_ALLOWED_TYPES = {"triage", "analysis", "adapter", "authoring", "validation", "orchestration"}
-SKILL_ALLOWED_SCOPES = {"generic", "external-project", "externalproject", "xpz"}
+SKILL_ALLOWED_SCOPES = {"generic", "k2b", "wwp", "xpz"}
 SKILL_ALLOWED_MATURITY = {"seed", "operational", "audited"}
 SKILL_REQUIRED_FIELDS = {
     "id",
@@ -62,7 +63,7 @@ PORTAL_REQUIRED_FIELDS = {
     "relacionados",
     "tags",
 }
-WORKSPACE_OUTPUT_ROOTS = (ANALYSES_ROOT, REPORTS_ROOT)
+WORKSPACE_OUTPUT_ROOTS = (TEMP_ROOT,)
 MATURITY_CRITERIA = {
     "seed": "estrutura minima valida com metadata e secoes obrigatorias",
     "operational": "referencias, workflow, guardrails e outputs completos para uso recorrente",
@@ -82,14 +83,25 @@ MARKDOWN_LINK_PATTERN = re.compile(
 ABSOLUTE_LOCAL_PATH_PATTERN = re.compile(
     r'^([A-Za-z]:[/\\]|/[^/])',
 )
-FORBIDDEN_ANONYMIZATION_TOKEN_CODES = (
+FORBIDDEN_MEMORY_TOKEN_CODEPOINTS = (
     (107, 97, 114, 112, 97, 116),
     (116, 101, 111, 99, 111, 109, 112, 101, 114, 112),
     (116, 101, 111, 99, 111, 109, 112),
+    (97, 117, 114, 111, 114, 97, 101, 114, 112),
+    (97, 117, 114, 111, 114, 97, 45, 101, 114, 112),
+    (98, 111, 114, 101, 97, 108),
+    (100, 97, 100, 111, 115, 99, 97, 114, 103, 97, 115, 105, 115, 116, 101, 109, 97),
+    (102, 105, 99, 104, 97, 45, 99, 97, 100, 97, 115, 116, 114, 97, 108, 45, 112, 97, 114, 99, 101, 105, 114, 111),
+    (112, 114, 105, 109, 112, 114, 105, 109, 105, 114, 102, 105, 99, 104, 97, 112, 97, 114, 99, 101, 105, 114, 111, 110, 101, 103, 111, 99, 105, 111),
+    (107, 50, 98, 101, 110, 116, 105, 116, 121, 115, 101, 114, 118, 105, 99, 101, 115, 112, 97, 114, 99, 101, 105, 114, 111, 115, 110, 101, 103, 111, 99, 105, 111, 115),
+)
+FORBIDDEN_MEMORY_TOKENS = tuple(
+    "".join(chr(codepoint) for codepoint in sequence)
+    for sequence in FORBIDDEN_MEMORY_TOKEN_CODEPOINTS
 )
 FORBIDDEN_ANONYMIZATION_PATTERN = re.compile(
     r"(?i)\b("
-    + "|".join(re.escape("".join(chr(value) for value in token_codes)) for token_codes in FORBIDDEN_ANONYMIZATION_TOKEN_CODES)
+    + "|".join(re.escape(token) for token in FORBIDDEN_MEMORY_TOKENS)
     + r")\b"
 )
 
@@ -200,7 +212,12 @@ def tracked_workspace_files() -> list[Path]:
             check=True,
         )
         relative_paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
-        return [WORKSPACE_ROOT / relative_path for relative_path in relative_paths]
+        return [
+            resolved_path
+            for relative_path in relative_paths
+            for resolved_path in [WORKSPACE_ROOT / relative_path]
+            if resolved_path.exists()
+        ]
     except (OSError, subprocess.CalledProcessError):
         return [
             path
@@ -214,11 +231,27 @@ def validate_forbidden_workspace_tokens(paths: list[Path] | tuple[Path, ...] | N
     candidate_paths = sorted(paths or tracked_workspace_files())
 
     for path in candidate_paths:
+        if is_relative_to(path.resolve(), REPORTS_ROOT.resolve()) and path.name != ".gitkeep":
+            add_error(
+                errors,
+                path,
+                "Tracked report artifacts are not allowed; KB/XPZ analysis outputs must be ephemeral.",
+            )
+            continue
+
+        if is_relative_to(path.resolve(), ANALYSES_ROOT.resolve()) and path.suffix.lower() == ".json":
+            add_error(
+                errors,
+                path,
+                "Tracked JSON inventories under documentacao/analises are not allowed; keep only generic prose documentation.",
+            )
+            continue
+
         if FORBIDDEN_ANONYMIZATION_PATTERN.search(path.as_posix()):
             add_error(
                 errors,
                 path,
-                "Tracked file path contains forbidden non-anonymized identifier.",
+                "Tracked file path contains forbidden third-party memory identifier.",
             )
             continue
 
@@ -232,7 +265,7 @@ def validate_forbidden_workspace_tokens(paths: list[Path] | tuple[Path, ...] | N
             add_error(
                 errors,
                 path,
-                "Tracked file content contains forbidden non-anonymized identifier.",
+                "Tracked file content contains forbidden third-party memory identifier.",
             )
 
     return errors

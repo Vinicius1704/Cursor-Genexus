@@ -1,64 +1,36 @@
 ---
-id: portal-genexus-v05-05
-titulo: Quando Abrir KB, XPZ ou Docs Oficiais
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: jornada guiada de decisao de fonte
+id: v05-casos-guiados-05-quando-abrir-o-que
+titulo: Quando Abrir O Que
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../guias/genexus-kb-readonly-playbook.md
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
 confianca_maxima: confirmado
 relacionados:
-  - 01-menu-permissoes.md
-  - 04-apis-dadoscarga.md
-  - ../v07-fundamentos-de-autoria/README.md
-  - ../v08-trilha-k2btools/README.md
-  - ../v09-trilha-workwithplus/README.md
+  - README.md
 tags:
-  - fontes
-  - decisao
-  - leitura
+  - portal
+  - generic
+  - capitulo
+  - v05-casos-guiados
 ---
 
-# Quando Abrir KB, XPZ ou Docs Oficiais
+# Quando Abrir O Que
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-Este caso guiado encurta a decisao de fonte. Ele existe para evitar abrir camadas demais e para deixar claro quando a KB local, o XPZ ou a documentacao oficial tem prioridade.
+## Quando consultar
 
-## Regras objetivas
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-- Abra a KB quando a pergunta for sobre configuracao, navegacao, recursos e sinais da instancia local.
-- Abra o XPZ quando a pergunta for sobre conteudo exportado ou detalhe de um objeto carregado no pacote.
-- Abra a documentacao oficial quando a pergunta for sobre o comportamento esperado do framework.
-- Abra o v07 quando a pergunta for sobre criar algo e o stack ainda nao estiver definido.
-- Abra o v08 ou v09 quando a pergunta for de autoria e a KB ja tiver confirmado `k2b` ou `wwp`.
+## Perguntas que este capitulo ajuda a responder
 
-## Sinais de escolha
-
-| Se a duvida e... | Comece por... |
-| --- | --- |
-| tema, security, data stores | KB |
-| objeto de dominio dentro do export | XPZ |
-| menu, permissao, padrao, geracao | docs oficiais |
-| "o que eu posso alterar sem quebrar?" | docs oficiais + KB |
-| "como encontrar esse objeto rapido?" | utilitario + KB |
-
-## Regra de fechamento
-
-Se a fonte local e a fonte oficial discordam, nao chute.
-Registre o conflito, mostre a confianca e diga o que ainda falta verificar.
-
-## Uso pratico
-
-- Use este capitulo como arbitro de fonte antes de aprofundar uma investigacao longa.
-- Quando houver conflito entre fontes, registre a divergencia e a proxima verificacao, nao a conclusao final.
-
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

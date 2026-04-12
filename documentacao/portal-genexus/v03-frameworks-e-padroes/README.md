@@ -1,61 +1,40 @@
 ---
 id: v03-frameworks-e-padroes
-titulo: GeneXus, GAM, K2BTools e WorkWithPlus como padroes de leitura
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: interpretacao de frameworks e padroes gerados
+titulo: V03 Frameworks E Padroes
 tipo: volume
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
+  - ../README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
 confianca_maxima: confirmado
 relacionados:
-  - ../README.md
-  - ../v01-fundamentos/README.md
-  - ../v02-atlas-external-project/README.md
-  - ../v07-fundamentos-de-autoria/README.md
-  - ../v08-trilha-k2btools/README.md
-  - ../v09-trilha-workwithplus/README.md
+  - 01-genexus-e-gam.md
+  - 02-k2btools-e-aries.md
+  - 03-workwithplus.md
+  - 04-gerado-vs-customizado.md
 tags:
-  - frameworks
-  - padroes
-  - gerado-vs-custom
+  - portal
+  - generic
+  - volume
+  - v03-frameworks-e-padroes
 ---
 
-# Frameworks e padroes
+# V03 Frameworks E Padroes
 
-## Leitura executiva
+Este volume reune material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. Ele foi mantido em formato neutro para permitir reutilizacao em diferentes KBs e XPZs, sem ancoragem em um caso real versionado.
 
-Este volume traduz os sinais do ExternalProject para uma linguagem de framework. O objetivo e responder "o que isto significa" sem abandonar a evidencia local.
+## Escopo
 
-Aqui o portal ensina a reconhecer quando algo e GeneXus puro, quando algo e GAM, quando algo e K2BTools, quando algo e WorkWithPlus, e quando um objeto customizado esta apenas vestido por um padrao.
+- explicar o problema tecnico atendido por este volume
+- fornecer linguagem comum para humanos e agentes
+- manter referencias cruzadas para o restante do portal
 
-## Capitulos
+## Entradas principais
 
-- [GeneXus e GAM](01-genexus-e-gam.md)
-- [K2BTools e Aries](02-k2btools-e-aries.md)
-- [WorkWithPlus](03-workwithplus.md)
-- [Gerado vs customizado](04-gerado-vs-customizado.md)
-
-## Leitura cruzada obrigatoria
-
-Para cada framework principal, o portal cruza:
-
-1. O que a KB local mostra.
-2. O que a documentacao oficial diz.
-3. Como isso se aplica ao ExternalProject.
-4. O que ainda e hipotese.
-
-## Uso pratico
-
-- Use este volume sempre que a pergunta for "isso parece K2B, WWP, GAM ou custom?".
-- Se o problema for decisao concreta de manutencao, continue para o v05.
-- Se a pergunta virar "como criar", desvie para o v07 e depois para a trilha de stack correta.
-
+- [Genexus E GAM](01-genexus-e-gam.md)
+- [K2BTools E Aries](02-k2btools-e-aries.md)
+- [Workwithplus](03-workwithplus.md)
+- [Gerado Vs Customizado](04-gerado-vs-customizado.md)

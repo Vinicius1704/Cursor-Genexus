@@ -1,62 +1,36 @@
 ---
-id: v07-procedures-e-apis
-titulo: Procedures e APIs
-data_referencia: 2026-04-08
-snapshot: ExternalProject + ExternalProject
-escopo: criterios para Procedures batch, regra de negocio e API
+id: v07-fundamentos-de-autoria-03-procedures-e-apis
+titulo: Procedures E APIs
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 02-transactions-e-bc.md
-  - 04-data-providers-sdts-e-telas.md
-  - ../v08-trilha-k2btools/01-k2b-authoring.md
 tags:
-  - procedure
-  - api
-  - generic-gx
+  - portal
+  - generic
+  - capitulo
+  - v07-fundamentos-de-autoria
 ---
 
-# Procedures e APIs
+# Procedures E APIs
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-`Procedure` resolve calculo, batch, regra de negocio e orquestracao. `API` e um contrato de exposicao; em GeneXus ela costuma se apoiar em `Procedure`, `BC`, `SDT` e regras de seguranca.
+## Quando consultar
 
-## Receita de criacao
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-1. Defina se a rotina e batch, regra, facade de API ou integracao.
-2. Isole entrada e saida com variaveis/SDTs antes de pensar em UI.
-3. Use `BC` quando a API precisar persistir com validacao padrao.
-4. Prenda seguranca e contexto fora da regra central sempre que possivel.
+## Perguntas que este capitulo ajuda a responder
 
-## Quando usar / quando nao usar
-
-- Use `Procedure` para processos fechados e reutilizaveis.
-- Use `API` quando houver contrato externo, serializacao e versionamento.
-- Nao confunda `Procedure` de pattern com regra de negocio autoral.
-
-## Exemplares reais do ExternalProject e ExternalProject
-
-- `ExternalProject`: `prAPIClienteEmpresaCRUD`, `APIAtulizaClienteEmpresas`.
-- `ExternalProject`: `WhatsAppAPI`, `FaleConoscoAPI`.
-
-## Leitura cruzada com fontes externas
-
-- GeneXus oficial define a categoria `Procedure`.
-- As trilhas `k2b` e `wwp` podem chamar essas rotinas, mas nao substituem a arquitetura da `Procedure`.
-
-## Riscos e limites
-
-- APIs coladas em objetos de tela ficam dificeis de testar.
-- Procedures que conhecem demais o pattern viram codigo fragil a regeneracao.
-
-## Uso pratico
-
-- Se o nome comeca com `pr` ou termina com `API`, valide aqui primeiro qual o papel real do objeto.
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

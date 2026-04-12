@@ -1,65 +1,36 @@
 ---
-id: v07-data-providers-sdts-e-telas
-titulo: Data Providers, SDTs e telas
-data_referencia: 2026-04-08
-snapshot: ExternalProject + ExternalProject
-escopo: escolha entre carga, contrato de dados e superficie de tela
+id: v07-fundamentos-de-autoria-04-data-providers-sdts-e-telas
+titulo: Data Providers SDTs E Telas
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
-  - k2btools
-  - workwithplus
+  - gam
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 03-procedures-e-apis.md
-  - ../v08-trilha-k2btools/01-k2b-authoring.md
-  - ../v09-trilha-workwithplus/02-wwp-prompts-e-dynamic-forms.md
 tags:
-  - data-provider
-  - sdt
-  - tela
-  - generic-gx
+  - portal
+  - generic
+  - capitulo
+  - v07-fundamentos-de-autoria
 ---
 
-# Data Providers, SDTs e telas
+# Data Providers SDTs E Telas
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-Use `Data Provider` para montar estrutura de dados e cargas. Use `SDT` para contrato interno/externo. Use tela apenas quando houver interacao humana real; e so depois escolha se a superficie sera `k2b`, `wwp` ou custom.
+## Quando consultar
 
-## Receita de criacao
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-1. Pergunte se a necessidade e dados, interacao ou ambos.
-2. Se for dados estruturados, comece por `SDT` + `Data Provider`.
-3. Se for tela, defina antes se a base e neutra, `k2b` ou `wwp`.
+## Perguntas que este capitulo ajuda a responder
 
-## Quando usar / quando nao usar
-
-- `Data Provider`: carga, serializacao, estrutura composta.
-- `SDT`: contrato e desacoplamento.
-- Tela custom: quando o fluxo nao cabe em pattern.
-- Tela com pattern: quando produtividade e consistencia sao prioridade e a trilha do stack esta confirmada.
-
-## Exemplares reais do ExternalProject e ExternalProject
-
-- `ExternalProject`: `GenericLoadRoutine` como referencia de carga orientada a estrutura.
-- `ExternalProject`: `WorkWithPlus.DynamicForms.*`, `PessoaWW`, `SolicitacaoServicoWW`.
-
-## Leitura cruzada com fontes externas
-
-- GeneXus oficial sobre `Data Provider property`.
-- WorkWithPlus documenta `Filter Prompt` e `Working without base table`.
-- K2B entra como pattern de superficie, nao como substituto do `Data Provider`.
-
-## Riscos e limites
-
-- Misturar carga, regra e UI no mesmo objeto piora a reutilizacao.
-- Em `wwp`, `DynamicForms` tem semantica propria e precisa ficar na trilha correta.
-
-## Uso pratico
-
-- Se a duvida for entre `GenericLoadRoutine`, `Data Provider` e uma tela de administracao, comece separando dado de interacao.
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

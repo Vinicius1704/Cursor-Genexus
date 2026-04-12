@@ -1,64 +1,36 @@
 ---
-id: v07-validacao-build-e-gxtest
-titulo: Validacao, build e GXtest
-data_referencia: 2026-04-08
-snapshot: instalacoes locais K2B e WWP
-escopo: criterio minimo de confiabilidade executavel para autoria
+id: v07-fundamentos-de-autoria-05-validacao-build-e-gxtest
+titulo: Validacao Build E GXtest
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
+  - gam
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-confianca_maxima: sinal forte
+confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 01-stack-selector-e-perfis.md
-  - ../v08-trilha-k2btools/README.md
-  - ../v09-trilha-workwithplus/README.md
 tags:
-  - validacao
-  - gxtest
-  - laboratorio
-  - generic-gx
+  - portal
+  - generic
+  - capitulo
+  - v07-fundamentos-de-autoria
 ---
 
-# Validacao, build e GXtest
+# Validacao Build E GXtest
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-O projeto considera confiavel apenas o aprendizado que deixa rastro verificavel. Em autoria GeneXus isso significa, no minimo, declarar a instalacao correta, o laboratorio correto e o metodo de validacao.
+## Quando consultar
 
-## Receita de validacao
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-1. Confirme a instalacao com `python utilitarios/verificar_perfis_genexus.py --json`.
-2. Registre o stack do laboratorio.
-3. Escolha um criterio objetivo:
-   - abertura/geracao no laboratorio correto
-   - validacao por smoke check
-   - teste com `GXtest` quando couber
-4. Nunca valide `k2b` na instalacao `wwp`, nem o contrario.
+## Perguntas que este capitulo ajuda a responder
 
-## Quando usar / quando nao usar
-
-- Use sempre antes de declarar que um fluxo de autoria esta pronto.
-- Nao use validacao de um stack para justificar receita do outro.
-
-## Exemplares reais do ExternalProject e ExternalProject
-
-- `ExternalProject` referencia a instalacao `Genexus U14 K2B Tools`.
-- `ExternalProject` referencia `GeneXus18`.
-
-## Leitura cruzada com fontes externas
-
-- `GXtest` e um apoio de automacao, nao substituto de criterio arquitetural.
-- A documentacao oficial de GeneXus continua sendo a base normativa do que testar.
-
-## Riscos e limites
-
-- Nem todo fluxo de GeneXus e automatizavel por CLI pura.
-- Quando isso acontecer, o projeto exige checklist manual fechado e evidencias locais.
-
-## Uso pratico
-
-- Use este capitulo como gate final antes de publicar uma receita nova na academia.
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

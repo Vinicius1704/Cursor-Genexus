@@ -1,66 +1,62 @@
 ---
 name: genexus-screen-authoring
-description: Use when the request is about GeneXus screens, web panels, work with surfaces, prompts, or deciding between a custom screen and a pattern-owned UI.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus screen authoring.
 id: genexus-screen-authoring
-titulo: GeneXus Screen Authoring
+titulo: Genexus Screen Authoring
 stack_profile: generic
 skill_type: authoring
 kb_scope: generic
 frameworks:
   - genexus
-  - k2btools
-  - workwithplus
+  - gam
 fontes_principais:
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/04-data-providers-sdts-e-telas.md
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/README.md
-  - ../../documentacao/portal-genexus/v09-trilha-workwithplus/README.md
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-stack-selector/SKILL.md
-  - ../genexus-k2b-authoring/SKILL.md
-  - ../genexus-wwp-authoring/SKILL.md
 maturidade: operational
 tags:
-  - screen
-  - web-panel
-  - ui
+  - genexus
   - generic
+  - genexus-screen-authoring
 ---
 
-# GeneXus Screen Authoring
+# Genexus Screen Authoring
 
 ## Purpose
 
-Clarify whether a requested surface should stay a generic GeneXus screen or be routed into a stack-owned pattern surface.
+Fornecer orientacao operacional generica para o tema `genexus-screen-authoring` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the request is about screens, prompts, web panels, work with surfaces, or the tradeoff between custom UI and pattern-owned UI.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/04-data-providers-sdts-e-telas.md`
-- `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
-- `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Decide whether the surface is custom, K2B-owned, or WWP-owned.
-2. Keep the generic explanation limited to GeneXus screen semantics.
-3. Route to the stack-specific skill as soon as the owning pattern is known.
-4. State what part of the screen is custom versus generated.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Never mix K2B and WWP screen patterns in the same answer.
-- Do not stay generic longer than needed once the stack is proven.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Screen ownership recommendation
-- Safe customization boundary
-- Next stack-specific handoff when needed
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-k2b-authoring` for K2B surfaces.
-- Route to `genexus-wwp-authoring` or `genexus-wwp-prompts-and-dynamic-forms` for WWP surfaces.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dual-stack authoring helpers for GeneXus, K2BTools, and WorkWithPlus."""
+"""Generic authoring helpers for GeneXus, K2BTools, and WorkWithPlus."""
 
 from __future__ import annotations
 
@@ -9,41 +9,17 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .front_matter import parse_front_matter_file
-    from .genexus_kb_readonly import (
-        ensure_kb_directory,
-        inspect_kb,
-        parse_navigation_index,
-        read_text_file,
-        resolve_kb_target,
-        validate_safe_output_path,
-        write_output_file,
-    )
-    from .workspace_contracts import export_workspace_catalog, validate_workspace_output_path as validate_contract_output_path
+    from .genexus_kb_readonly import ensure_kb_directory, inspect_kb, parse_navigation_index, write_output_file
+    from .workspace_contracts import export_workspace_catalog, validate_workspace_output_path
 except ImportError:
-    from front_matter import parse_front_matter_file
-    from genexus_kb_readonly import (
-        ensure_kb_directory,
-        inspect_kb,
-        parse_navigation_index,
-        read_text_file,
-        resolve_kb_target,
-        validate_safe_output_path,
-        write_output_file,
-    )
-    from workspace_contracts import export_workspace_catalog, validate_workspace_output_path as validate_contract_output_path
+    from genexus_kb_readonly import ensure_kb_directory, inspect_kb, parse_navigation_index, write_output_file
+    from workspace_contracts import export_workspace_catalog, validate_workspace_output_path
 
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
-PORTAL_ROOT = WORKSPACE_ROOT / "documentacao" / "portal-genexus"
-SKILLS_ROOT = WORKSPACE_ROOT / "habilidades-em-preparacao"
 K2B_INSTALL_PATH = Path(r"C:\Program Files (x86)\Genexus U14 K2B Tools")
 WWP_INSTALL_PATH = Path(r"C:\Program Files (x86)\GeneXus\GeneXus18")
 STACK_CHOICES = ("generic", "k2b", "wwp")
-WORKSPACE_OUTPUT_ROOTS = (
-    WORKSPACE_ROOT / "documentacao" / "analises",
-    WORKSPACE_ROOT / "artefatos" / "relatorios",
-)
 
 TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
     "generic": [
@@ -55,62 +31,39 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
                 "https://wiki.genexus.com/commwiki/wiki?8546%2CFunctions+in+Transactions=",
             ],
             "vendor_practice_sources": [],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [],
-            "validation_mode": "kb+lab",
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab",
             "status": "strong_signal",
         },
         {
             "topic_id": "procedure-and-api",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?28213,Procedures+Category",
-            ],
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?28213,Procedures+Category"],
             "vendor_practice_sources": [],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [],
-            "validation_mode": "kb+lab",
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab",
             "status": "strong_signal",
         },
         {
             "topic_id": "data-provider-and-sdt",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?56081%2CData+Provider+property+in+Attributes%2FVariables=",
-            ],
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?56081%2CData+Provider+property+in+Attributes%2FVariables="],
             "vendor_practice_sources": [],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [],
-            "validation_mode": "kb+lab",
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab",
             "status": "strong_signal",
         },
         {
             "topic_id": "screen-authoring",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?15974,Web+Panel+object",
-            ],
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?15974,Web+Panel+object"],
             "vendor_practice_sources": [],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [],
-            "validation_mode": "kb+manual-checklist",
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "manual-checklist",
             "status": "strong_signal",
         },
         {
             "topic_id": "validation-and-gxtest",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?46652,GXtest+Category",
-            ],
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?46652,GXtest+Category"],
             "vendor_practice_sources": [],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [],
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
             "validation_mode": "lab+gxtest",
             "status": "weak_signal",
         },
@@ -118,100 +71,50 @@ TOPIC_LIBRARY: dict[str, list[dict[str, Any]]] = {
     "k2b": [
         {
             "topic_id": "k2b-pattern-lifecycle",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?8546%2CFunctions+in+Transactions=",
-            ],
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?8546%2CFunctions+in+Transactions="],
             "vendor_practice_sources": [
                 "https://wiki.k2btools.com/k2btools/wiki?21467%2CK2BTools+patterns=",
-                "https://wiki.k2btools.com/k2btools/wiki?20836%2CShow+Preview+action+in+K2BTools+patterns=",
+                "https://wiki.k2btools.com/k2btools/wiki?22151%2CCreating+an+Entity+Services+instance=",
             ],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [
-                "ExternalProject: K2BFSG.FastStartGAMMenu",
-                "ExternalProject: WWPedido",
-            ],
-            "validation_mode": "kb+lab-k2b",
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab-k2b",
             "status": "confirmed",
         },
         {
             "topic_id": "k2b-menu-and-security",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?16288,GAM+-+Applications+Registration+option=",
-            ],
-            "vendor_practice_sources": [
-                "https://wiki.k2btools.com/k2btools/wiki?22151%2CCreating+an+Entity+Services+instance=",
-            ],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [
-                "ExternalProject: K2BListAllMenusInitializations",
-                "ExternalProject: K2BListAllStaticMenus",
-                "ExternalProject: K2BFSG.FastStartGAMMenu",
-            ],
-            "validation_mode": "kb+lab-k2b",
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?16288,GAM+-+Applications+Registration+option="],
+            "vendor_practice_sources": ["https://wiki.k2btools.com/k2btools/wiki?20750%2CHow+to+show+the+menu+in+your+application="],
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab-k2b",
             "status": "confirmed",
         },
     ],
     "wwp": [
         {
             "topic_id": "wwp-screen-authoring",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?15974,Web+Panel+object",
-            ],
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?15974,Web+Panel+object"],
             "vendor_practice_sources": [
                 "https://docs.workwithplus.com/web",
                 "https://docs.workwithplus.com/com.wiki.wiki?646%2C%2C=",
-                "https://docs.workwithplus.com/com.wiki.wiki?759%2CWorking+without+base+table%2C=",
             ],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [
-                "ExternalProject: PessoaWW",
-                "ExternalProject: SolicitacaoServicoWW",
-                "ExternalProject: WWPBaseObjects.LoadMenu_GAMMenu",
-            ],
-            "validation_mode": "kb+lab-wwp",
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab-wwp",
             "status": "confirmed",
         },
         {
             "topic_id": "wwp-dynamic-forms",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?56081%2CData+Provider+property+in+Attributes%2FVariables=",
-            ],
-            "vendor_practice_sources": [
-                "https://docs.workwithplus.com/web",
-            ],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [
-                "ExternalProject: WorkWithPlus.DynamicForms.WWP_FormWW",
-                "ExternalProject: WorkWithPlus.DynamicForms.WWP_DF_Wizard_WC",
-            ],
-            "validation_mode": "kb+lab-wwp",
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?56081%2CData+Provider+property+in+Attributes%2FVariables="],
+            "vendor_practice_sources": ["https://docs.workwithplus.com/web"],
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab-wwp",
             "status": "confirmed",
         },
         {
             "topic_id": "wwp-gam-integration",
-            "official_sources": [
-                "https://wiki.genexus.com/commwiki/wiki?16288,GAM+-+Applications+Registration+option=",
-            ],
-            "vendor_practice_sources": [
-                "https://docs.workwithplus.com/wiki?60%2CToc%3AGAM+%2B+WorkWithPlus%2C=",
-            ],
-            "community_sources": [
-                "https://stackoverflow.com/tags/genexus",
-            ],
-            "kb_evidence": [
-                "ExternalProject: GAMWWUsers",
-                "ExternalProject: GAMWWRoles",
-                "ExternalProject: WWPBaseObjects.LoadMenu_GAMMenu",
-            ],
-            "validation_mode": "kb+lab-wwp",
+            "official_sources": ["https://wiki.genexus.com/commwiki/wiki?16288,GAM+-+Applications+Registration+option="],
+            "vendor_practice_sources": ["https://docs.workwithplus.com/wiki?60%2CToc%3AGAM+%2B+WorkWithPlus%2C="],
+            "community_sources": ["https://stackoverflow.com/tags/genexus"],
+            "validation_mode": "lab-wwp",
             "status": "confirmed",
         },
     ],
@@ -254,11 +157,7 @@ def inspect_installation(installation_path: Path, stack_profile: str) -> dict[st
     }
 
 
-def detect_installation_profiles(
-    *,
-    k2b_path: Path | None = None,
-    wwp_path: Path | None = None,
-) -> dict[str, Any]:
+def detect_installation_profiles(*, k2b_path: Path | None = None, wwp_path: Path | None = None) -> dict[str, Any]:
     k2b = k2b_path or K2B_INSTALL_PATH
     wwp = wwp_path or WWP_INSTALL_PATH
     k2b_installation = inspect_installation(k2b, "k2b")
@@ -283,10 +182,6 @@ def detect_installation_profiles(
         "ready_profiles": ready_profiles,
         "warnings": warnings,
     }
-
-
-def validate_workspace_output_path(output_path: Path) -> Path:
-    return validate_contract_output_path(output_path)
 
 
 def infer_kb_stack_profile(report: dict[str, Any]) -> str:
@@ -326,7 +221,7 @@ def object_kind_from_name(name: str) -> str:
         return "procedure"
     if lower_name.startswith("wp") or lower_name.startswith("wc"):
         return "screen"
-    if lower_name.endswith("ww") or "wwexport" in lower_name or "exportreport" in lower_name:
+    if lower_name.endswith("ww") or lower_name.startswith("ww") or "export" in lower_name or "report" in lower_name:
         return "work_with"
     if "loaddvcombo" in lower_name:
         return "support"
@@ -349,7 +244,7 @@ def pattern_role_from_entry(entry: dict[str, Any]) -> str:
     name = entry["name"].lower()
     if "menu" in name or "gammenu" in name:
         return "menu-security"
-    if "dynamicforms" in name or "wwp_df_" in name or "wwp_form" in name:
+    if "dynamicforms" in name or "form" in name:
         return "dynamic-form"
     if "masterpage" in name:
         return "master-page"
@@ -364,96 +259,87 @@ def pattern_role_from_entry(entry: dict[str, Any]) -> str:
     return "business-surface"
 
 
-def entry_to_exemplar(entry: dict[str, Any], *, confidence: str = "confirmed") -> dict[str, Any]:
+def entry_to_exemplar(entry: dict[str, Any]) -> dict[str, Any]:
     return {
         "name": entry["name"],
         "object_kind": object_kind_from_name(entry["name"]),
         "framework": framework_from_entry(entry),
         "pattern_role": pattern_role_from_entry(entry),
-        "evidence": [
-            {
-                "source": "nav_objs.xml",
-                "value": entry["navigation_path"],
-            }
-        ],
-        "confidence": confidence,
+        "evidence": [{"source": "nav_objs.xml", "value": entry["navigation_path"]}],
+        "confidence": "confirmed",
     }
 
 
-def unique_exemplars(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def unique_entries(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     seen: set[str] = set()
     result: list[dict[str, Any]] = []
     for entry in entries:
         if entry["name"] in seen:
             continue
         seen.add(entry["name"])
-        result.append(entry_to_exemplar(entry))
+        result.append(entry)
     return result
 
 
-def curated_match(entries: list[dict[str, Any]], *candidates: str) -> list[dict[str, Any]]:
-    result: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    lowered_candidates = [candidate.lower() for candidate in candidates]
-    for candidate in lowered_candidates:
-        is_prefix = candidate.endswith("*")
-        prefix = candidate[:-1] if is_prefix else candidate
-        for entry in entries:
-            lower_name = entry["name"].lower()
-            if is_prefix and not lower_name.startswith(prefix):
-                continue
-            if not is_prefix and lower_name != candidate:
-                continue
-            if entry["name"] in seen:
-                continue
-            seen.add(entry["name"])
-            result.append(entry)
-    return result
+def entry_rank(entry: dict[str, Any], stack_profile: str) -> tuple[int, str]:
+    name = entry["name"].lower()
+    framework = framework_from_entry(entry)
+    object_kind = object_kind_from_name(entry["name"])
+
+    if stack_profile == "k2b":
+        if framework == "k2btools" and object_kind == "pattern":
+            return (0, entry["name"])
+        if object_kind == "work_with":
+            return (1, entry["name"])
+        if object_kind in {"procedure", "api"}:
+            return (2, entry["name"])
+        return (3, entry["name"])
+
+    if stack_profile == "wwp":
+        if framework == "workwithplus" and object_kind == "pattern":
+            return (0, entry["name"])
+        if object_kind == "work_with":
+            return (1, entry["name"])
+        if framework == "gam":
+            return (2, entry["name"])
+        return (3, entry["name"])
+
+    if object_kind in {"transaction_or_panel", "business_component"}:
+        return (0, entry["name"])
+    if object_kind in {"procedure", "api", "screen"}:
+        return (1, entry["name"])
+    return (2, entry["name"])
+
+
+def collect_candidate_entries(entries: list[dict[str, Any]], stack_profile: str) -> list[dict[str, Any]]:
+    filtered: list[dict[str, Any]] = []
+    for entry in entries:
+        framework = framework_from_entry(entry)
+        if stack_profile == "k2b" and framework not in {"k2btools", "gam", "genexus", "workwithplus"}:
+            continue
+        if stack_profile == "wwp" and framework not in {"workwithplus", "gam", "genexus"}:
+            continue
+        filtered.append(entry)
+
+    ranked = sorted(unique_entries(filtered), key=lambda entry: entry_rank(entry, stack_profile))
+    return ranked[:12]
 
 
 def training_routes_for_stack(stack_profile: str, exemplar_names: list[str]) -> list[dict[str, Any]]:
     if stack_profile == "k2b":
         return [
-            {
-                "route_id": "k2b-menu-security",
-                "title": "Menus, seguranca e GAM com K2B",
-                "entry_objects": [name for name in exemplar_names if "menu" in name.lower() or "gam" in name.lower()],
-            },
-            {
-                "route_id": "k2b-authoring-hybrid-workwith",
-                "title": "Objetos de negocio expostos por WW e export/report",
-                "entry_objects": [name for name in exemplar_names if "ww" in name.lower()],
-            },
-            {
-                "route_id": "k2b-procedure-api",
-                "title": "Procedures e APIs ancoradas na KB",
-                "entry_objects": [name for name in exemplar_names if name.lower().startswith("pr") or "api" in name.lower()],
-            },
+            {"route_id": "k2b-pattern-authoring", "title": "Patterns, Entity Services e TrnForm", "entry_objects": exemplar_names[:4]},
+            {"route_id": "k2b-menu-security", "title": "Menu, seguranca e GAM", "entry_objects": exemplar_names[:4]},
+            {"route_id": "k2b-validation", "title": "Validacao, build e segregacao", "entry_objects": exemplar_names[:4]},
         ]
     if stack_profile == "wwp":
         return [
-            {
-                "route_id": "wwp-dynamic-forms",
-                "title": "Dynamic Forms e formularios de negocio",
-                "entry_objects": [name for name in exemplar_names if "dynamicforms" in name.lower() or "form" in name.lower()],
-            },
-            {
-                "route_id": "wwp-masterpage-menu-gam",
-                "title": "Master pages, menu GAM e superficie WWPBaseObjects",
-                "entry_objects": [name for name in exemplar_names if "menu" in name.lower() or "gam" in name.lower()],
-            },
-            {
-                "route_id": "wwp-workwith-custom",
-                "title": "Work With customizados sobre objetos de negocio",
-                "entry_objects": [name for name in exemplar_names if name.lower().endswith("ww")],
-            },
+            {"route_id": "wwp-authoring", "title": "Work Withs, base objects e superficie de UI", "entry_objects": exemplar_names[:4]},
+            {"route_id": "wwp-dynamic-forms", "title": "Dynamic Forms, prompts e UX dinamica", "entry_objects": exemplar_names[:4]},
+            {"route_id": "wwp-validation", "title": "Validacao, build e segregacao", "entry_objects": exemplar_names[:4]},
         ]
     return [
-        {
-            "route_id": "generic-object-selection",
-            "title": "Escolha entre Transaction, Procedure, Data Provider, SDT e API",
-            "entry_objects": exemplar_names[:6],
-        }
+        {"route_id": "generic-selection", "title": "Escolha entre Transaction, Procedure, Data Provider, SDT e API", "entry_objects": exemplar_names[:6]},
     ]
 
 
@@ -465,8 +351,6 @@ def summarize_object_families(candidate_exemplars: list[dict[str, Any]]) -> dict
         bucket["count"] += 1
         if len(bucket["examples"]) < 5:
             bucket["examples"].append(exemplar["name"])
-    if "pattern" not in summary:
-        summary["pattern"] = {"count": 0, "examples": []}
     return summary
 
 
@@ -481,55 +365,6 @@ def build_pattern_signals(report: dict[str, Any], stack_profile: str) -> dict[st
     }
 
 
-def collect_candidate_entries(entries: list[dict[str, Any]], stack_profile: str) -> list[dict[str, Any]]:
-    if stack_profile == "k2b":
-        prioritized = curated_match(
-            entries,
-            "K2BFSG.FastStartGAMMenu",
-            "K2BListAllMenusInitializations",
-            "K2BListAllStaticMenus",
-            "WWPedido",
-            "ExportWWPedido",
-            "ReportWWPedido",
-            "prAPIClienteEmpresaCRUD",
-            "APIAtulizaClienteEmpresas",
-        )
-    elif stack_profile == "wwp":
-        prioritized = curated_match(
-            entries,
-            "PessoaWW",
-            "SolicitacaoServicoWW",
-            "WWPBaseObjects.LoadMenu_GAMMenu",
-            "WWPBaseObjects.WorkWithPlusMasterPage",
-            "WorkWithPlus.DynamicForms.WWP_FormWW",
-            "WorkWithPlus.DynamicForms.WWP_DF_Wizard_WC",
-            "GAMWWUsers",
-            "GAMWWRoles",
-            "GAMWWAppMenus",
-            "GAMWWAppMenuOptions",
-        )
-    else:
-        prioritized = curated_match(
-            entries,
-            "Pessoa",
-            "Pessoa_BC",
-            "SolicitacaoServico",
-            "SolicitacaoServico_BC",
-            "WWPedido",
-            "prAPIClienteEmpresaCRUD",
-            "WhatsAppAPI",
-        )
-
-    if prioritized:
-        return prioritized
-
-    fallback: list[dict[str, Any]] = []
-    for entry in entries:
-        if object_kind_from_name(entry["name"]) in {"business_component", "api", "procedure", "screen", "work_with", "pattern"}:
-            fallback.append(entry)
-    return fallback[:12]
-
-
 def catalog_authoring_objects(kb_dir: Path, stack_profile: str, *, display_kb_directory: str | None = None) -> dict[str, Any]:
     normalized_stack = normalize_stack_profile(stack_profile)
     kb_dir = ensure_kb_directory(kb_dir)
@@ -537,22 +372,18 @@ def catalog_authoring_objects(kb_dir: Path, stack_profile: str, *, display_kb_di
     validate_stack_compatibility(report, normalized_stack)
     navigation_entries = parse_navigation_index(kb_dir, warnings=[])
     candidate_entries = collect_candidate_entries(navigation_entries, normalized_stack)
-    candidate_exemplars = unique_exemplars(candidate_entries)
+    candidate_exemplars = [entry_to_exemplar(entry) for entry in candidate_entries]
     exemplar_names = [item["name"] for item in candidate_exemplars]
 
-    warnings = list(report["warnings"])
-    if normalized_stack == "k2b" and "GenericLoadRoutine" not in exemplar_names:
-        warnings.append("GenericLoadRoutine nao apareceu em nav_objs.xml; use o dossie do projeto como evidencia complementar.")
-
     return {
-        "kb_directory": display_kb_directory or str(kb_dir),
+        "kb_directory": display_kb_directory or str(kb_dir.resolve()),
         "stack_profile": normalized_stack,
         "genexus_version": report["genexus_version"],
         "candidate_exemplars": candidate_exemplars,
         "object_families": summarize_object_families(candidate_exemplars),
         "pattern_signals": build_pattern_signals(report, normalized_stack),
         "training_routes": training_routes_for_stack(normalized_stack, exemplar_names),
-        "warnings": warnings,
+        "warnings": list(report["warnings"]),
     }
 
 
@@ -568,29 +399,16 @@ def build_confidence_matrix(stack_profile: str) -> dict[str, Any]:
     missing_evidence: list[str] = []
     gap_details: list[dict[str, str]] = []
     for topic in topics:
-        if topic["validation_mode"] not in {"lab+gxtest", "kb+lab"}:
-            continue
         if topic["status"] == "confirmed":
             continue
-
         topic_id = str(topic["topic_id"])
         missing_evidence.append(topic_id)
-        if topic["validation_mode"] == "kb+lab":
-            gap_details.append(
-                {
-                    "topic_id": topic_id,
-                    "motivo": "a KB e a base oficial sustentam o tema, mas ainda falta uma prova de laboratorio controlada para elevar a cobertura",
-                    "evidencia_que_falta": "laboratorio reprodutivel com objeto exemplar e resultado validado",
-                    "criterio_de_saida": "registrar laboratorio concluido e promover o topico para confirmed",
-                }
-            )
-            continue
         gap_details.append(
             {
                 "topic_id": topic_id,
-                "motivo": "o tema depende de automacao de validacao mais forte do que a leitura estrutural da KB",
-                "evidencia_que_falta": "suite GXtest ou equivalente comprovando o fluxo de validacao",
-                "criterio_de_saida": "adicionar prova automatizada recorrente e promover o topico para confirmed",
+                "motivo": "a base documental e forte, mas a prova laboratorial recorrente ainda nao foi versionada",
+                "evidencia_que_falta": "laboratorio controlado com entrada sintetica e validacao automatizada",
+                "criterio_de_saida": "promover o topico para confirmed apos adicionar prova recorrente",
             }
         )
 
@@ -607,29 +425,6 @@ def build_confidence_matrix(stack_profile: str) -> dict[str, Any]:
         "gap_details": gap_details,
         "warnings": [],
     }
-
-def document_stack_profile(front_matter: dict[str, Any], default_profile: str = "generic") -> str:
-    stack_profile = str(front_matter.get("stack_profile", default_profile)).strip().lower()
-    if stack_profile not in STACK_CHOICES:
-        return default_profile
-    return stack_profile
-
-
-def should_include_record(record_stack: str, requested_stack: str) -> bool:
-    if requested_stack == "all":
-        return True
-    if requested_stack == "generic":
-        return record_stack == "generic"
-    return record_stack in {"generic", requested_stack}
-
-
-def kb_exemplar_list(front_matter: dict[str, Any]) -> list[str]:
-    raw_value = front_matter.get("kb_exemplar")
-    if raw_value is None:
-        return []
-    if isinstance(raw_value, list):
-        return [str(item) for item in raw_value]
-    return [str(raw_value)]
 
 
 def export_training_corpus_records(stack_profile: str) -> list[dict[str, Any]]:
@@ -712,30 +507,30 @@ def parse_catalog_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Catalog read-only GeneXus authoring exemplars by stack.")
     parser.add_argument("--kb-dir", required=True, help="Path to the GeneXus KB directory")
     parser.add_argument("--stack", required=True, choices=STACK_CHOICES, help="Target stack profile")
-    parser.add_argument("--json-out", help="Optional JSON output path inside documentacao/analises or artefatos/relatorios")
-    parser.add_argument("--md-out", help="Optional Markdown output path inside documentacao/analises or artefatos/relatorios")
+    parser.add_argument("--json-out", help="Optional JSON output path inside artefatos/temporarios")
+    parser.add_argument("--md-out", help="Optional Markdown output path inside artefatos/temporarios")
     return parser
 
 
 def parse_profiles_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Detect local GeneXus installation profiles for K2BTools and WorkWithPlus.")
     parser.add_argument("--json", action="store_true", help="Emit JSON instead of plain text")
-    parser.add_argument("--json-out", help="Optional JSON output path inside documentacao/analises or artefatos/relatorios")
+    parser.add_argument("--json-out", help="Optional JSON output path inside artefatos/temporarios")
     return parser
 
 
 def parse_matrix_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Build the confidence matrix for the dual GeneXus authoring portal.")
+    parser = argparse.ArgumentParser(description="Build the confidence matrix for the GeneXus authoring portal.")
     parser.add_argument("--stack", required=True, choices=STACK_CHOICES, help="Target stack profile")
-    parser.add_argument("--json-out", help="Optional JSON output path inside documentacao/analises or artefatos/relatorios")
-    parser.add_argument("--md-out", help="Optional Markdown output path inside documentacao/analises or artefatos/relatorios")
+    parser.add_argument("--json-out", help="Optional JSON output path inside artefatos/temporarios")
+    parser.add_argument("--md-out", help="Optional Markdown output path inside artefatos/temporarios")
     return parser
 
 
 def parse_corpus_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Export a RAG-ready corpus from the GeneXus portal, skills, and matrices.")
+    parser = argparse.ArgumentParser(description="Export a RAG-ready corpus from the GeneXus portal and skills.")
     parser.add_argument("--stack", required=True, choices=("all",) + STACK_CHOICES, help="Stack profile filter for the export")
-    parser.add_argument("--jsonl-out", help="Optional JSONL output path inside documentacao/analises or artefatos/relatorios")
+    parser.add_argument("--jsonl-out", help="Optional JSONL output path inside artefatos/temporarios")
     return parser
 
 
@@ -757,16 +552,12 @@ def profiles_main(argv: list[str] | None = None) -> int:
 def catalog_main(argv: list[str] | None = None) -> int:
     parser = parse_catalog_parser()
     args = parser.parse_args(argv)
-    kb_target = resolve_kb_target(Path(args.kb_dir))
-    payload = catalog_authoring_objects(
-        kb_target.actual_path,
-        args.stack,
-        display_kb_directory=kb_target.display_path,
-    )
+    kb_dir = Path(args.kb_dir).expanduser().resolve(strict=False)
+    payload = catalog_authoring_objects(kb_dir, args.stack, display_kb_directory=str(kb_dir))
     if args.json_out:
-        write_output_file(kb_target.actual_path, Path(args.json_out), json.dumps(payload, indent=2, ensure_ascii=True))
+        write_output_file(kb_dir, Path(args.json_out), json.dumps(payload, indent=2, ensure_ascii=True))
     if args.md_out:
-        write_output_file(kb_target.actual_path, Path(args.md_out), render_authoring_catalog_markdown(payload))
+        write_output_file(kb_dir, Path(args.md_out), render_authoring_catalog_markdown(payload))
     print(json.dumps(payload, indent=2, ensure_ascii=True))
     return 0
 

@@ -1,66 +1,62 @@
 ---
 name: genexus-validation-and-gxtest
-description: Use when a GeneXus answer needs a validation plan, lab setup, GXtest guidance, or an explicit confidence statement before being treated as reliable.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus validation and gxtest.
 id: genexus-validation-and-gxtest
-titulo: GeneXus Validation and GXtest
+titulo: Genexus Validation And GXtest
 stack_profile: generic
 skill_type: validation
 kb_scope: generic
 frameworks:
   - genexus
-  - k2btools
-  - workwithplus
+  - gam
 fontes_principais:
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/05-validacao-build-e-gxtest.md
-  - ../../documentacao/portal-genexus/v06-referencias-e-apendices/01-catalogo-fontes.md
-  - ../../utilitarios/verificar_perfis_genexus.py
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-stack-selector/SKILL.md
-  - ../genexus-k2b-authoring/SKILL.md
-  - ../genexus-wwp-authoring/SKILL.md
 maturidade: operational
 tags:
-  - validation
-  - gxtest
-  - lab
-  - confidence
+  - genexus
+  - generic
+  - genexus-validation-and-gxtest
 ---
 
-# GeneXus Validation and GXtest
+# Genexus Validation And GXtest
 
 ## Purpose
 
-Make every authoring answer carry an explicit lab, validation mode, and confidence statement instead of implied certainty.
+Fornecer orientacao operacional generica para o tema `genexus-validation-and-gxtest` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the answer needs verification guidance, lab setup, GXtest direction, or a concrete confidence level.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/05-validacao-build-e-gxtest.md`
-- `documentacao/portal-genexus/v06-referencias-e-apendices/01-catalogo-fontes.md`
-- `utilitarios/verificar_perfis_genexus.py`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Confirm the installation and lab for the selected stack.
-2. State the validation mode: KB evidence, lab smoke check, manual checklist, or GXtest.
-3. State the confidence level explicitly.
-4. Refuse to validate `k2b` work on the `wwp` installation or the reverse.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- No completion claim without a concrete validation mode.
-- No stack-agnostic lab instructions.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Validation path
-- Matching lab and installation
-- Confidence statement
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route back to the selected stack skill once the validation path is fixed.
-- Route to `genexus-stack-selector` if the stack is still ambiguous.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

@@ -1,71 +1,62 @@
 ---
 name: genexus-wwp-authoring
-description: Use when a GeneXus authoring request is explicitly in the WorkWithPlus stack and needs guidance for WWPBaseObjects, work with surfaces, or WorkWithPlus-driven UI.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus wwp authoring.
 id: genexus-wwp-authoring
-titulo: GeneXus WorkWithPlus Authoring
+titulo: Genexus WWP Authoring
 stack_profile: wwp
 skill_type: authoring
-kb_scope: externalproject
+kb_scope: wwp
 frameworks:
   - genexus
-  - gam
   - workwithplus
 fontes_principais:
   - ../../documentacao/portal-genexus/v09-trilha-workwithplus/README.md
-  - ../../documentacao/portal-genexus/v09-trilha-workwithplus/01-wwp-authoring.md
-  - ../../documentacao/analises/2026-04-08-externalproject-autoria-wwp.md
-  - ../../documentacao/analises/2026-04-08-matriz-confianca-wwp.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-stack-selector/SKILL.md
-  - ../externalproject-kb-adapter/SKILL.md
-  - ../genexus-wwp-prompts-and-dynamic-forms/SKILL.md
-  - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
+  - genexus
   - wwp
-  - authoring
-  - externalproject
-  - dynamic-forms
+  - genexus-wwp-authoring
 ---
 
-# GeneXus WorkWithPlus Authoring
+# Genexus WWP Authoring
 
 ## Purpose
 
-Provide WorkWithPlus-specific authoring guidance while keeping WWP infrastructure, business objects, and validation paths clearly separated.
+Fornecer orientacao operacional generica para o tema `genexus-wwp-authoring` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the stack is confirmed as `wwp` and the user needs practical authoring guidance for WorkWithPlus-owned surfaces.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `wwp`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
-- `documentacao/portal-genexus/v09-trilha-workwithplus/01-wwp-authoring.md`
-- `documentacao/analises/2026-04-08-externalproject-autoria-wwp.md`
-- `documentacao/analises/2026-04-08-matriz-confianca-wwp.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Confirm the stack is `wwp`.
-2. Distinguish custom business objects from `WWPBaseObjects` infrastructure.
-3. Use ExternalProject exemplars such as `PessoaWW` and `SolicitacaoServicoWW`.
-4. Tie the answer to the WWP installation and lab.
-5. State the confidence level and validation path.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Never mix K2B-specific menu or security objects into a WWP recipe.
-- Keep WorkWithPlus-specific guidance out of generic explanations unless the stack is confirmed.
-- Never reuse the K2B installation or Aries-based heuristics here.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- WWP-specific authoring recommendation
-- Infrastructure versus business boundary
-- WWP validation path
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-wwp-prompts-and-dynamic-forms` when prompts or Dynamic Forms become central.
-- Route to `genexus-validation-and-gxtest` before claiming the flow is verified.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

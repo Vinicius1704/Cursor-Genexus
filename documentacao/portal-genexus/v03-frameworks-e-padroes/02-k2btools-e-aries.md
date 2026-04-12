@@ -1,55 +1,36 @@
 ---
-id: v03-k2btools-aries
-titulo: K2BTools e Aries no ExternalProject
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: design system, menus, entity services e estrutura Aries
+id: v03-frameworks-e-padroes-02-k2btools-e-aries
+titulo: K2BTools E Aries
 tipo: capitulo
 stack_profile: generic
 frameworks:
-  - k2btools
+  - genexus
+  - gam
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 04-gerado-vs-customizado.md
 tags:
-  - k2btools
-  - aries
-  - menumodel
-  - entity-services
+  - portal
+  - generic
+  - capitulo
+  - v03-frameworks-e-padroes
 ---
 
-# K2BTools e Aries
+# K2BTools E Aries
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-O ExternalProject usa K2BTools como uma camada estrutural forte. O tema Aries, o menu vertical e os recursos de Entity Services e K2BMenu mostram que grande parte da experiencia visual e de navegacao nasce do framework, nao do projeto puro.
+## Quando consultar
 
-## Leitura cruzada com fontes oficiais
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-- Entity Services: `https://wiki.k2btools.com/k2btools/wiki?22151,Creating+an+Entity+Services+instance`
-- Aries samples: `https://wiki.k2btools.com/k2btools/wiki?22496,Aries+sample+applications`
-- Services builder: `https://wiki.k2btools.com/k2btools/servlet/wiki?22802,Services+builder+basic+concepts=`
+## Perguntas que este capitulo ajuda a responder
 
-## Fatos observaveis na KB
-
-- `K2BToolsStatus=Active`.
-- `Resources:K2BEntityServices==10.3`.
-- `Resources:K2BMenu=K2BMenuBasicObjects=16.0`.
-- `selectedThemeName=K2BTools.DesignSystems.Aries.Aries`.
-- `selectedMasterPageName=K2BTools.DesignSystems.Aries.MasterPage1_VerticalMenu`.
-- `K2BTools_Module_*` e `K2BTools_Theme_*` em `model.ini`.
-
-## Uso pratico
-
-Leia este capitulo quando a pergunta for sobre:
-
-- menu gerado ou atualizado por padrao
-- design system e master page
-- Entity Services e objetos gerados
-- notificacoes, comentarios e outros blocos K2B
-
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

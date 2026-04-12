@@ -1,9 +1,6 @@
 ---
-id: v08-k2b-menu-e-security
-titulo: Menu, seguranca e GAM com K2B
-data_referencia: 2026-04-08
-snapshot: ExternalProject
-escopo: menu, permissao e startup flow na trilha K2B
+id: v08-trilha-k2btools-02-k2b-menu-e-security
+titulo: K2B Menu E Security
 tipo: capitulo
 stack_profile: k2b
 frameworks:
@@ -11,49 +8,30 @@ frameworks:
   - gam
   - k2btools
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 01-k2b-authoring.md
-  - ../v05-casos-guiados/01-menu-permissoes.md
 tags:
+  - portal
   - k2b
-  - menu
-  - permissao
-  - gam
+  - capitulo
+  - v08-trilha-k2btools
 ---
 
-# Menu, seguranca e GAM com K2B
+# K2B Menu E Security
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar autoria e manutencao em stacks com K2BTools. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-Na trilha `k2b`, menu e seguranca devem ser lidos juntos. `K2BFSG.FastStartGAMMenu` e os objetos `K2BListAll*` formam a espinha de inicializacao e visibilidade, com `GAM` como backbone de acesso.
+## Quando consultar
 
-## Fatos observaveis
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-- `K2BFSG.FastStartGAMMenu`
-- `K2BListAllMenusInitializations`
-- `K2BListAllStaticMenus`
-- datastore `GAM` presente
+## Perguntas que este capitulo ajuda a responder
 
-## Inferencias e confianca
-
-- `confirmado`: o fluxo de menu do estudo de caso e k2b+gam.
-- `sinal forte`: qualquer alteracao de visibilidade precisa ser validada contra startup, permissoes e inicializacao.
-
-## Leitura cruzada com fontes externas
-
-- GAM applications registration.
-- Entity Services e patterns K2B relacionados a menu e infraestrutura.
-
-## Riscos e limites
-
-- Esconder item de menu nao implica bloquear URL.
-- Permissao em `GAM` sem acoplamento ao startup continua incompleta.
-
-## Uso pratico
-
-- Se o pedido for "entender menu/permissoes", use primeiro este capitulo.
-- Se o pedido for "criar" algo nessa area, mantenha a trilha presa ao laboratorio `k2b`.
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

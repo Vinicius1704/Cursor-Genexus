@@ -1,9 +1,6 @@
 ---
-id: v09-wwp-prompts-dynamic-forms
-titulo: Prompts, Dynamic Forms e menu GAM
-data_referencia: 2026-04-08
-snapshot: ExternalProject
-escopo: recursos especificos de WorkWithPlus na trilha WWP
+id: v09-trilha-workwithplus-02-wwp-prompts-e-dynamic-forms
+titulo: WWP Prompts E Dynamic Forms
 tipo: capitulo
 stack_profile: wwp
 frameworks:
@@ -11,57 +8,30 @@ frameworks:
   - gam
   - workwithplus
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-08-externalproject-autoria-wwp.md
-  - ../../analises/2026-04-08-externalproject-kb-authoring-dossie.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 01-wwp-authoring.md
-  - ../../analises/2026-04-08-externalproject-autoria-wwp.md
-  - ../../analises/2026-04-08-externalproject-kb-authoring-dossie.md
-  - ../v05-casos-guiados/01-menu-permissoes.md
 tags:
+  - portal
   - wwp
-  - prompt
-  - dynamic-forms
-  - gam
+  - capitulo
+  - v09-trilha-workwithplus
 ---
 
-# Prompts, Dynamic Forms e menu GAM
+# WWP Prompts E Dynamic Forms
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar autoria e manutencao em stacks com WorkWithPlus. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-Esta e a parte mais especifica da trilha `wwp`. `ExternalProject` traz um conjunto extenso de `WorkWithPlus.DynamicForms.*`, prompts e menu GAM carregado por `WWPBaseObjects.LoadMenu_GAMMenu`.
+## Quando consultar
 
-## Fatos observaveis
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-- `WorkWithPlus.DynamicForms.WWP_FormWW`
-- `WorkWithPlus.DynamicForms.WWP_DF_Wizard_WC`
-- `WorkWithPlus.DynamicForms.WWP_DF_LoadFormDefinition`
-- `WWPBaseObjects.LoadMenu_GAMMenu`
-- `GAMWWUsers`, `GAMWWRoles`, `GAMWWAppMenus`
+## Perguntas que este capitulo ajuda a responder
 
-## Inferencias e confianca
-
-- `confirmado`: Dynamic Forms e menu GAM fazem parte da trilha `wwp` do estudo de caso.
-- `sinal forte`: prompts, filtros e master pages devem ser pensados junto com a infraestrutura WWP.
-
-## Leitura cruzada com fontes externas
-
-- WorkWithPlus docs para `Filter Prompt`.
-- WorkWithPlus for Web para fluxo de setup e produtividade.
-
-## Leitura cruzada com evidencia local
-
-- `2026-04-08-externalproject-autoria-wwp.md`
-- `2026-04-08-externalproject-kb-authoring-dossie.md`
-
-## Riscos e limites
-
-- Dynamic Forms traz infraestrutura propria; nao deve ser explicado com semantica `k2b`.
-- `GAMWW*` e `LoadMenu_GAMMenu` formam um ecossistema proprio de menu e seguranca.
-
-## Uso pratico
-
-- Se a tarefa mencionar `Prompt`, `Dynamic Forms`, `WWPBaseObjects` ou `GAMWW*`, este e o primeiro capitulo da trilha.
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

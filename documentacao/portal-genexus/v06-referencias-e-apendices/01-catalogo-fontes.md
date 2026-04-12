@@ -1,31 +1,22 @@
 ---
-id: portal-genexus-v06-01
-titulo: Catalogo de Fontes
-data_referencia: 2026-04-08
-snapshot: ExternalProject
-escopo: catalogo padronizado de fontes e camada de confianca
-tipo: apendice
+id: v06-referencias-e-apendices-01-catalogo-fontes
+titulo: Catalogo de fontes oficiais
+tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../referencias/corpus-docs-oficiais-manifest.json
-  - "https://wiki.genexus.com/commwiki/wiki?6775,Tools+-+Options+-+Knowledge+Base="
-  - "https://wiki.genexus.com/commwiki/wiki?18685,Managing+GAM+Repositories+and+GAM+Applications+in+GX+development+time="
-  - "https://wiki.k2btools.com/k2btools/wiki?21267,Creating+application+menus+using+the+GAM+integration+module="
 confianca_maxima: confirmado
 relacionados:
-  - 02-glossario.md
-  - 04-heuristicas.md
+  - README.md
 tags:
-  - fontes
-  - catalogo
-  - oficial
-  - comunidade
+  - portal
+  - generic
+  - capitulo
+  - v06-referencias-e-apendices
 ---
 
 # Catalogo de Fontes
@@ -103,4 +94,3 @@ O JSON regeneravel sai de `python utilitarios/ingestar_docs_oficiais.py --json`,
 
 - Antes de citar uma fonte externa, confira neste catalogo em que camada ela entra.
 - Se uma conclusao depender apenas de comunidade, marque a leitura como apoio contextual, nao como prova central.
-

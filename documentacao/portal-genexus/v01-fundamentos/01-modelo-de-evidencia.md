@@ -1,68 +1,36 @@
 ---
-id: v01-modelo-de-evidencia
-titulo: Modelo de evidencia para estudo read-only da KB
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: classificacao de evidencias e niveis de confianca
+id: v01-fundamentos-01-modelo-de-evidencia
+titulo: Modelo De Evidencia
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
-  - ../../guias/genexus-kb-readonly-playbook.md
+  - README.md
+  - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 02-leitura-dos-arquivos-base.md
 tags:
-  - evidencia
-  - confianca
-  - confirmado
-  - sinal-forte
+  - portal
+  - generic
+  - capitulo
+  - v01-fundamentos
 ---
 
-# Modelo de evidencia
+# Modelo De Evidencia
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-O portal separa o que foi visto na KB do que foi inferido a partir de padroes GeneXus, K2BTools e WorkWithPlus. Isso evita a armadilha comum de transformar um sinal forte em certeza operacional.
+## Quando consultar
 
-O criterio central e: se a fonte local confirma, o texto chama de `confirmado`; se a fonte local sugere e a documentacao externa reforca, o texto chama de `sinal forte`; se o sinal existe mas ainda e fraco, o texto nao fecha conclusao.
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-## Fatos observaveis
+## Perguntas que este capitulo ajuda a responder
 
-- `model.ini` revela configuracao da KB, recursos e varias preferencias do ambiente.
-- `nav_objs.xml` mostra nomes de navegacao e a superficie mais acessivel para triagem rapida.
-- `iar_objs.xml` ajuda a cruzar a leitura quando a navegacao nao basta.
-- `knowledgebase.connection` confirma como a KB se conecta ao ambiente e ao data store.
-- `UserControls` e `CSSLibraries` indicam extensoes e suporte visual.
-
-## Regras de classificacao
-
-| Nivel | Quando usar | Exemplo |
-| --- | --- | --- |
-| `confirmado` | A fonte local mostra de forma direta | `K2BToolsStatus=Active` |
-| `sinal forte` | A fonte local sugere e a documentacao externa reforca | layout Aries com menu vertical |
-| `sinal fraco` | Ha indicio, mas ainda falta cruzamento | um objeto com nome de framework dentro de um caminho ambiguo |
-| `desconhecido` | Nao ha base suficiente | ausencia de index ou arquivo base |
-
-## Leituras erradas que este volume evita
-
-- Concluir regra de negocio pelo nome do objeto.
-- Concluir uso em producao apenas porque existe um artefato gerado.
-- Misturar observacao local com recomendacao oficial sem separar origem.
-- Assumir que um objeto de framework pode ser editado livremente.
-
-## Uso pratico
-
-Sempre escreva a conclusao final em duas camadas:
-
-1. O que foi confirmado.
-2. O que e interpretacao com nivel de confianca.
-
-Esse simples corte melhora a confiabilidade do portal inteiro.
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

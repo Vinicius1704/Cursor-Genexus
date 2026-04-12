@@ -1,57 +1,36 @@
 ---
-id: v03-gerado-vs-customizado
-titulo: Gerado vs customizado no ExternalProject
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: heuristicas para diferenciar padrao, extensao e customizacao
+id: v03-frameworks-e-padroes-04-gerado-vs-customizado
+titulo: Gerado Vs Customizado
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
-  - k2btools
-  - workwithplus
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-readonly-dossie.md
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 01-genexus-e-gam.md
-  - 02-k2btools-e-aries.md
-  - 03-workwithplus.md
 tags:
-  - gerado-vs-custom
-  - extensao
-  - heuristica
-  - pattern
+  - portal
+  - generic
+  - capitulo
+  - v03-frameworks-e-padroes
 ---
 
-# Gerado vs customizado
+# Gerado Vs Customizado
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-A pergunta mais importante em uma KB com frameworks fortes nao e "o que este objeto faz?", e sim "quem o controla?". Este capitulo ensina a separar objeto gerado, extensao segura e customizacao real.
+## Quando consultar
 
-## Heuristicas praticas
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-| Sinal | Leitura mais segura |
-| --- | --- |
-| Nome `K2B*` com caminho de `K2BTools` | Alto sinal de camada gerada ou estruturante |
-| Nome `WW*`, `ExportWW*`, `ReportWW*` | Alto sinal de WorkWithPlus |
-| Nome `GAM*` ou caminho relacionado a autenticacao/permissao | Alto sinal de identidade e acesso |
-| Objeto `pr*` ou `API*` com dominio de negocio | Pode ser customizado mesmo que chame frameworks |
-| Presenca em `nav_objs.xml` sem `K2B` ou `WWP` | Nao implica customizacao pura; precisa cruzar com caminho e contexto |
+## Perguntas que este capitulo ajuda a responder
 
-## Regras de extensao
-
-- Se o objeto e gerado por padrao, preferir manter a geracao pelo padrao.
-- Se o objeto e customizado, documentar o ponto de extensao antes de modificar.
-- Se a tela e empacotada, a customizacao pode estar limitada ao que o fornecedor permite.
-- Se o nome sugere negocio, nao assumir liberdade total sobre o desenho.
-
-## Uso pratico
-
-Este e o capitulo que o leitor deve usar antes de decidir se algo entra em um dossie tecnico, em uma analise de risco ou em uma futura mudanca de codigo.
-
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

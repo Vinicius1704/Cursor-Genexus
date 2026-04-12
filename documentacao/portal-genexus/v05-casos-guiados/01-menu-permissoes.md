@@ -1,59 +1,36 @@
 ---
-id: portal-genexus-v05-01
-titulo: Menu e Permissoes
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: jornada guiada para menu, permissao e GAM
+id: v05-casos-guiados-01-menu-permissoes
+titulo: Menu Permissoes
 tipo: capitulo
 stack_profile: generic
 frameworks:
-  - gam
-  - k2btools
   - genexus
+  - gam
 fontes_principais:
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
-  - ../../../utilitarios/search_nav_objects.py
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
 confianca_maxima: confirmado
 relacionados:
-  - 05-quando-abrir-o-que.md
+  - README.md
 tags:
-  - menu
-  - permissao
-  - gam
+  - portal
+  - generic
+  - capitulo
+  - v05-casos-guiados
 ---
 
-# Menu e Permissoes
+# Menu Permissoes
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-Este caso guiado resolve o caminho mais recorrente do projeto: descobrir se um problema de menu nasce de visibilidade, permissao, carga inicial ou ponte entre K2B e GAM.
+## Quando consultar
 
-## Como ler o problema
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-Quando a duvida e "por que um menu aparece ou nao aparece", a primeira pergunta e se o caminho veio do GAM, do K2B ou de um objeto custom.
-No ExternalProject, a evidencia local mostra convivencia entre `K2BFSG.*`, `WW*` e objetos custom de menu.
+## Perguntas que este capitulo ajuda a responder
 
-## Sequencia pratica
-
-1. Busque o nome no `nav_objs.xml`.
-2. Verifique se ha familia `k2b`, `wwp`, `gam` ou `custom`.
-3. Compare com o dossie e com o `model.ini`.
-4. Identifique se o carregamento do menu acontece por orquestracao do K2B ou por codigo proprio.
-
-## Sinais que merecem mais atencao
-
-- `K2BListAllMenusInitializations`
-- `K2BListAllStaticMenus`
-- `K2BFSG.FastStartGAMMenuLoader`
-- `K2BFSG.GAMApplicationMenuToK2BMultiLevelMenu`
-- `prCRUDGAMMenu`
-
-## Uso pratico
-
-Ao final, a resposta deve dizer se o problema esta em:
-- carga do menu
-- permissao GAM
-- ponte K2B
-- extensao custom
-
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

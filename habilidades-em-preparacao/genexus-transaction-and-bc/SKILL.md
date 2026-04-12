@@ -1,64 +1,62 @@
 ---
 name: genexus-transaction-and-bc
-description: Use when a GeneXus request is about modeling data, deciding on a Transaction, or using Business Components in procedures, APIs, or loads.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus transaction and bc.
 id: genexus-transaction-and-bc
-titulo: GeneXus Transaction and BC
+titulo: Genexus Transaction And BC
 stack_profile: generic
 skill_type: authoring
 kb_scope: generic
 frameworks:
   - genexus
+  - gam
 fontes_principais:
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/02-transactions-e-bc.md
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md
-  - ../../documentacao/portal-genexus/v09-trilha-workwithplus/01-wwp-authoring.md
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-authoring-foundations/SKILL.md
-  - ../genexus-procedure-and-api/SKILL.md
-  - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
-  - transaction
-  - business-component
-  - persistence
+  - genexus
   - generic
+  - genexus-transaction-and-bc
 ---
 
-# GeneXus Transaction and BC
+# Genexus Transaction And BC
 
 ## Purpose
 
-Explain how data modeling, `Transaction`, and `Business Component=True` fit together before stack-owned UI patterns enter the picture.
+Fornecer orientacao operacional generica para o tema `genexus-transaction-and-bc` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the question is about persistence, transactions, BC usage, or the boundary between model and UI.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/02-transactions-e-bc.md`
-- `documentacao/portal-genexus/v08-trilha-k2btools/01-k2b-authoring.md`
-- `documentacao/portal-genexus/v09-trilha-workwithplus/01-wwp-authoring.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Explain the role of the `Transaction`.
-2. Explain when `Business Component=True` is required.
-3. Separate data model, BC usage, and pattern-owned UI.
-4. Route to a stack skill only when the surface pattern matters.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Do not present generated UI details as BC semantics.
-- Keep persistence rules separate from menu and security concerns.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Transaction and BC recommendation
-- Persistence boundary
-- Validation path for the chosen pattern
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-procedure-and-api` when the BC feeds procedures or APIs.
-- Route to `genexus-validation-and-gxtest` before claiming the behavior is verified.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

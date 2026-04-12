@@ -1,65 +1,62 @@
 ---
 name: genexus-authoring-foundations
-description: Use when a GeneXus task is about creating or choosing the right kind of object and the guidance must stay pattern-neutral until the stack is confirmed.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus authoring foundations.
 id: genexus-authoring-foundations
-titulo: GeneXus Authoring Foundations
+titulo: Genexus Authoring Foundations
 stack_profile: generic
 skill_type: authoring
 kb_scope: generic
 frameworks:
   - genexus
+  - gam
 fontes_principais:
   - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/01-stack-selector-e-perfis.md
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/05-validacao-build-e-gxtest.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-stack-selector/SKILL.md
-  - ../genexus-transaction-and-bc/SKILL.md
-  - ../genexus-procedure-and-api/SKILL.md
-  - ../genexus-validation-and-gxtest/SKILL.md
 maturidade: operational
 tags:
-  - authoring
-  - foundations
+  - genexus
   - generic
-  - workspace-contract
+  - genexus-authoring-foundations
 ---
 
-# GeneXus Authoring Foundations
+# Genexus Authoring Foundations
 
 ## Purpose
 
-Give pattern-neutral guidance for choosing the right GeneXus object before any stack-specific recipe is introduced.
+Fornecer orientacao operacional generica para o tema `genexus-authoring-foundations` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the task is about object choice, authoring intent, or generic GeneXus creation flow and the stack is not fixed yet.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md`
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/01-stack-selector-e-perfis.md`
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/05-validacao-build-e-gxtest.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Pair with `genexus-stack-selector` before giving practical steps.
-2. Choose between `Transaction`, `Procedure`, `Data Provider`, `SDT`, `API`, or screen.
-3. Keep the explanation generic until the stack is explicit.
-4. State the validation expectation before the answer is treated as reliable.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Do not leak K2B or WWP rules into the generic explanation.
-- Stop and reroute when the answer depends on a stack-owned pattern.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Pattern-neutral object choice
-- Decision rationale
-- Validation path for the next step
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-transaction-and-bc`, `genexus-procedure-and-api`, or `genexus-screen-authoring` based on object type.
-- Route to `genexus-k2b-authoring` or `genexus-wwp-authoring` once the stack is confirmed.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

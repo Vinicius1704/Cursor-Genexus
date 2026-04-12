@@ -1,46 +1,36 @@
 ---
-id: v03-genexus-gam
-titulo: GeneXus e GAM como base de leitura do portal
-data_referencia: 2026-04-07
-snapshot: ExternalProject
-escopo: conceitos essenciais de KB, preferencias e GAM
+id: v03-frameworks-e-padroes-01-genexus-e-gam
+titulo: Genexus E GAM
 tipo: capitulo
 stack_profile: generic
 frameworks:
   - genexus
   - gam
 fontes_principais:
+  - README.md
   - ../../referencias/genexus-k2b-wwp-gam-fontes.md
-  - ../../analises/2026-04-07-external-project-kb-inspecao.md
 confianca_maxima: confirmado
 relacionados:
   - README.md
-  - 04-gerado-vs-customizado.md
 tags:
-  - genexus
-  - gam
-  - kb
+  - portal
+  - generic
+  - capitulo
+  - v03-frameworks-e-padroes
 ---
 
-# GeneXus e GAM
+# Genexus E GAM
 
-## Leitura executiva
+Este capitulo cobre material generico para orientar leitura, autoria e diagnostico sem depender de qualquer KB ou XPZ de terceiros. O texto foi mantido propositalmente generico para apoiar decisao tecnica sem reter memoria fixa de projetos externos.
 
-GeneXus e a camada base da KB, mas o ExternalProject mostra que GAM nao e detalhe acessorio: ele participa da definicao de seguranca, identidade e aplicacao. Por isso o portal trata GeneXus e GAM juntos quando o tema e leitura da plataforma.
+## Quando consultar
 
-## Leitura cruzada com fontes oficiais
+- quando a duvida for conceitual ou metodologica
+- quando for preciso escolher entre leitura, autoria, validacao e depuracao
+- quando o time precisar reaproveitar o raciocinio em outra KB
 
-- KB preferences: `https://wiki.genexus.com/commwiki/wiki?6775,Tools+-+Options+-+Knowledge+Base=`
-- GAM repositories and applications: `https://wiki.genexus.com/commwiki/wiki?18685,Managing+GAM+Repositories+and+GAM+Applications+in+GX+development+time=`
+## Perguntas que este capitulo ajuda a responder
 
-## Fatos observaveis na KB
-
-- `IntegratedSecurityLevel=SecurityHigh`.
-- `PWFEnableGamRolesSynchronization=Yes`.
-- `GAM` como data store.
-- `ApiFiles` com artefatos de GAM.
-
-## Uso pratico
-
-Se o pedido e sobre autenticacao, autorizacao, aplicacao ou repositorio, este capitulo e a base. Se o pedido for sobre objeto de tela ou menu, siga para K2BTools e WorkWithPlus.
-
+- qual e o ponto de partida seguro para este tema
+- quais limites separam o que e regra do workspace do que e entrada externa efemera
+- como encaminhar a investigacao ou implementacao seguinte

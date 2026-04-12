@@ -1,62 +1,62 @@
 ---
 name: genexus-data-provider-and-sdt
-description: Use when a GeneXus task is about structured data generation, initial loads, SDTs, or deciding between a Data Provider and a screen-based administration flow.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus data provider and sdt.
 id: genexus-data-provider-and-sdt
-titulo: GeneXus Data Provider and SDT
+titulo: Genexus Data Provider And Sdt
 stack_profile: generic
 skill_type: authoring
 kb_scope: generic
 frameworks:
   - genexus
+  - gam
 fontes_principais:
-  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/04-data-providers-sdts-e-telas.md
-  - ../../documentacao/portal-genexus/v05-casos-guiados/04-apis-dadoscarga.md
+  - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-authoring-foundations/SKILL.md
-  - ../genexus-screen-authoring/SKILL.md
-  - ../genexus-xpz-dadoscarga/SKILL.md
 maturidade: operational
 tags:
-  - data-provider
-  - sdt
-  - load
+  - genexus
   - generic
+  - genexus-data-provider-and-sdt
 ---
 
-# GeneXus Data Provider and SDT
+# Genexus Data Provider And Sdt
 
 ## Purpose
 
-Clarify when structured data generation belongs in `SDT + Data Provider` instead of a manual screen or pattern-owned surface.
+Fornecer orientacao operacional generica para o tema `genexus-data-provider-and-sdt` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill when the task involves structured outputs, data loads, data contracts, or the line between administration UI and data generation is unclear.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/04-data-providers-sdts-e-telas.md`
-- `documentacao/portal-genexus/v05-casos-guiados/04-apis-dadoscarga.md`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Decide whether the problem is structure, load, integration, or human interaction.
-2. Prefer `SDT + Data Provider` when the output is structured and repeatable.
-3. Keep UI concerns separate unless a screen is truly required.
-4. Route to `genexus-xpz-dadoscarga` when the real task is `GenericLoadRoutine`.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Do not turn a load problem into a UI problem by default.
-- Do not assume `GenericLoadRoutine` is a WorkWithPlus feature.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Recommendation between Data Provider, SDT, and screen flow
-- Data-shape rationale
-- Next validation or implementation path
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-screen-authoring` when the user needs a human-operated surface.
-- Route to `genexus-xpz-dadoscarga` for XPZ-backed load changes.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

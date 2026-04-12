@@ -1,74 +1,62 @@
 ---
 name: genexus-stack-selector
-description: Use when a GeneXus authoring request needs an explicit choice between generic GeneXus, K2BTools, or WorkWithPlus before any practical guidance is given.
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus stack selector.
 id: genexus-stack-selector
-titulo: GeneXus Stack Selector
+titulo: Genexus Stack Selector
 stack_profile: generic
-skill_type: orchestration
+skill_type: triage
 kb_scope: generic
 frameworks:
   - genexus
-  - k2btools
-  - workwithplus
+  - gam
 fontes_principais:
-  - ../../documentacao/portal-genexus/README.md
   - ../../documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md
-  - ../../documentacao/portal-genexus/v08-trilha-k2btools/README.md
-  - ../../documentacao/portal-genexus/v09-trilha-workwithplus/README.md
-  - ../../utilitarios/catalogar_objetos_autoria.py
+  - ../../documentacao/guias/plataforma-de-contratos-do-workspace.md
 relacionados:
-  - ../genexus-authoring-foundations/SKILL.md
-  - ../genexus-k2b-authoring/SKILL.md
-  - ../genexus-wwp-authoring/SKILL.md
-  - ../externalproject-kb-adapter/SKILL.md
-  - ../external-project-kb-adapter/SKILL.md
-maturidade: audited
+maturidade: operational
 tags:
-  - stack
-  - selector
-  - orchestration
-  - routing
+  - genexus
+  - generic
+  - genexus-stack-selector
 ---
 
-# GeneXus Stack Selector
+# Genexus Stack Selector
 
 ## Purpose
 
-Force an explicit stack decision before authoring guidance starts so generic, K2B, and WWP rules do not leak into each other.
+Fornecer orientacao operacional generica para o tema `genexus-stack-selector` sem depender de memoria persistida de KBs ou XPZs de terceiros.
 
 ## When to use
 
-Use this skill whenever a GeneXus authoring request has not yet been locked to `generic`, `k2b`, or `wwp`.
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
 
 ## Primary references
 
-- `documentacao/portal-genexus/README.md`
-- `documentacao/portal-genexus/v07-fundamentos-de-autoria/README.md`
-- `documentacao/portal-genexus/v08-trilha-k2btools/README.md`
-- `documentacao/portal-genexus/v09-trilha-workwithplus/README.md`
-- `utilitarios/catalogar_objetos_autoria.py`
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
 
 ## Workflow
 
-1. Confirm whether the request is `generic`, `k2b`, or `wwp`.
-2. If a KB is available, use `catalogar_objetos_autoria.py` to confirm the stack signals.
-3. Reject mixed-stack guidance and reroute if the requested stack conflicts with the KB.
-4. Read the matching portal volume before offering practical steps.
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
 
 ## Guardrails
 
-- Pick one stack before giving any recipe.
-- Route `ExternalProject` to `k2b` and `ExternalProject` to `wwp`.
-- Refuse mixed-stack guidance.
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas em `documentacao/analises` ou `artefatos/relatorios`.
 
 ## Outputs
 
-- Selected stack
-- Matching KB and lab
-- What must not be mixed with that stack
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
 
 ## Handoff
 
-- Route to `genexus-authoring-foundations` for generic authoring.
-- Route to `genexus-k2b-authoring` for K2B.
-- Route to `genexus-wwp-authoring` for WWP.
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.

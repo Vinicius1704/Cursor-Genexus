@@ -13,6 +13,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate workspace contracts
-        run: python utilitarios/validar_contratos_workspace.py --json
+        run: python utilities/validar_contratos_workspace.py --json
       - name: Run deterministic unit test suite
-        run: python -m unittest discover -s testes -v
+        run: python -m unittest discover -s tests -v

@@ -11,11 +11,12 @@ Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em c
 
 ## Como navegar
 
-- [documentacao/README.md](documentacao/README.md)
-- [utilitarios/](utilitarios/)
-- [testes/](testes/)
-- [habilidades-em-preparacao/](habilidades-em-preparacao/)
+- [Documentacao](documentation/README.md)
+- [Utilitarios](utilities/)
+- [Testes](tests/)
+- [Skills em preparacao](skills-in-preparation/)
 
 ## Politica de persistencia
 
-Analises de KB ou XPZ externo podem acontecer sob demanda, mas seus derivados devem permanecer fora da superficie versionada. O destino permitido para saidas temporarias do workspace e `artefatos/temporarios/`.
+Analises de KB ou XPZ externo podem acontecer sob demanda, mas seus derivados devem permanecer fora da superficie versionada. O destino permitido para saidas temporarias do workspace e `artifacts/temporary/`.
+

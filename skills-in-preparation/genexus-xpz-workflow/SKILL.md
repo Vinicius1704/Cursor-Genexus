@@ -1,0 +1,62 @@
+---
+name: genexus-xpz-workflow
+description: Skill generica para orientar tarefas de GeneXus com foco em genexus xpz workflow.
+id: genexus-xpz-workflow
+titulo: Genexus XPZ Workflow
+stack_profile: generic
+skill_type: authoring
+kb_scope: xpz
+frameworks:
+  - genexus
+fontes_principais:
+  - ../../documentation/genexus-portal/v07-authoring-foundations/README.md
+  - ../../documentation/guides/plataforma-de-contratos-do-workspace.md
+relacionados:
+maturidade: operational
+tags:
+  - genexus
+  - generic
+  - genexus-xpz-workflow
+---
+
+# Genexus XPZ Workflow
+
+## Purpose
+
+Fornecer orientacao operacional generica para o tema `genexus-xpz-workflow` sem depender de memoria persistida de KBs ou XPZs de terceiros.
+
+## When to use
+
+- quando a tarefa encaixar no foco tecnico desta skill
+- quando for necessario decidir o proximo passo com base em stack `generic`
+- quando a entrada externa for temporaria e nao puder virar documentacao permanente
+
+## Primary references
+
+- Leia primeiro as referencias declaradas no front matter.
+- Use o portal como navegacao humana e o contrato do workspace como limite operacional.
+
+## Workflow
+
+1. Confirme a stack e o objetivo da tarefa.
+2. Trabalhe com caminho explicito para KB ou XPZ quando houver entrada externa.
+3. Mantenha qualquer analise derivada fora da superficie versionada.
+4. Registre apenas heuristicas genericas que possam ser reutilizadas com seguranca.
+
+## Guardrails
+
+- Nao persistir nomes, aliases, dossies ou inventarios de terceiros.
+- Nao promover um caso isolado a regra global sem evidencias adicionais.
+- Nao depender de saidas salvas fora de `artifacts/temporary`.
+
+## Outputs
+
+- orientacao generica
+- passos de investigacao ou autoria
+- referencia cruzada para portal, contratos e validadores
+
+## Handoff
+
+- Se a tarefa evoluir para implementacao, encaminhe para a trilha de stack correspondente.
+- Se a tarefa depender de KB ou XPZ externo, trate a entrada como efemera e descarte os derivados locais apos o uso.
+

@@ -24,11 +24,11 @@ desktop.ini
 .vscode/
 
 # Generated artifacts and temporary workspace outputs
-artefatos/exportacoes/*
-!artefatos/exportacoes/.gitkeep
+artifacts/exports/*
+!artifacts/exports/.gitkeep
 
-artefatos/temporarios/*
-!artefatos/temporarios/.gitkeep
+artifacts/temporary/*
+!artifacts/temporary/.gitkeep
 
-artefatos/relatorios/*
-!artefatos/relatorios/.gitkeep
+artifacts/reports/*
+!artifacts/reports/.gitkeep

@@ -1,0 +1,71 @@
+---
+description: Catalogo de erros de compilacao e runtime GeneXus com causas e solucoes
+globs:
+alwaysApply: false
+---
+
+# GeneXus Error Catalog
+
+Use this catalog when encountering GeneXus compilation warnings, errors, import failures, or runtime issues.
+
+## Compilation Warnings (spc)
+
+### spc0047: Variable not defined
+
+- **Message**: `Variable X not defined; N(10.2) assumed`
+- **Cause**: Variable used in code without explicit declaration
+- **Fix**: Declare the variable with explicit type. In XPZ, add `<Variable>` element in the Part XML
+- **Risk**: Silent -- compiles but may truncate data or produce wrong calculations
+
+## Compilation Errors (src)
+
+### src0246: Call to non-defined object
+
+- **Message**: `Call to non-defined object 'X'`
+- **Cause**: Object name in `.Call()` does not exist in the KB
+- **Fix**: Verify exact object name (case-sensitive in some contexts)
+
+### src0247: Call to program is not valid
+
+- **Message**: `Call to program 'X' is not valid`
+- **Cause**: Object exists but cannot be called (wrong type or incompatible signature)
+- **Fix**: Verify the object type is callable and parameter signature matches
+
+### src0306: Subroutine defined but never used
+
+- **Message**: `Subroutine 'X' is defined but never used`
+- **Cause**: `Sub 'X' ... EndSub` exists but no `Do 'X'` call
+- **Fix**: Remove unused subroutine or add `Do 'X'` call. This is a warning, not blocking.
+
+## Import Errors
+
+### Invalid format, MajorVersion not found
+
+- **Cause**: XPZ XML header is malformed or missing `<KMW><MajorVersion>` element
+- **Fix**: Extract a complete header from an existing valid XPZ of the same KB
+
+### Validation of Object X failed
+
+- **Cause**: Imported object has compilation errors that block import
+- **Fix**: Fix source code errors OR import without the problematic object and make manual changes
+- **Note**: Pre-existing errors in the KB may be triggered when re-importing an object
+
+## Runtime Errors
+
+### ERR_TOO_MANY_REDIRECTS
+
+- **Cause**: MasterPage Event Start unconditionally redirects (e.g., `ClienteNaoLocalizado.Call()` when no GUID present)
+- **Fix**: Show generic login/page instead of redirecting when condition is not met. Wrap redirect in `If not &value.IsEmpty()`
+
+### Connection refused (database)
+
+- **Cause**: EVENT_BEFORE_CONNECT set wrong credentials, or WebSession is empty
+- **Fix**: Verify WebSession values, check that prSetDBInfo was called, ensure GAM/Admin DataStores are protected in EVENT_BEFORE_CONNECT
+
+## Diagnostic Steps
+
+1. Read the full error message (code, line, char, object, part)
+2. Look up the error code in this catalog
+3. Locate the source (Part type: Source, Events, Rules)
+4. Apply the fix
+5. Rebuild/reimport and verify

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GeneXus Web Panel Object Template
+  
+  Usage: Replace {{PLACEHOLDERS}} with real values.
+  Required: OBJECT_NAME, OBJECT_GUID, PART_EVENTS_TYPE_GUID, PART_LAYOUT_TYPE_GUID
+  Extract GUIDs from an existing XPZ of the target KB using inspect_xpz.py
+-->
+<Object name="{{OBJECT_NAME}}" type="{{WEBPANEL_TYPE_GUID}}" guid="{{OBJECT_GUID}}"
+        fullyQualifiedName="{{OBJECT_NAME}}" description="{{DESCRIPTION}}"
+        lastUpdate="{{LAST_UPDATE}}" user="{{USERNAME}}">
+  <Properties>
+    <Property>
+      <Name>Description</Name>
+      <Value>{{DESCRIPTION}}</Value>
+    </Property>
+  </Properties>
+
+  <!-- Events Part -->
+  <Part type="{{PART_EVENTS_TYPE_GUID}}">
+    <Variable Name="Mode">
+      <Properties>
+        <Property><Name>DataType</Name><Value>Character</Value></Property>
+        <Property><Name>Length</Name><Value>3</Value></Property>
+      </Properties>
+    </Variable>
+    <Source><![CDATA[Event Start
+    // Initialization logic
+EndEvent
+
+Event Load
+    // Data loading logic
+EndEvent
+]]></Source>
+  </Part>
+
+  <!-- Layout Part -->
+  <Part type="{{PART_LAYOUT_TYPE_GUID}}">
+    <Source><![CDATA[]]></Source>
+  </Part>
+</Object>

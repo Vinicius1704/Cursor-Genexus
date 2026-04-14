@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GeneXus Structured Data Type (SDT) Object Template
+  
+  Usage: Replace {{PLACEHOLDERS}} with real values.
+  Required: OBJECT_NAME, OBJECT_GUID, PART_STRUCTURE_TYPE_GUID
+  Extract GUIDs from an existing XPZ of the target KB using inspect_xpz.py
+-->
+<Object name="{{OBJECT_NAME}}" type="{{SDT_TYPE_GUID}}" guid="{{OBJECT_GUID}}"
+        fullyQualifiedName="{{OBJECT_NAME}}" description="{{DESCRIPTION}}"
+        lastUpdate="{{LAST_UPDATE}}" user="{{USERNAME}}">
+  <Properties>
+    <Property>
+      <Name>Description</Name>
+      <Value>{{DESCRIPTION}}</Value>
+    </Property>
+  </Properties>
+
+  <!-- Structure Part -->
+  <Part type="{{PART_STRUCTURE_TYPE_GUID}}">
+    <Source><![CDATA[]]></Source>
+  </Part>
+</Object>

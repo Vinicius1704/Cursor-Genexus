@@ -1,0 +1,65 @@
+---
+description: Regras para criar, modificar e inspecionar arquivos XPZ GeneXus
+globs:
+  - "**/*.xpz"
+  - "**/*.xml"
+  - "**/edit_xpz.py"
+  - "**/inspect_xpz.py"
+  - "**/compose_xpz.py"
+alwaysApply: false
+---
+
+# XPZ Manipulation Rules
+
+## XPZ Structure
+
+- An XPZ is a ZIP file containing an XML export
+- The XML follows a strict schema: `ExportFile > KMW + Source + Dependencies + Objects + ObjectsIdentityMapping`
+
+## Header Requirements
+
+- The `<KMW>` section MUST contain `<MajorVersion>`, `<MinorVersion>`, `<Build>`
+- The `<Source>` section MUST contain `kb` (GUID), `username`, `UNCPath` attributes
+- The `<Version>` inside Source MUST have `guid` and `name` attributes
+- ALWAYS extract header from an existing XPZ of the same KB -- NEVER invent GUIDs
+
+## Source Code in Parts
+
+- Source code MUST be wrapped in `<![CDATA[...]]>` inside `<Source>` elements
+- Missing CDATA causes XML parsing failures with special characters
+
+## Variable Declarations in XML
+
+- Every variable used in Source code MUST have a corresponding `<Variable>` element in the Part
+- Missing declarations cause `spc0047` warning and assume `N(10.2)` type
+
+```xml
+<Variable Name="VarName">
+  <Properties>
+    <Property><Name>DataType</Name><Value>Character</Value></Property>
+    <Property><Name>Length</Name><Value>40</Value></Property>
+  </Properties>
+</Variable>
+```
+
+## Dependencies Section
+
+- `<Dependencies>` maps GUIDs to human-readable names for Object types and Part types
+- Object types: Procedure, Web Master Panel, Transaction, etc.
+- Part types: Source, Events, Rules, Structure, Layout
+- Part type GUIDs in `<Part type="...">` MUST match entries in Dependencies
+
+## Using the Utilities
+
+- Inspect: `python utilities/inspect_xpz.py file.xpz --show-source --json`
+- Extract source: `python utilities/edit_xpz.py extract-source file.xpz ObjectName`
+- Replace source: `python utilities/edit_xpz.py replace-source file.xpz ObjectName --source-file new.txt --out output.xpz`
+- Set property: `python utilities/edit_xpz.py set-property file.xpz ObjectName PropName PropValue --out output.xpz`
+- Compose: `python utilities/compose_xpz.py from-reference ref.xpz --out new.xpz`
+
+## Safety Rules
+
+- ALWAYS keep a backup of the original XPZ before modifying
+- NEVER invent GUIDs for KB, version, object type, or part type
+- ALWAYS validate output XPZ with inspect_xpz.py before delivering
+- XPZ artifacts derived from third-party KBs are ephemeral -- do not version them

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GeneXus Procedure Object Template
+  
+  Usage: Replace {{PLACEHOLDERS}} with real values.
+  Required: OBJECT_NAME, OBJECT_GUID, PART_SOURCE_TYPE_GUID, PART_RULES_TYPE_GUID
+  Extract GUIDs from an existing XPZ of the target KB using inspect_xpz.py
+-->
+<Object name="{{OBJECT_NAME}}" type="{{PROCEDURE_TYPE_GUID}}" guid="{{OBJECT_GUID}}"
+        fullyQualifiedName="{{OBJECT_NAME}}" description="{{DESCRIPTION}}"
+        lastUpdate="{{LAST_UPDATE}}" user="{{USERNAME}}">
+  <Properties>
+    <Property>
+      <Name>Description</Name>
+      <Value>{{DESCRIPTION}}</Value>
+    </Property>
+  </Properties>
+
+  <!-- Rules Part -->
+  <Part type="{{PART_RULES_TYPE_GUID}}">
+    <Source><![CDATA[parm(in:&ParamInput, out:&ParamOutput);
+]]></Source>
+  </Part>
+
+  <!-- Source Part -->
+  <Part type="{{PART_SOURCE_TYPE_GUID}}">
+    <Variable Name="ParamInput">
+      <Properties>
+        <Property><Name>DataType</Name><Value>Character</Value></Property>
+        <Property><Name>Length</Name><Value>40</Value></Property>
+      </Properties>
+    </Variable>
+    <Variable Name="ParamOutput">
+      <Properties>
+        <Property><Name>DataType</Name><Value>Boolean</Value></Property>
+      </Properties>
+    </Variable>
+    <Source><![CDATA[// Procedure source code here
+&ParamOutput = true
+]]></Source>
+  </Part>
+</Object>

@@ -1,0 +1,39 @@
+---
+description: Politica de nao-persistencia de dados de KBs e XPZs de terceiros no repositorio
+globs:
+alwaysApply: true
+---
+
+# Workspace Policy
+
+## Core Rule
+
+NEVER store KB-specific data in versioned files. This includes:
+
+- KB names, database names, schema names
+- Object GUIDs, KB GUIDs, version GUIDs
+- UNC paths, server names, connection strings
+- Usernames, passwords, credentials
+- Object inventories or snapshots tied to a specific KB
+
+## Ephemeral Data
+
+- External KB/XPZ inputs are ephemeral -- work with explicit paths provided by the user
+- Temporary outputs go in `artifacts/temporary/` (gitignored)
+- NEVER commit analysis results, snapshots, or exports from third-party KBs
+
+## Documentation Standards
+
+- Documentation in `documentation/` MUST be generic and reusable with any KB
+- Skills in `skills-in-preparation/` MUST contain generic patterns, never examples tied to a specific KB
+- Use placeholder names in examples (e.g. `admCliente`, `Produto`) that represent common patterns, not specific KB objects
+
+## Test Data
+
+- Test fixtures in `tests/fixtures/` use synthetic data
+- NEVER copy real KB data into test fixtures
+
+## Learning Consolidation
+
+- If a lesson only makes sense because it came from a specific KB/XPZ, it MUST NOT be saved as structural memory
+- Generic patterns extracted from specific cases CAN be documented (without referencing the source)

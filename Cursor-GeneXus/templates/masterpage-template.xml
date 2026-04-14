@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GeneXus Master Page (Web Master Panel) Object Template
+  
+  Usage: Replace {{PLACEHOLDERS}} with real values.
+  Required: OBJECT_NAME, OBJECT_GUID, PART_EVENTS_TYPE_GUID, PART_LAYOUT_TYPE_GUID
+  Extract GUIDs from an existing XPZ of the target KB using inspect_xpz.py
+  
+  Note: MasterPage Event Start executes on EVERY page that uses it.
+  Keep logic lightweight. Do NOT redirect unconditionally.
+-->
+<Object name="{{OBJECT_NAME}}" type="{{WEB_MASTER_PANEL_TYPE_GUID}}" guid="{{OBJECT_GUID}}"
+        fullyQualifiedName="{{OBJECT_NAME}}" description="{{DESCRIPTION}}"
+        lastUpdate="{{LAST_UPDATE}}" user="{{USERNAME}}">
+  <Properties>
+    <Property>
+      <Name>Description</Name>
+      <Value>{{DESCRIPTION}}</Value>
+    </Property>
+  </Properties>
+
+  <!-- Events Part -->
+  <Part type="{{PART_EVENTS_TYPE_GUID}}">
+    <Variable Name="User">
+      <Properties>
+        <Property><Name>DataType</Name><Value>GAMUser</Value></Property>
+      </Properties>
+    </Variable>
+    <Variable Name="UsuarioGUID">
+      <Properties>
+        <Property><Name>DataType</Name><Value>GUID</Value></Property>
+      </Properties>
+    </Variable>
+    <Source><![CDATA[Event Start
+    &User = GAMUser.Get()
+    &UsuarioGUID = &User.GUID
+    // Add tenant resolution here if multi-tenant
+    // prSetupTenant.Call(&isOkTenant)
+EndEvent
+]]></Source>
+  </Part>
+
+  <!-- Layout Part -->
+  <Part type="{{PART_LAYOUT_TYPE_GUID}}">
+    <Source><![CDATA[]]></Source>
+  </Part>
+</Object>

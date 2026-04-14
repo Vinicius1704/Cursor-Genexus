@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GeneXus Data Provider Object Template
+  
+  Usage: Replace {{PLACEHOLDERS}} with real values.
+  Required: OBJECT_NAME, OBJECT_GUID, PART_SOURCE_TYPE_GUID
+  Extract GUIDs from an existing XPZ of the target KB using inspect_xpz.py
+-->
+<Object name="{{OBJECT_NAME}}" type="{{DATA_PROVIDER_TYPE_GUID}}" guid="{{OBJECT_GUID}}"
+        fullyQualifiedName="{{OBJECT_NAME}}" description="{{DESCRIPTION}}"
+        lastUpdate="{{LAST_UPDATE}}" user="{{USERNAME}}">
+  <Properties>
+    <Property>
+      <Name>Description</Name>
+      <Value>{{DESCRIPTION}}</Value>
+    </Property>
+  </Properties>
+
+  <!-- Source Part (declarative) -->
+  <Part type="{{PART_SOURCE_TYPE_GUID}}">
+    <Source><![CDATA[{{ROOT_ELEMENT_NAME}}
+{
+    {{ITEM_ELEMENT_NAME}}
+    {
+        {{AttributeId}} = {{AttributeId}}
+        {{AttributeName}} = {{AttributeName}}
+    }
+}
+]]></Source>
+  </Part>
+</Object>

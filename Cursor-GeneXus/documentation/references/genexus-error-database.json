@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "description": "GeneXus compilation and runtime error database with causes and solutions",
+  "errors": [
+    {
+      "code": "spc0047",
+      "severity": "warning",
+      "phase": "compilation",
+      "message_pattern": "Variable {variable} not defined; N(10.2) assumed",
+      "cause": "Variable used in source code without explicit declaration in the object's variable list.",
+      "solution": "Declare the variable with an explicit type. In XPZ XML, add a <Variable> element inside the Part with <Property><Name>DataType</Name><Value>TYPE</Value></Property>.",
+      "risk": "Silent data corruption: numeric assumed as N(10.2) may truncate text or produce wrong calculations.",
+      "example_before": "&ClienteGUID = GetCookie(!'TenantId')",
+      "example_fix": "Declare: &ClienteGUID as Character(40)",
+      "tags": ["variable", "declaration", "xpz"]
+    },
+    {
+      "code": "src0246",
+      "severity": "error",
+      "phase": "compilation",
+      "message_pattern": "Call to non-defined object '{object_name}'",
+      "cause": "The object name in a .Call() or direct reference does not exist in the KB.",
+      "solution": "Verify the exact object name (case-sensitive). Check if the object exists in the KB before importing.",
+      "risk": "Blocks compilation. The object cannot be built.",
+      "example_before": "naoconfigurado.Call()",
+      "example_fix": "NaoConfigurado.Call()",
+      "tags": ["call", "reference", "case-sensitive"]
+    },
+    {
+      "code": "src0247",
+      "severity": "error",
+      "phase": "compilation",
+      "message_pattern": "Call to program '{program_name}' is not valid",
+      "cause": "Object exists but the call is invalid (wrong type, incompatible signature, or inaccessible).",
+      "solution": "Verify the object type is callable and the parameter signature matches. Some objects (like GAMConfiguration) may not be directly callable.",
+      "risk": "Blocks compilation.",
+      "example_before": "GAMConfiguration.Call()",
+      "example_fix": "Remove the call or replace with the correct GAM API method.",
+      "tags": ["call", "signature", "gam"]
+    },
+    {
+      "code": "src0306",
+      "severity": "warning",
+      "phase": "compilation",
+      "message_pattern": "Subroutine '{subroutine_name}' is defined but never used",
+      "cause": "Sub 'X' ... EndSub exists but no Do 'X' call references it.",
+      "solution": "Remove the unused subroutine or add a Do 'X' call. This is a warning and does not block compilation.",
+      "risk": "Dead code. No runtime impact but reduces maintainability.",
+      "example_before": "Sub 'Debug'\n    // unused code\nEndSub",
+      "example_fix": "Remove the Sub block or add: Do 'Debug'",
+      "tags": ["subroutine", "dead-code"]
+    },
+    {
+      "code": "IMPORT_HEADER_INVALID",
+      "severity": "error",
+      "phase": "import",
+      "message_pattern": "Invalid format, MajorVersion not found",
+      "cause": "The XPZ XML header is malformed or missing the <KMW><MajorVersion> element.",
+      "solution": "Extract a complete header from an existing valid XPZ of the same KB. Use compose_xpz.py from-reference to create a properly-headed XPZ.",
+      "risk": "Import completely blocked. No objects are imported.",
+      "example_before": "<ExportFile><Objects>...</Objects></ExportFile>",
+      "example_fix": "<ExportFile><KMW><MajorVersion>18</MajorVersion><MinorVersion>0</MinorVersion><Build>14</Build></KMW><Source kb='...' ...>...</Source>...</ExportFile>",
+      "tags": ["xpz", "header", "import"]
+    },
+    {
+      "code": "IMPORT_VALIDATION_FAILED",
+      "severity": "error",
+      "phase": "import",
+      "message_pattern": "Validation of {object_type} '{object_name}' failed",
+      "cause": "The imported object has compilation errors that GeneXus detects during import validation.",
+      "solution": "Fix the source code errors in the XPZ and reimport. Alternatively, import without the problematic object and make manual changes in the GeneXus IDE.",
+      "risk": "The specific object is not imported. Other objects in the XPZ may still be imported.",
+      "example_before": "Importing Web Master Panel 'K2BT_MasterPage'... Failed",
+      "example_fix": "Remove the object from XPZ, import remaining objects, then manually edit K2BT_MasterPage in GeneXus.",
+      "tags": ["xpz", "import", "validation"]
+    },
+    {
+      "code": "ERR_TOO_MANY_REDIRECTS",
+      "severity": "error",
+      "phase": "runtime",
+      "message_pattern": "ERR_TOO_MANY_REDIRECTS",
+      "cause": "MasterPage Event Start unconditionally redirects to another page (e.g., ClienteNaoLocalizado.Call() when no GUID is present). The target page uses the same MasterPage, creating an infinite loop.",
+      "solution": "Wrap the redirect in a condition: If not &value.IsEmpty() ... EndIf. Show a generic page instead of redirecting when the condition is not met.",
+      "risk": "Application completely inaccessible. Browser shows error page.",
+      "example_before": "If &ClienteGUID.IsEmpty()\n    ClienteNaoLocalizado.Call()\nEndIf",
+      "example_fix": "If not &ClienteGUID.IsEmpty()\n    prSetDBInfo.Call(&ClienteGUID, &isOK)\nEndIf",
+      "tags": ["masterpage", "redirect", "loop", "runtime"]
+    },
+    {
+      "code": "CONNECTION_REFUSED",
+      "severity": "error",
+      "phase": "runtime",
+      "message_pattern": "Connection refused / could not connect to server",
+      "cause": "EVENT_BEFORE_CONNECT set wrong database credentials, or WebSession is empty causing default connection to be used for a tenant-specific database.",
+      "solution": "Verify WebSession values are populated. Check that prSetDBInfo was called before any database access. Ensure GAM and Admin DataStores are protected in EVENT_BEFORE_CONNECT.",
+      "risk": "Application cannot access data. May show generic error page.",
+      "example_before": "WebSession empty -> EVENT_BEFORE_CONNECT uses default DB -> wrong tenant data",
+      "example_fix": "Call prSetupTenant in MasterPage Event Start before any data access.",
+      "tags": ["database", "connection", "multi-tenant", "event-before-connect"]
+    }
+  ]
+}

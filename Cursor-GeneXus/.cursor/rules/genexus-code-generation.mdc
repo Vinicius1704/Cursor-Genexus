@@ -1,0 +1,98 @@
+---
+description: Regras para gerar codigo GeneXus sintaticamente correto
+globs:
+alwaysApply: false
+---
+
+# GeneXus Code Generation Rules
+
+## Variable Declaration
+
+- ALWAYS declare every variable with an explicit type before use
+- Undeclared variables produce warning `spc0047` and default to `N(10.2)` which causes silent data corruption
+- Common types: `Character(N)`, `VarChar(N)`, `Numeric(N.D)`, `Boolean`, `Date`, `DateTime`, `GUID`, `LongVarChar`
+- Variables are always prefixed with `&`: `&ClienteGUID`, `&isOk`, `&ret`
+
+## Naming Conventions
+
+- Procedures: prefix `pr` (e.g. `prSetDBInfo`, `prDebug`)
+- Transactions: no prefix, PascalCase (e.g. `admCliente`, `Produto`)
+- Web Components: prefix `wc` (e.g. `wcImplantacao`)
+- Domains: prefix `Dom` (e.g. `DomStatus`, `DomAtivoUsuario`)
+
+## Control Structures
+
+### For Each (database iteration)
+
+```
+For Each Order AtributoOrdenacao
+    Where AtributoFiltro = &variavel
+    // body
+When None
+    // no records found
+EndFor
+```
+
+- `Where` does NOT use parentheses around the condition
+- `Where` does NOT use colons
+- Each `Where` is a separate clause (do NOT use AND between Wheres)
+- Always include `When None` for empty-result handling
+
+### Do Case
+
+```
+Do Case
+    Case &var = value1
+        // action
+    Otherwise
+        // default
+EndCase
+```
+
+### If / Else
+
+```
+If not &text.IsEmpty()
+    // action
+EndIf
+```
+
+## Event Handling
+
+- `Event Start` and `Event Load` do NOT use parentheses
+- Control events use single quotes: `Event 'btnSave'.Click`
+
+## Object Calls
+
+- CORRECT: `ObjectName.Call(&param1, &param2)`
+- WRONG: `Call(ObjectName, &param1)` -- this is NOT valid GeneXus syntax
+- UDP: `&result = ProcName.Udp(&param)`
+
+## String Literals
+
+- Use `!` before string literals in API contexts: `&WebSession.Get(!"key")`
+- Cookie functions: `GetCookie(!'name')`, `Setcookie(!'name', &value, , &expDate, , 0)`
+- Positional commas are mandatory for omitted parameters in `Setcookie`
+
+## Date Functions
+
+- `ymdtod(&year, &month, &day)` to create Date
+- `Now()` for current DateTime
+- `Today()` for current Date
+
+## WebSession
+
+- Set: `&WebSession.Set(!"key", &value)`
+- Get: `&value = &WebSession.Get(!"key")`
+- Always use `!` in keys
+
+## Business Components
+
+```
+&bc = new()
+&bc.Attribute = &value
+&bc.Save()
+If &bc.Fail()
+    // handle error
+EndIf
+```

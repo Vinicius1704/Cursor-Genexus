@@ -2,7 +2,7 @@
 
 ## What This Workspace Does
 
-This is a Python workspace for documenting, validating, and automating GeneXus development workflows. It provides utilities for inspecting KBs and XPZs, modifying GeneXus objects programmatically, and maintaining generic documentation about GeneXus, K2B Tools, WorkWithPlus, and GAM.
+This is a Python workspace for documenting, validating, and automating GeneXus development workflows. It provides utilities for read-only KB inspection, XPZ composition and mutation, workspace contract validation, and generic documentation about GeneXus, K2B Tools, WorkWithPlus, and GAM.
 
 ## Core Policy
 
@@ -14,9 +14,9 @@ This is a Python workspace for documenting, validating, and automating GeneXus d
 
 ```
 Cursor-GeneXus/
-  utilities/           # Python tools (30 files)
-  tests/               # Unit tests with fixtures
-  documentation/       # Generic GeneXus documentation portal (9 volumes)
+  utilities/           # Python tools for KB inspection, XPZ handling, platform flows, and contracts
+  tests/               # Unit and contract tests with fixtures
+  documentation/       # Generic GeneXus portal (9 volumes), guides, references, and superpowers
   skills-in-preparation/  # 10 agent skills with domain knowledge
   templates/           # XML templates for GeneXus objects
   artifacts/           # Exports, reports, temporary outputs
@@ -43,12 +43,14 @@ Cursor-GeneXus/
 
 | Utility | Purpose |
 |---------|---------|
+| `inspect_genexus_kb.py` | Read-only KB inspection for metadata, security, framework signals, and design system |
+| `search_nav_objects.py` | Query `nav_objs.xml` for candidate objects before authoring |
 | `inspect_xpz.py` | Parse and summarize XPZ contents |
 | `edit_xpz.py` | Extract/replace source, set properties in XPZ |
-| `compose_xpz.py` | Build new XPZ files from reference + object XMLs |
+| `compose_xpz.py` | Build new XPZ files while preserving the structural header from a reference XPZ |
 | `validate_genexus_source.py` | Pre-validate GeneXus source before packaging |
-| `inspect_genexus_kb.py` | Inspect KB files (model.ini, nav_objs.xml) |
 | `genexus_platform.py` | Full pipeline: snapshot, catalog, plan, apply, validate |
+| `workspace_contracts.py` | Validate skills, portal pages, references, and core editorial rules |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -62,10 +64,17 @@ Cursor-GeneXus/
 ## Working With External KBs/XPZs
 
 1. User provides an explicit path to a KB or XPZ
-2. Use `inspect_genexus_kb.py` or `inspect_xpz.py` to understand the content
-3. Use `genexus_platform.py` for structured analysis (snapshot, plan, apply)
+2. Use `inspect_genexus_kb.py`, `search_nav_objects.py`, or `inspect_xpz.py` to understand the content
+3. Use `genexus_platform.py` for structured analysis (snapshot, catalog, plan, apply, validate)
 4. All derived outputs go to `artifacts/temporary/`
 5. After work is complete, discard ephemeral data
+
+## Documentation Hygiene
+
+- Keep human-facing workspace docs aligned with the actual tracked surface under `documentation/`, `templates/`, and the top-level `README.md`.
+- Prefer generic, reusable guidance over case-specific notes.
+- Validate documentation and skills with `python utilities/workspace_contracts.py` after edits.
+- Treat `artifacts/exports/`, `artifacts/reports/`, and `artifacts/temporary/` as local output roots; only `.gitkeep` is meant to stay tracked there.
 
 ## Error Reference
 

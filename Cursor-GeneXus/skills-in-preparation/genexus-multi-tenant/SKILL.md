@@ -64,7 +64,7 @@ Cada tenant (cliente) tem seu proprio banco de dados. A aplicacao GeneXus troca 
 
 ## Core Components
 
-### 1. EVENT_BEFORE_CONNECT
+### 1. EVENT_BEFORE_CONNECT / Before Connect
 
 Propriedade de Procedure que e chamada automaticamente pelo runtime GeneXus ANTES de cada conexao ao banco. O Procedure recebe um objeto `DBConnection` e pode alterar credenciais dinamicamente.
 
@@ -87,17 +87,24 @@ Do Case
             &dbconn.UserPassword   = &ClienteSenhaBanco.Trim()
         EndIf
     Case &dbconn.DatastoreName = !"GAM"
-        // NAO alterar -- GAM deve ser centralizado
+        // Em GAM centralizado, nao alterar.
+        // Em GAM por tenant, alterar somente a partir de WebSession ja resolvida.
     Case &dbconn.DatastoreName = !"Administracao"
         // NAO alterar -- Admin tambem e centralizado
 EndCase
 ```
 
 Pontos criticos:
-- O `Do Case` DEVE proteger os Data Stores GAM e Administracao
+- O `Do Case` DEVE tratar explicitamente os Data Stores GAM e Administracao
 - Se WebSession esta vazia, a conexao padrao e usada (banco padrao)
 - `&dbconn` e do tipo `DBConnection` (built-in do GeneXus)
 - O parametro e `inout` -- a alteracao persiste para aquela conexao
+- O Procedure de Before Connect deve ser leve: ler valores ja resolvidos em
+  `WebSession` e ajustar `DBConnection`. Resolucao de tenant, consultas
+  administrativas e chamadas GAM devem ocorrer antes do Before Connect.
+- Se a arquitetura usa GAM centralizado, o Data Store GAM deve permanecer fixo.
+  Se a arquitetura usa GAM por tenant, o Data Store GAM pode ser roteado, mas
+  somente com contrato carregado antes do login e gravado em `WebSession`.
 
 ### 2. WebSession (Storage de Credenciais)
 
@@ -208,8 +215,49 @@ Fluxo para acesso sem GUID na URL (link universal):
 
 1. **ERR_TOO_MANY_REDIRECTS**: MasterPage de login redireciona incondicionalmente quando nao tem GUID. Solucao: mostrar login generico sem redirect.
 2. **WebSession vazia apos re-login**: SESSION expirou. EVENT_BEFORE_CONNECT usa conexao padrao. Solucao: prSetupTenant verifica e re-popula.
-3. **GAM Data Store trocado**: EVENT_BEFORE_CONNECT alterou conexao do GAM. Solucao: proteger com `Case &dbconn.DatastoreName = !"GAM"` sem alteracao.
+3. **GAM Data Store trocado sem contrato**: EVENT_BEFORE_CONNECT alterou conexao do GAM a partir de consulta tardia ou estado vazio. Solucao: em GAM centralizado, manter `Case &dbconn.DatastoreName = !"GAM"` sem alteracao; em GAM por tenant, usar apenas valores ja resolvidos em `WebSession`.
 4. **Cookie com GUID errado**: usuario mudou de tenant. Solucao: limpar cookie no logout.
+5. **GAM clonado entre tenants**: `CREATE DATABASE ... TEMPLATE` copia tabelas
+   GAM. GAM clonado e estado inseguro. Novo provisioning deve falhar fechado se
+   o modelo for template com schema gam; use modelo sem GAM ou `template0` com
+   restauracao controlada do schema publico e inicializacao GAM fresca.
+6. **Rota de usuario ausente**: se a arquitetura usa `UsuarioTenant` para
+   roteamento de login, o cadastro de usuario deve exigir tenant explicito e
+   persistir a rota antes da validacao final que depende desse vinculo.
+
+## PostgreSQL Tenant Provisioning Workflow
+
+1. Fazer backup ou snapshot antes de qualquer mudanca.
+2. Antes de `CREATE DATABASE ... TEMPLATE`, validar que o modelo nao possui
+   schema/tabelas `gam`. Qualquer template com schema gam deve abortar a
+   operacao antes da criacao do banco.
+3. Criar o banco tenant a partir de modelo sem GAM ou `template0`, restaurando
+   apenas o que for parte da aplicacao publica.
+4. Inicializar GAM fresco por mecanismo oficial da plataforma usada pela KB:
+   criar `schema gam`, aplicar o `ReorganizationScript.txt` da plataforma,
+   executar `GAMDeployTool -initialize` para metadados base e importar o pacote
+   da aplicacao com `GAMDeployTool -import -new_rep_create true -imp_users false`.
+   O pacote deve conter aplicacao/roles/permissoes, nunca usuarios reais.
+5. Criar o administrador inicial do tenant no proprio fluxo oficial de
+   inicializacao/importacao do novo repositorio, usando senha provisoria nova.
+   Nao chamar API de troca de repositorio contra o GAM central para criar esse
+   usuario no banco tenant.
+6. Para bancos legados ja clonados com GAM, executar reconciliacao em modo
+   auditavel:
+   - identificar exatamente um repositorio de aplicacao diferente de
+     `GAM-Manager`;
+   - gerar novo repository identity (`repguid`, `repname`, `repnamespace`);
+   - gerar nova connection key (`repositoryconnection.repconkey` e
+     `sysconnectionconfig.sysconncfgkey`);
+   - usar PreserveUsers quando houver usuarios reais a manter;
+   - remover apenas dados volateis quando preservando usuarios: `gam.session`,
+     `gam.sessionlog`, `gam.sessionhistory`, `gam.oauthgrantuserapp`,
+     `gam.appauthreq` e `gam.logintmp`;
+   - falhar fechado quando houver ambiguidade.
+7. Fazer dry-run/auditoria e guardar evidencias temporarias antes de aplicar
+   scripts em bancos existentes.
+8. Validar que o cadastro administrativo aponta para o GUID/namespace real do
+   tenant.
 
 ## Primary references
 
@@ -226,11 +274,19 @@ Fluxo para acesso sem GUID na URL (link universal):
 
 ## Guardrails
 
-- NUNCA alterar conexao dos Data Stores GAM ou Administracao no EVENT_BEFORE_CONNECT
+- NUNCA alterar conexao de Data Store dentro do EVENT_BEFORE_CONNECT a partir
+  de consultas ou chamadas GAM; use apenas WebSession ja carregada
+- Em GAM centralizado, NUNCA alterar a conexao do Data Store GAM; em GAM por
+  tenant, altere-a somente a partir do contrato resolvido antes do login
+- NUNCA consultar banco, For Each, Business Component ou GAM dentro do Before Connect
+- NUNCA criar tenant com `CREATE DATABASE ... TEMPLATE` quando o modelo possui
+  schema/tabelas `gam`
 - Sempre verificar se WebSession esta vazia antes de confiar nela
 - Cookies de tenant devem ter expiracao longa mas ser limpos no logout
 - Seeds de GAM UserAtt sao por-ambiente, nunca versionar
 - Testar com multiplos tenants em paralelo para verificar isolamento
+- Scripts de reconciliacao devem iniciar em dry-run, preservar `GAM-Manager` e
+  exigir decisao explicita entre PreserveUsers e purga legado
 
 ## Outputs
 

@@ -82,16 +82,21 @@ Um XPZ e um arquivo ZIP contendo um XML principal. A estrutura do XML:
 </ExportFile>
 ```
 
-### Header (KMW + Source)
+### Header estrutural do XPZ
 
-O header e OBRIGATORIO e deve corresponder a KB de destino:
+O header e OBRIGATORIO e deve corresponder a KB de destino. No minimo ele inclui `KMW` e `Source`, e pode trazer tambem `KnowledgeBase`, `Attributes` e `Dependencies`.
+
+Campos e blocos relevantes:
 - `MajorVersion`, `MinorVersion`, `Build`: versao do GeneXus
 - `kb`: GUID da Knowledge Base
 - `username`: usuario que exportou
 - `UNCPath`: caminho UNC da KB
 - `Version`: GUID e nome da versao
+- `KnowledgeBase`: metadados adicionais da KB, quando presentes no export
+- `Attributes`: atributos globais do pacote, quando presentes
+- `Dependencies`: mapa de tipos de objeto e Part usados no pacote
 
-**Regra critica**: sempre extrair o header de um XPZ existente da mesma KB. Nunca inventar GUIDs.
+**Regra critica**: sempre extrair o header estrutural de um XPZ existente da mesma KB. Nunca inventar GUIDs.
 
 ### Dependencies
 
@@ -182,7 +187,7 @@ python utilities/genexus_platform.py validate entrada.xpz saida.xpz --plan-file 
 
 ## Common Pitfalls
 
-1. **Header invalido**: "Invalid format, MajorVersion not found" -- extraia header de XPZ existente
+1. **Header invalido**: "Invalid format, MajorVersion not found" -- extraia o header estrutural completo de um XPZ valido da mesma KB
 2. **Variavel nao declarada**: `spc0047` -- adicione `<Variable>` no XML da Part
 3. **GUID inventado**: importacao falha silenciosamente -- use GUIDs reais
 4. **CDATA ausente**: caracteres especiais no source corrompem o XML
@@ -196,7 +201,7 @@ python utilities/genexus_platform.py validate entrada.xpz saida.xpz --plan-file 
 ## Workflow
 
 1. Inspecione o XPZ existente com `inspect_xpz.py` para entender seu conteudo.
-2. Extraia o header (KMW + Source) de um XPZ de referencia da mesma KB.
+2. Extraia o header estrutural completo de um XPZ de referencia da mesma KB.
 3. Modifique ou crie codigo fonte respeitando CDATA e declaracao de variaveis.
 4. Empacote o XPZ final com os utilitarios de composicao.
 5. Valide o XPZ gerado comparando antes/depois com `genexus_platform.py validate`.

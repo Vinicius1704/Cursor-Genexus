@@ -1,37 +1,63 @@
-# GeneXus Object Templates
+# Templates de Objetos GeneXus
 
-XML templates for common GeneXus object types. These are starting points for creating objects programmatically via `compose_xpz.py`.
+Templates XML para tipos comuns de objeto GeneXus. Eles servem como ponto de partida para autoria programatica com `compose_xpz.py`, `edit_xpz.py` e o fluxo XPZ do workspace.
 
-## Usage
+## Uso
 
-1. Copy the template for the desired object type
-2. Replace all `{{PLACEHOLDER}}` values with real data
-3. Extract GUIDs from an existing XPZ of the target KB:
+1. Copie o template do tipo de objeto desejado.
+2. Substitua todos os `{{PLACEHOLDER}}` por dados reais do alvo.
+3. Extraia GUIDs e o header estrutural a partir de um XPZ valido da mesma KB:
    ```bash
-   python utilities/inspect_xpz.py reference.xpz --json
+   python utilities/inspect_xpz.py referencia.xpz --json
    ```
-4. Use `compose_xpz.py` to package into a valid XPZ:
+4. Monte o XPZ final com um dos fluxos abaixo:
    ```bash
-   python utilities/compose_xpz.py from-objects reference.xpz my_object.xml --out output.xpz
+   python utilities/compose_xpz.py from-reference referencia.xpz --out base.xpz
+   python utilities/compose_xpz.py add-object base.xpz meu_objeto.xml --out saida.xpz
    ```
 
-## Available Templates
+   ou
 
-| Template | GeneXus Object Type |
-|----------|-------------------|
-| `procedure-template.xml` | Procedure (with Rules + Source parts) |
-| `webpanel-template.xml` | Web Panel (with Events + Layout parts) |
+   ```bash
+   python utilities/compose_xpz.py from-objects referencia.xpz meu_objeto.xml --out saida.xpz
+   ```
+
+## Header estrutural preservado
+
+`compose_xpz.py` preserva do XPZ de referencia os blocos estruturais abaixo quando eles existem:
+
+- `KMW`
+- `Source`
+- `KnowledgeBase`
+- `Attributes`
+- `Dependencies`
+
+Isso evita montar um XPZ com header parcial ou metadados incompativeis com a KB de destino.
+
+## Templates disponiveis
+
+| Template | Tipo GeneXus |
+|----------|--------------|
+| `procedure-template.xml` | Procedure com Parts de `Rules` e `Source` |
+| `webpanel-template.xml` | Web Panel com Parts de `Events` e `Layout` |
 | `masterpage-template.xml` | Web Master Panel / MasterPage |
-| `transaction-template.xml` | Transaction (with Structure + Rules + Events) |
+| `transaction-template.xml` | Transaction com `Structure`, `Rules` e `Events` |
 | `sdt-template.xml` | Structured Data Type |
-| `data-provider-template.xml` | Data Provider (declarative source) |
+| `data-provider-template.xml` | Data Provider |
 
-## Required GUIDs
+## GUIDs obrigatorios
 
-Every template needs GUIDs that are specific to the target KB. These include:
+Todo template precisa de GUIDs especificos da KB de destino:
 
-- **Object type GUID**: identifies the type (Procedure, Transaction, etc.)
-- **Part type GUIDs**: identifies each part (Source, Events, Rules, etc.)
-- **Object GUID**: unique identifier for the new object
+- `Object type GUID`: identifica o tipo do objeto
+- `Part type GUID`: identifica cada Part (`Source`, `Events`, `Rules`, etc.)
+- `Object GUID`: identifica unicamente o objeto novo
 
-Extract these from the Dependencies and Objects sections of an existing XPZ using `inspect_xpz.py`.
+Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ valido da mesma KB.
+
+## Guardrails
+
+- nunca inventar GUIDs
+- sempre usar um XPZ de referencia da mesma KB
+- sempre declarar no XML as variaveis usadas no source
+- validar o pacote final com `inspect_xpz.py` e, quando houver mutacao, com `genexus_platform.py validate`

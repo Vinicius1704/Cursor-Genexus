@@ -1,6 +1,6 @@
 # Cursor-GeneXus
 
-Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural e ferramentas de apoio.
+Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural, inspecao somente leitura de KBs e manipulacao segura de XPZ.
 
 ## Principios
 
@@ -13,12 +13,12 @@ Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em c
 
 ```
 Cursor-GeneXus/
-  utilities/              # 32 ferramentas Python (inspect, edit, compose, validate, platform)
-  tests/                  # Testes unitarios com fixtures sinteticos
-  documentation/          # Portal generico GeneXus (9 volumes) + guias + referencias
+  utilities/              # 32 ferramentas Python (inspect, search, compose, validate, platform, contracts)
+  tests/                  # Testes unitarios e contratuais com fixtures sinteticos
+  documentation/          # Portal generico GeneXus (9 volumes) + guias + referencias + superpowers
   skills-in-preparation/  # 10 skills com conhecimento de dominio real
   templates/              # Templates XML para objetos GeneXus
-  artifacts/              # Exports, relatorios, saidas temporarias
+  artifacts/              # Bundles de exportacao, reports gerados e saidas temporarias locais
   .cursor/rules/          # 4 Cursor Rules para guiar o AI
   .github/workflows/      # CI: validacao de contratos + testes
   AGENTS.md               # Guia para agentes AI
@@ -43,12 +43,14 @@ Cursor-GeneXus/
 
 | Utilitario | Funcao |
 |-----------|--------|
+| `inspect_genexus_kb.py` | Inspecionar KB GeneXus em modo somente leitura |
+| `search_nav_objects.py` | Buscar objetos em `nav_objs.xml` com filtros por stack |
 | `inspect_xpz.py` | Inspecionar conteudo de XPZ |
 | `edit_xpz.py` | Extrair/substituir source, alterar propriedades |
-| `compose_xpz.py` | Compor XPZ a partir de header + objetos XML |
+| `compose_xpz.py` | Compor XPZ preservando o header estrutural do XPZ de referencia |
 | `validate_genexus_source.py` | Validar codigo GeneXus antes de empacotar |
-| `inspect_genexus_kb.py` | Inspecionar arquivos de KB |
 | `genexus_platform.py` | Pipeline completo: snapshot, catalog, plan, apply, validate |
+| `workspace_contracts.py` | Validar contratos de skills, portal, referencias e linguagem editorial |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -63,10 +65,28 @@ Cursor-GeneXus/
 
 - [AGENTS.md](AGENTS.md) -- ponto de entrada para agentes AI
 - [Documentacao](documentation/README.md) -- portal generico GeneXus
-- [Guias](documentation/guides/) -- regras do workspace
-- [Referencias](documentation/references/) -- fontes oficiais + error database
+- [Guias](documentation/guides/README.md) -- regras operacionais e playbooks do workspace
+- [Referencias](documentation/references/README.md) -- fontes oficiais, manifestos e base de erros
+- [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
 - [Templates](templates/README.md) -- templates XML de objetos
+
+## Convencoes de saida
+
+- `artifacts/exports/` guarda bundles de mutacao e validacao gerados por `genexus_platform.py apply`
+- `artifacts/reports/` guarda reports derivados do workspace, como exportacoes de corpus
+- `artifacts/temporary/` guarda scratchpads e derivados efemeros de KBs e XPZs externos
+- apenas `.gitkeep` fica versionado nessas pastas; o restante e saida local ignorada
+
+## Validacao recomendada
+
+Execute a partir da raiz interna `Cursor-GeneXus/` quando alterar documentacao, skills ou contratos:
+
+```bash
+python utilities/workspace_contracts.py
+python -m unittest discover -s tests -p test_dual_authoring_tools.py
+python -m unittest discover -s tests -p test_compose_and_validate_xpz.py
+```
 
 ## Politica de persistencia
 
-Analises de KB ou XPZ externo podem acontecer sob demanda, mas seus derivados devem permanecer fora da superficie versionada. O destino permitido para saidas temporarias do workspace e `artifacts/temporary/`.
+Analises de KB ou XPZ externo podem acontecer sob demanda, mas seus derivados devem permanecer fora da superficie versionada. O destino permitido para saidas temporarias do workspace e `artifacts/temporary/`; qualquer relatorio permanente precisa nascer como regra generica, nao como memoria de uma KB externa.

@@ -6,3 +6,10 @@ Esta pasta guarda apenas analises genericas do proprio workspace. Estudo derivad
 
 - [2026-04-12-politica-sem-memoria-fixa.md](./2026-04-12-politica-sem-memoria-fixa.md)
 
+## Nao entra aqui
+
+- inventarios JSON de KB externa
+- bundles de mutacao
+- reports gerados em `artifacts/reports/`
+- derivados temporarios que pertencem a `artifacts/temporary/`
+

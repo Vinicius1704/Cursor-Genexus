@@ -49,22 +49,16 @@ def parse_args() -> argparse.Namespace:
 
 
 def extract_header(root: ET.Element) -> ET.Element:
-    """Build a minimal ExportFile root containing only KMW, Source, and Dependencies from a reference."""
+    """Build an ExportFile root preserving the structural header from a reference XPZ."""
     new_root = ET.Element("ExportFile")
 
-    kmw = root.find("./KMW")
-    if kmw is not None:
-        new_root.append(copy.deepcopy(kmw))
-    else:
-        raise ValueError("Reference XPZ does not contain a KMW element.")
-
-    source = root.find("./Source")
-    if source is not None:
-        new_root.append(copy.deepcopy(source))
-
-    deps = root.find("./Dependencies")
-    if deps is not None:
-        new_root.append(copy.deepcopy(deps))
+    ordered_tags = ["KMW", "Source", "KnowledgeBase", "Attributes", "Dependencies"]
+    for tag in ordered_tags:
+        node = root.find(f"./{tag}")
+        if node is not None:
+            new_root.append(copy.deepcopy(node))
+        elif tag == "KMW":
+            raise ValueError("Reference XPZ does not contain a KMW element.")
 
     objects = ET.SubElement(new_root, "Objects")  # noqa: F841
     ET.SubElement(new_root, "ObjectsIdentityMapping")

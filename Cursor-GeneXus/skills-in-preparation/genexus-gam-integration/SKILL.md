@@ -194,6 +194,50 @@ Database=NomeBancoGAM
 
 O Data Store GAM nao deve ser afetado por `EVENT_BEFORE_CONNECT` (que muda a conexao dinamicamente para multi-tenancy).
 
+## Repository identity in multi-tenant clones
+
+Quando um tenant e criado por clonagem fisica de banco, o repositorio GAM de
+aplicacao tambem e copiado. GAM clonado deve ser tratado como estado inseguro.
+Provisioning novo nunca deve aceitar template com schema gam; crie a base a
+partir de modelo sem GAM ou `template0`, restaure a aplicacao publica de forma
+controlada e inicialize GAM fresco por ferramenta oficial da plataforma.
+
+Fluxo recomendado para GAM por banco tenant:
+
+- Criar o `schema gam` no banco novo antes de qualquer grant para role tecnica.
+- Executar o `ReorganizationScript.txt` oficial da plataforma para criar as
+  tabelas GAM; o deploy tool nao cria/reorganiza tabelas.
+- Executar `GAMDeployTool -initialize` com `client.exe.config` e
+  `application.key` apontando para o banco tenant novo.
+- Importar aplicacao/roles/permissoes com
+  `GAMDeployTool -import -new_rep_create true -imp_users false`.
+- Usar o novo repositorio criado pelo import como identidade final do tenant.
+  Nao executar reconciliacao de repositorio como etapa normal de provisioning
+  fresco.
+- Criar o administrador inicial no fluxo oficial de importacao/inicializacao
+  do repositorio novo, com senha provisoria nova; usuarios exportados de outro
+  tenant nao devem entrar no pacote.
+
+Para bancos legados ja existentes, a reconciliacao deve ser auditavel e
+transacional:
+
+- Preservar `GAM-Manager` como repositorio tecnico.
+- Identificar exatamente um repositorio de aplicacao nao-manager.
+- Gerar novo `gam.repository.repguid`, `repname` e `repnamespace`.
+- Gerar nova chave em `gam.repositoryconnection.repconkey` e
+  `gam.sysconnectionconfig.sysconncfgkey`.
+- Usar PreserveUsers quando usuarios reais do tenant devem permanecer.
+- Em PreserveUsers, invalidar apenas runtime volatil: `gam.session`,
+  `gam.sessionlog`, `gam.sessionhistory`, `gam.oauthgrantuserapp`,
+  `gam.appauthreq` e `gam.logintmp`.
+- Nao remover `gam."User"` nem relacoes permanentes de usuario quando o modo
+  PreserveUsers estiver ativo.
+- Executar auditoria/dry-run antes de reconciliar bancos existentes.
+
+Em arquiteturas com roteamento central por `UsuarioTenant`, o GUID do usuario
+tenant-local deve ser persistido junto do tenant selecionado explicitamente. Nao
+presuma tenant padrao no cadastro de usuarios.
+
 ## Primary references
 
 - Leia as referencias do front matter (`fontes_principais`) como ponto de entrada.
@@ -215,6 +259,9 @@ O Data Store GAM nao deve ser afetado por `EVENT_BEFORE_CONNECT` (que muda a con
 - Nunca armazenar senhas em texto plano nas tabelas GAM
 - O Data Store GAM deve ser protegido no `EVENT_BEFORE_CONNECT` (nao trocar sua conexao)
 - Seeds sao especificos por ambiente -- nunca versionar dados reais no repositorio
+- Novo tenant nao deve nascer de template com schema gam
+- Reconciliacao de GAM clonado deve preservar `GAM-Manager` e declarar se usa
+  PreserveUsers ou purga legado
 
 ## Outputs
 

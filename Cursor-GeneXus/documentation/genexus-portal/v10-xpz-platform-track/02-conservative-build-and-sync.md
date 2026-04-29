@@ -1,0 +1,43 @@
+---
+id: v10-xpz-conservative-build-and-sync
+titulo: Build Conservador E Sync XPZ
+tipo: capitulo
+stack_profile: generic
+frameworks:
+  - genexus
+fontes_principais:
+  - README.md
+  - ../../analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
+confianca_maxima: confirmado
+relacionados:
+  - ../../../skills-in-preparation/genexus-xpz-builder/SKILL.md
+  - ../../../skills-in-preparation/genexus-xpz-sync/SKILL.md
+  - ../../../skills-in-preparation/genexus-xpz-doc-builder/SKILL.md
+  - ../../../templates/README.md
+tags:
+  - portal
+  - generic
+  - xpz
+  - sync
+  - builder
+---
+
+# Build Conservador E Sync XPZ
+
+Autoria XPZ segura depende de uma referencia real da mesma KB. O workspace pode compor, editar e validar estrutura, mas nao deve inventar GUIDs, header ou tipo de Part.
+
+## Build conservador
+
+O fluxo conservador usa um XPZ de referencia para preservar header estrutural e Dependencies. Depois aplica uma alteracao pequena, valida o XML gerado e separa o que foi confirmado localmente do que ainda precisa de importacao manual, especificacao ou build.
+
+## Sync
+
+Sync e a ponte entre um XPZ exportado pelo IDE e uma copia operacional. A fonte oficial deve ser declarada em cada execucao, e a copia operacional deve ficar fora da memoria permanente do repositorio quando representar KB real.
+
+## Documentacao derivada
+
+Documentacao pode resumir estrutura, riscos e decisoes genericas. Ela nao deve carregar inventario real, nomes privados ou JSON bruto de analise.
+
+## Skills principais
+
+Use [genexus-xpz-builder](../../../skills-in-preparation/genexus-xpz-builder/SKILL.md), [genexus-xpz-sync](../../../skills-in-preparation/genexus-xpz-sync/SKILL.md) e [genexus-xpz-doc-builder](../../../skills-in-preparation/genexus-xpz-doc-builder/SKILL.md). Os modelos iniciais ficam em [templates](../../../templates/README.md).

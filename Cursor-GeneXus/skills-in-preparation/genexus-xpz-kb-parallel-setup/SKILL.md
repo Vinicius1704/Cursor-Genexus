@@ -1,0 +1,70 @@
+---
+name: genexus-xpz-kb-parallel-setup
+description: Preparacao de pasta paralela XPZ/KbIntelligence com gate operacional antes de sync, indice ou automacao.
+id: genexus-xpz-kb-parallel-setup
+titulo: GeneXus XPZ KB Parallel Setup
+stack_profile: generic
+skill_type: orchestration
+kb_scope: xpz
+frameworks:
+  - genexus
+fontes_principais:
+  - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
+  - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
+relacionados:
+  - ../genexus-xpz-workflow/SKILL.md
+  - ../genexus-xpz-sync/SKILL.md
+  - ../genexus-xpz-index-triage/SKILL.md
+maturidade: seed
+tags:
+  - genexus
+  - xpz
+  - kb
+  - parallel
+  - gate
+---
+
+# GeneXus XPZ KB Parallel Setup
+
+## Purpose
+
+Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de sync, indice, documentacao ou automacao, sem recriar ou apagar material existente de forma destrutiva.
+
+## When to use
+
+- Ao iniciar uma trilha XPZ que precisa de area operacional fora da KB real
+- Ao configurar `KbIntelligence` ou pasta de XML derivado
+- Ao precisar garantir que scripts e indices so rodam depois de um gate minimo
+
+## Primary references
+
+- [Trilha XPZ v10](../../documentation/genexus-portal/v10-xpz-platform-track/README.md)
+- [Analise curatorial XPZ](../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md)
+- [Templates PowerShell XPZ](../../templates/README.md)
+
+## Workflow
+
+1. Defina a raiz paralela e confirme que ela nao e a pasta real da KB.
+2. Crie estrutura operacional minima para XPZ, XML derivado, logs e indice.
+3. Registre metadados sanitizados de origem, sem caminhos privados no repositorio.
+4. Rode o gate de estrutura antes de sync ou consulta de indice.
+5. So habilite rebuild de indice ou automacao quando o gate retornar estado valido.
+
+## Guardrails
+
+- Nao apagar ou recriar uma pasta existente sem aprovacao explicita.
+- Nao executar sync contra pasta de KB real.
+- Nao consultar indice derivado se o gate estrutural falhou.
+- Nao versionar arquivos de uma KB real nessa trilha.
+
+## Outputs
+
+- Estrutura de pasta paralela definida
+- Resultado de gate operacional
+- Lista de proximas acoes permitidas ou bloqueadas
+
+## Handoff
+
+- Para sincronizar XPZ depois do gate, use `genexus-xpz-sync`.
+- Para consultar indice derivado, use `genexus-xpz-index-triage`.
+- Para transformar fluxo recorrente em agendamento, use `genexus-xpz-daemon`.

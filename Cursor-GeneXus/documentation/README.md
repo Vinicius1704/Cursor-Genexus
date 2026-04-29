@@ -12,7 +12,7 @@ Esta pasta reune a superficie humana do projeto. O foco atual e manter contratos
 
 ## Superficies atuais
 
-- `genexus-portal/`: trilhas genericas por volume, stack e workflow
+- `genexus-portal/`: trilhas genericas por volume, stack, workflow e plataforma XPZ
 - `guides/`: contratos normativos e playbooks operacionais do workspace
 - `references/`: manifestos, catalogos e bases estaveis de referencia
 - `analyses/`: decisoes internas genericas do proprio workspace
@@ -32,4 +32,5 @@ A documentacao versionada descreve o workspace; ela nao substitui as saidas oper
 - analises mantem apenas consolidacoes genericas e politicas internas
 - referencias apontam para documentacao oficial e materiais estaveis
 - qualquer mudanca nessa superficie deve ser validada com `python utilities/workspace_contracts.py`
+- a trilha XPZ fica em [v10-xpz-platform-track](./genexus-portal/v10-xpz-platform-track/README.md)
 

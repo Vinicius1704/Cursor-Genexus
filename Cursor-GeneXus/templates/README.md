@@ -1,6 +1,6 @@
 # Templates de Objetos GeneXus
 
-Templates XML para tipos comuns de objeto GeneXus. Eles servem como ponto de partida para autoria programatica com `compose_xpz.py`, `edit_xpz.py` e o fluxo XPZ do workspace.
+Templates XML para tipos comuns de objeto GeneXus e templates PowerShell sanitizados para a trilha XPZ. Eles servem como ponto de partida para autoria programatica com `compose_xpz.py`, `edit_xpz.py` e o fluxo XPZ do workspace.
 
 ## Uso
 
@@ -45,6 +45,17 @@ Isso evita montar um XPZ com header parcial ou metadados incompativeis com a KB 
 | `sdt-template.xml` | Structured Data Type |
 | `data-provider-template.xml` | Data Provider |
 
+## Templates PowerShell XPZ
+
+Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao comandos oficiais do workspace nesta fase.
+
+| Template | Uso esperado |
+|----------|--------------|
+| `Test-KbGate.example.ps1` | Conferir estrutura minima de pasta paralela |
+| `Update-KbFromXpz.example.ps1` | Esbocar sync de XPZ exportado para XML operacional |
+| `Test-GeneXusMsBuildSetup.example.ps1` | Sondar caminhos MSBuild/headless informados explicitamente |
+| `Register-XpzWatchTask.example.ps1` | Planejar automacao local antes de registrar tarefa |
+
 ## GUIDs obrigatorios
 
 Todo template precisa de GUIDs especificos da KB de destino:
@@ -61,3 +72,4 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 - sempre usar um XPZ de referencia da mesma KB
 - sempre declarar no XML as variaveis usadas no source
 - validar o pacote final com `inspect_xpz.py` e, quando houver mutacao, com `genexus_platform.py validate`
+- tratar templates PowerShell como exemplos revisaveis, nao como automacao pronta

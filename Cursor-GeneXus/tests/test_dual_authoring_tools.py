@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
-from utilities.front_matter import front_matter_scalar, parse_front_matter_file
+from utilities.front_matter import front_matter_list, front_matter_scalar, parse_front_matter_file
 from utilities.workspace_contracts import FORBIDDEN_MEMORY_TOKENS
 
 
@@ -20,6 +20,17 @@ WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
 PORTAL_ROOT = ROOT / "documentation" / "genexus-portal"
 SKILLS_ROOT = ROOT / "skills-in-preparation"
 SKILL_ALLOWED_SCOPES = {"generic", "k2b", "wwp", "xpz"}
+XPZ_PLATFORM_SKILL_IDS = [
+    "genexus-xpz-workflow",
+    "genexus-xpz-reader",
+    "genexus-xpz-builder",
+    "genexus-xpz-sync",
+    "genexus-xpz-doc-builder",
+    "genexus-xpz-kb-parallel-setup",
+    "genexus-xpz-index-triage",
+    "genexus-xpz-msbuild-import-export",
+    "genexus-xpz-daemon",
+]
 
 
 @contextmanager
@@ -315,6 +326,59 @@ class GenericDocumentationStructureTests(unittest.TestCase):
             with self.subTest(path=path):
                 front_matter, _ = parse_front_matter_file(path)
                 self.assertIn(front_matter_scalar(front_matter, "kb_scope"), SKILL_ALLOWED_SCOPES)
+
+    def test_xpz_platform_skill_family_is_complete(self) -> None:
+        expected_subskills = set(XPZ_PLATFORM_SKILL_IDS) - {"genexus-xpz-workflow"}
+        router_path = SKILLS_ROOT / "genexus-xpz-workflow" / "SKILL.md"
+        router_front_matter, _ = parse_front_matter_file(router_path)
+        router_related = set(front_matter_list(router_front_matter, "relacionados"))
+
+        for skill_id in XPZ_PLATFORM_SKILL_IDS:
+            with self.subTest(skill_id=skill_id):
+                skill_path = SKILLS_ROOT / skill_id / "SKILL.md"
+                self.assertTrue(skill_path.exists(), f"missing XPZ platform skill: {skill_id}")
+
+                front_matter, _ = parse_front_matter_file(skill_path)
+                self.assertEqual(front_matter_scalar(front_matter, "id"), skill_id)
+                self.assertEqual(front_matter_scalar(front_matter, "stack_profile"), "generic")
+                self.assertEqual(front_matter_scalar(front_matter, "kb_scope"), "xpz")
+                self.assertIn("genexus", front_matter_list(front_matter, "frameworks"))
+                self.assertIn(front_matter_scalar(front_matter, "maturidade"), {"seed", "operational", "audited"})
+
+                if skill_id in expected_subskills:
+                    self.assertIn(f"../{skill_id}/SKILL.md", router_related)
+
+    def test_xpz_platform_skill_relationships_are_explicit(self) -> None:
+        expected_relationships = {
+            "genexus-xpz-builder": "../genexus-xpz-reader/SKILL.md",
+            "genexus-xpz-sync": "../genexus-xpz-kb-parallel-setup/SKILL.md",
+            "genexus-xpz-doc-builder": "../genexus-xpz-sync/SKILL.md",
+            "genexus-xpz-index-triage": "../genexus-xpz-kb-parallel-setup/SKILL.md",
+            "genexus-xpz-msbuild-import-export": "../genexus-validation-and-gxtest/SKILL.md",
+            "genexus-xpz-daemon": "../genexus-xpz-sync/SKILL.md",
+        }
+
+        for skill_id, expected_related_path in expected_relationships.items():
+            with self.subTest(skill_id=skill_id):
+                front_matter, body = parse_front_matter_file(SKILLS_ROOT / skill_id / "SKILL.md")
+                self.assertIn(expected_related_path, front_matter_list(front_matter, "relacionados"))
+                if skill_id == "genexus-xpz-msbuild-import-export":
+                    self.assertEqual(front_matter_scalar(front_matter, "maturidade"), "seed")
+                    self.assertIn("experimental", body.lower())
+
+    def test_xpz_platform_portal_volume_exists_and_links_skills(self) -> None:
+        volume_path = PORTAL_ROOT / "v10-xpz-platform-track" / "README.md"
+        self.assertTrue(volume_path.exists())
+
+        front_matter, body = parse_front_matter_file(volume_path)
+        self.assertEqual(front_matter_scalar(front_matter, "id"), "v10-xpz-platform-track")
+        self.assertEqual(front_matter_scalar(front_matter, "stack_profile"), "generic")
+        self.assertIn("genexus", front_matter_list(front_matter, "frameworks"))
+
+        body_and_links = body + "\n" + "\n".join(front_matter_list(front_matter, "relacionados"))
+        for skill_id in XPZ_PLATFORM_SKILL_IDS:
+            with self.subTest(skill_id=skill_id):
+                self.assertIn(skill_id, body_and_links)
 
 
 if __name__ == "__main__":

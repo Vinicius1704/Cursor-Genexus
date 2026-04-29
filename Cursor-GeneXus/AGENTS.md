@@ -2,7 +2,7 @@
 
 ## What This Workspace Does
 
-This is a Python workspace for documenting, validating, and automating GeneXus development workflows. It provides utilities for read-only KB inspection, XPZ composition and mutation, workspace contract validation, and generic documentation about GeneXus, K2B Tools, WorkWithPlus, and GAM.
+This is a Python workspace for documenting, validating, and automating GeneXus development workflows. It provides utilities for read-only KB inspection, XPZ composition and mutation, workspace contract validation, a local XPZ platform track, and generic documentation about GeneXus, K2B Tools, WorkWithPlus, and GAM.
 
 ## Core Policy
 
@@ -16,9 +16,9 @@ This is a Python workspace for documenting, validating, and automating GeneXus d
 Cursor-GeneXus/
   utilities/           # Python tools for KB inspection, XPZ handling, platform flows, and contracts
   tests/               # Unit and contract tests with fixtures
-  documentation/       # Generic GeneXus portal (9 volumes), guides, references, and superpowers
-  skills-in-preparation/  # 10 agent skills with domain knowledge
-  templates/           # XML templates for GeneXus objects
+  documentation/       # Generic GeneXus portal (10 volumes), guides, references, and superpowers
+  skills-in-preparation/  # 18 agent skills with domain knowledge
+  templates/           # XML templates and sanitized XPZ PowerShell examples
   artifacts/           # Exports, reports, temporary outputs
   .cursor/rules/       # Cursor rules for AI guidance
   .github/workflows/   # CI pipeline
@@ -30,7 +30,15 @@ Cursor-GeneXus/
 |-------|-------|
 | genexus-authoring-foundations | GeneXus syntax, variables, control structures, calls |
 | genexus-kb-readonly | KB file inspection, metadata extraction |
-| genexus-xpz-workflow | XPZ creation, modification, validation |
+| genexus-xpz-workflow | Router for the local XPZ platform |
+| genexus-xpz-reader | Structural XPZ/XML reading |
+| genexus-xpz-builder | Conservative XPZ creation and cloning |
+| genexus-xpz-sync | Sync from exported XPZ to operational XML |
+| genexus-xpz-doc-builder | Sanitized derived documentation |
+| genexus-xpz-kb-parallel-setup | Parallel folder, gate, and KbIntelligence setup |
+| genexus-xpz-index-triage | Triage through derived indexes |
+| genexus-xpz-msbuild-import-export | Experimental MSBuild/headless import-export |
+| genexus-xpz-daemon | Supervised local automation |
 | genexus-framework-triage | K2B vs WWP vs GAM detection |
 | genexus-validation-and-gxtest | Error catalog, pre-build validation |
 | genexus-k2b-authoring | K2B Tools: Entity Services, menus, security |
@@ -68,6 +76,13 @@ Cursor-GeneXus/
 3. Use `genexus_platform.py` for structured analysis (snapshot, catalog, plan, apply, validate)
 4. All derived outputs go to `artifacts/temporary/`
 5. After work is complete, discard ephemeral data
+
+## XPZ Platform Track
+
+- Start with `genexus-xpz-workflow` when the exact XPZ action is unclear.
+- Use `documentation/genexus-portal/v10-xpz-platform-track/README.md` as the human-facing map.
+- Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
+- Keep remote clones and raw inventories in `artifacts/temporary/`.
 
 ## Documentation Hygiene
 

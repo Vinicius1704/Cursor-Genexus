@@ -5,6 +5,7 @@ Esta pasta guarda apenas analises genericas do proprio workspace. Estudo derivad
 ## Conteudo atual
 
 - [2026-04-12-politica-sem-memoria-fixa.md](./2026-04-12-politica-sem-memoria-fixa.md)
+- [2026-04-29-gxbrasil-xpz-platform-curation.md](./2026-04-29-gxbrasil-xpz-platform-curation.md)
 
 ## Nao entra aqui
 

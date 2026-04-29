@@ -1,6 +1,6 @@
 # Cursor-GeneXus
 
-Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural, inspecao somente leitura de KBs e manipulacao segura de XPZ.
+Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural, inspecao somente leitura de KBs, manipulacao segura de XPZ e uma trilha local XPZ baseada em skills.
 
 ## Principios
 
@@ -15,9 +15,9 @@ Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em c
 Cursor-GeneXus/
   utilities/              # 32 ferramentas Python (inspect, search, compose, validate, platform, contracts)
   tests/                  # Testes unitarios e contratuais com fixtures sinteticos
-  documentation/          # Portal generico GeneXus (9 volumes) + guias + referencias + superpowers
-  skills-in-preparation/  # 10 skills com conhecimento de dominio real
-  templates/              # Templates XML para objetos GeneXus
+  documentation/          # Portal generico GeneXus (10 volumes) + guias + referencias + superpowers
+  skills-in-preparation/  # 18 skills com conhecimento de dominio real
+  templates/              # Templates XML e PowerShell sanitizado para XPZ
   artifacts/              # Bundles de exportacao, reports gerados e saidas temporarias locais
   .cursor/rules/          # 4 Cursor Rules para guiar o AI
   .github/workflows/      # CI: validacao de contratos + testes
@@ -30,7 +30,15 @@ Cursor-GeneXus/
 |-------|------|
 | genexus-authoring-foundations | Sintaxe GeneXus, variaveis, controle, chamadas |
 | genexus-kb-readonly | Inspecao de KB, metadados, indices |
-| genexus-xpz-workflow | Criacao, modificacao e validacao de XPZ |
+| genexus-xpz-workflow | Roteador da plataforma XPZ local |
+| genexus-xpz-reader | Leitura estrutural de XPZ/XML |
+| genexus-xpz-builder | Criacao e clonagem conservadora de XPZ |
+| genexus-xpz-sync | Sync entre XPZ exportado e XML operacional |
+| genexus-xpz-doc-builder | Documentacao derivada e sanitizada |
+| genexus-xpz-kb-parallel-setup | Pasta paralela, gate e KbIntelligence |
+| genexus-xpz-index-triage | Triagem por indice derivado |
+| genexus-xpz-msbuild-import-export | Import/export MSBuild experimental |
+| genexus-xpz-daemon | Automacao local supervisionada |
 | genexus-framework-triage | Deteccao K2B vs WWP vs GAM |
 | genexus-validation-and-gxtest | Catalogo de erros, validacao pre-build |
 | genexus-k2b-authoring | K2B Tools: Entity Services, menus, seguranca |
@@ -68,7 +76,8 @@ Cursor-GeneXus/
 - [Guias](documentation/guides/README.md) -- regras operacionais e playbooks do workspace
 - [Referencias](documentation/references/README.md) -- fontes oficiais, manifestos e base de erros
 - [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
-- [Templates](templates/README.md) -- templates XML de objetos
+- [Trilha XPZ](documentation/genexus-portal/v10-xpz-platform-track/README.md) -- plataforma local XPZ baseada em skills
+- [Templates](templates/README.md) -- templates XML de objetos e PowerShell XPZ sanitizado
 
 ## Convencoes de saida
 

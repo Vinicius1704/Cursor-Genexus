@@ -1,0 +1,43 @@
+# Curadoria Da Plataforma XPZ Local
+
+## Objetivo
+
+Registrar a curadoria generica do repositorio publico `GxBrasilNOficial/GeneXus-XPZ-Skills` para transformar a ideia em uma trilha local do `Cursor-GeneXus`, mantendo o clone integral apenas em `artifacts/temporary`.
+
+## Snapshot analisado
+
+- origem: `https://github.com/GxBrasilNOficial/GeneXus-XPZ-Skills`
+- commit baixado: `dba887f1c0625574a0803cfdb0b8fd84310e5ea9`
+- destino temporario local: `artifacts/temporary/gxbrasil-genexus-xpz-skills-20260429/`
+- regra de persistencia: a copia integral permanece ignorada pelo Git; o versionado e apenas a adaptacao local
+
+## Inventario curatorial
+
+O remoto foi usado como fonte metodologica para uma familia de skills e documentos locais. O inventario bruto de arquivos nao foi versionado como JSON nem como espelho; ele fica recuperavel pelo clone temporario enquanto a analise estiver em andamento.
+
+## Mapa remoto para local
+
+| Remoto | Local |
+|--------|-------|
+| `README.md` | `documentation/genexus-portal/v10-xpz-platform-track/README.md` |
+| `xpz-reader/SKILL.md` | `skills-in-preparation/genexus-xpz-reader/SKILL.md` |
+| `xpz-builder/SKILL.md` | `skills-in-preparation/genexus-xpz-builder/SKILL.md` |
+| `xpz-sync/SKILL.md` | `skills-in-preparation/genexus-xpz-sync/SKILL.md` |
+| `xpz-doc-builder/SKILL.md` | `skills-in-preparation/genexus-xpz-doc-builder/SKILL.md` |
+| `xpz-kb-parallel-setup/SKILL.md` | `skills-in-preparation/genexus-xpz-kb-parallel-setup/SKILL.md` |
+| `xpz-index-triage/SKILL.md` | `skills-in-preparation/genexus-xpz-index-triage/SKILL.md` |
+| `xpz-msbuild-import-export/SKILL.md` | `skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md` |
+| `xpz-daemon/SKILL.md` | `skills-in-preparation/genexus-xpz-daemon/SKILL.md` |
+| `xpz-kb-parallel-setup/examples/*.ps1` e scripts operacionais | `templates/powershell/xpz-platform/*.example.ps1` |
+
+## Decisoes de adaptacao
+
+- `genexus-xpz-workflow` passa a ser skill guarda-chuva e roteadora.
+- A familia `genexus-xpz-*` usa `kb_scope: xpz` e `stack_profile: generic`.
+- Scripts remotos entram primeiro como templates sanitizados, nao como comandos oficiais.
+- `genexus-xpz-index-triage` depende do gate de `genexus-xpz-kb-parallel-setup`.
+- `genexus-xpz-msbuild-import-export` fica experimental e controlada, nunca como padrao de producao.
+
+## Limites
+
+Esta analise nao certifica comportamento runtime, importacao GeneXus ou build. Ela apenas registra a transformacao do material remoto em contratos locais reutilizaveis.

@@ -20,6 +20,7 @@ relacionados:
   - v07-authoring-foundations/README.md
   - v08-k2btools-track/README.md
   - v09-workwithplus-track/README.md
+  - v10-xpz-platform-track/README.md
 tags:
   - portal
   - generic
@@ -53,4 +54,5 @@ Este portal organiza o conhecimento do workspace em trilhas genericas. O objetiv
 - [v07 - Fundamentos de autoria](v07-authoring-foundations/README.md)
 - [v08 - Trilha K2BTools](v08-k2btools-track/README.md)
 - [v09 - Trilha WorkWithPlus](v09-workwithplus-track/README.md)
+- [v10 - Trilha XPZ Platform](v10-xpz-platform-track/README.md)
 

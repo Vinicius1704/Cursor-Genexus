@@ -6,6 +6,9 @@
 - explicita a validacao documental por `workspace_contracts.py` e testes contratuais
 - alinha a documentacao de XPZ com o header estrutural preservado por `compose_xpz.py`
 - padroniza a navegacao entre `README`, `documentation/`, `templates/` e `AGENTS.md`
+- adiciona a trilha local `v10-xpz-platform-track` e a familia `genexus-xpz-*`
+- registra curadoria do remoto `GeneXus-XPZ-Skills` sem versionar copia bruta fora de `artifacts/temporary`
+- inclui templates PowerShell sanitizados para pasta paralela, sync, MSBuild e daemon XPZ
 
 ## 2026-04-12
 

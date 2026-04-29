@@ -2,6 +2,8 @@
 
 Esta camada transforma a curadoria dos Markdown do `GeneXus-XPZ-Skills` em conhecimento local, rastreavel e acionavel por agentes. Ela fica separada do corpus oficial para nao misturar documentacao oficial com pratica curada de XPZ.
 
+Snapshot curatorial atual: `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a`. A atualizacao incremental deste snapshot manteve a cobertura dos 82 Markdown e adicionou cards para SourceSanity, colisao de pacote, revisao por blocos, drift de metadados e importacao WorkWithPlus faseada.
+
 ## Objetivo
 
 - orientar agentes antes de tarefas GeneXus/XPZ
@@ -29,6 +31,14 @@ python utilities/genexus_knowledge.py preflight --task "sincronizar XPZ exportad
 ## Tipos de card
 
 `concept` representa uma regra, padrao ou decisao operacional que o agente deve conseguir aplicar. Exemplos: header XPZ, Part Types, campos estaveis, build conservador, gate, KB Intelligence, MSBuild e daemon.
+
+Os cards incrementais de maior risco sao:
+
+- `xpz-source-sanity-gate`: separa XML bem-formado de Source provavelmente importavel.
+- `xpz-package-round-collision`: bloqueia sobrescrita de rodada `nn` ja existente.
+- `xpz-functional-block-review`: obriga declarar bloco primario e limitar blocos adjacentes.
+- `xpz-metadata-drift-gate`: bloqueia triagem ampla quando metadados e indice divergem.
+- `xpz-wwp-import-order`: orienta importacao WorkWithPlus em fases controladas.
 
 `remote_markdown` representa uma ficha curta de rastreabilidade para um arquivo `.md` remoto. Ela aponta para o card conceitual relacionado e evita copiar o documento bruto.
 

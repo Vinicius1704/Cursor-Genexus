@@ -91,6 +91,8 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 
 O preflight retorna skills, cards, guardrails, riscos e validacoes esperadas. Ele orienta o agente, mas nao substitui importacao, especificacao ou build reais no GeneXus.
 
+Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao de pacote `import_file`, revisao por blocos funcionais, drift de metadados e ordem de importacao WorkWithPlus controlada.
+
 ## Convencoes de saida
 
 - `artifacts/exports/` guarda bundles de mutacao e validacao gerados por `genexus_platform.py apply`

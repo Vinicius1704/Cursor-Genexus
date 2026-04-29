@@ -49,9 +49,13 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 1. Use `genexus-xpz-reader` para levantar header, Dependencies, Parts e objetos de referencia.
 2. Extraia os blocos estruturais da mesma KB de destino: `KMW`, `Source`, `KnowledgeBase`, `Attributes` e `Dependencies`.
 3. Escolha template ou objeto base compativel com a familia a ser criada.
-4. Declare variaveis usadas no Source e preserve CDATA.
-5. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
-6. Documente o que foi validado: XML, estrutura, diffs e riscos remanescentes.
+4. Declare o bloco primario da mudanca e abra blocos adjacentes apenas por dependencia funcional explicita.
+5. Declare variaveis usadas no Source e preserve CDATA.
+6. Antes de gerar `import_file.xml`, separe XML bem-formado de Source provavelmente importavel.
+7. Se houver XML local com Source materialmente alterado, use o gate sanitizado de SourceSanity quando disponivel e trate falha como bloqueio.
+8. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, verifique colisao de prefixo e rodada `nn`; em colisao, aborte e sugira o proximo `nn` livre sem gravar.
+9. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
+10. Documente o que foi validado: XML, SourceSanity, estrutura, diffs e riscos remanescentes.
 
 ## Guardrails
 
@@ -59,6 +63,9 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 - Nunca chamar um XPZ de "pronto para producao" sem importacao e build reais fora do workspace.
 - Nao misturar templates sanitizados com dados reais de KB em area versionada.
 - Nao substituir o papel da revisao GeneXus: este fluxo prepara pacote, nao garante runtime.
+- Nao usar XML bem-formado como prova de Source importavel.
+- Nao sobrescrever pacote existente com o mesmo prefixo de frente e mesmo `nn`.
+- Nao ampliar revisao para o objeto inteiro sem transicao de bloco justificada.
 
 ## Outputs
 

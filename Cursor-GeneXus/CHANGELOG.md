@@ -11,6 +11,7 @@
 - inclui templates PowerShell sanitizados para pasta paralela, sync, MSBuild e daemon XPZ
 - amplia a trilha XPZ com cobertura curada dos Markdown remotos numerados, historicos, README, AGENTS, scripts e SKILL.md
 - adiciona a GeneXus Knowledge Layer com cards conceituais, 82 fichas remotas, manifesto, busca e preflight obrigatorio para agentes
+- atualiza a Knowledge Layer para o commit remoto `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a`, assimilando SourceSanity, colisao de pacote, revisao por blocos, drift de metadados e ordem de importacao WorkWithPlus
 
 ## 2026-04-12
 

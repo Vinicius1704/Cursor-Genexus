@@ -15,6 +15,8 @@ relacionados:
   - ../../genexus-knowledge/cards/concepts/xpz-conservative-builder.md
   - ../../genexus-knowledge/cards/concepts/xpz-kb-intelligence-index.md
   - ../../genexus-knowledge/cards/concepts/xpz-msbuild-headless.md
+  - ../../genexus-knowledge/cards/concepts/xpz-source-sanity-gate.md
+  - ../../genexus-knowledge/cards/concepts/xpz-package-round-collision.md
 tags:
   - portal
   - generic
@@ -40,6 +42,7 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 - `required_cards` lista os cards que o agente deve ler antes de agir.
 - `guardrails` registra limites que nao podem ser ignorados.
 - `risks` separa riscos remanescentes de validacao externa.
+- cards de SourceSanity, colisao de pacote, revisao por blocos ou drift de metadados funcionam como gates antes de empacotar, consultar indice amplo ou ampliar escopo de edicao.
 
 ## Limite
 

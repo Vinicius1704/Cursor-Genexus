@@ -50,7 +50,8 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo exp
 2. Exija parametros explicitos para KB, XPZ, log e modo de execucao.
 3. Gere preview ou plano antes de importacao real.
 4. Capture logs completos e separe erro de ferramenta, erro de XPZ e erro da KB.
-5. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
+5. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
+6. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
 
 ## Guardrails
 
@@ -58,6 +59,8 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo exp
 - Nao executar importacao real sem aprovacao explicita e backup externo.
 - Nao embutir caminhos privados em scripts versionados.
 - Nao afirmar sucesso se ha apenas log de comando iniciado; confirme resultado final.
+- Nao misturar estrutura base WorkWithPlus com instancia de pattern no mesmo raciocinio de importacao.
+- Planejar build e classificacao de erros apos cada fase WorkWithPlus.
 
 ## Outputs
 

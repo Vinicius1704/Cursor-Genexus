@@ -18,6 +18,7 @@ WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
 REPORTS_ROOT = ROOT / "artifacts" / "reports"
 MANIFEST_PATH = ROOT / "documentation" / "references" / "genexus-knowledge-manifest.json"
 KNOWLEDGE_ROOT = ROOT / "documentation" / "genexus-knowledge"
+CURRENT_REMOTE_COMMIT = "46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a"
 
 
 @contextmanager
@@ -38,9 +39,33 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         report = validate_knowledge_manifest(MANIFEST_PATH)
 
         self.assertEqual(report["error_count"], 0, msg=json.dumps(report, ensure_ascii=True, indent=2))
+        self.assertEqual(report["manifest"]["source_snapshot"]["commit"], CURRENT_REMOTE_COMMIT)
         self.assertEqual(report["coverage"]["remote_markdown_count"], len(REMOTE_XPZ_MARKDOWN_PATHS))
         self.assertEqual(report["coverage"]["missing_remote_markdown_sources"], [])
         self.assertEqual(report["coverage"]["missing_remote_markdown_cards"], [])
+
+    def test_incremental_remote_commit_cards_are_available(self) -> None:
+        from utilities.genexus_knowledge import load_knowledge_manifest
+
+        manifest = load_knowledge_manifest(MANIFEST_PATH)
+        cards = {card["card_id"]: card for card in manifest["cards"]}
+
+        for card_id in [
+            "xpz-source-sanity-gate",
+            "xpz-package-round-collision",
+            "xpz-functional-block-review",
+            "xpz-metadata-drift-gate",
+            "xpz-wwp-import-order",
+        ]:
+            with self.subTest(card_id=card_id):
+                self.assertIn(card_id, cards)
+                self.assertTrue((ROOT / cards[card_id]["card_path"]).exists())
+
+        self.assertIn("Test-GeneXusSourceSanity.ps1", cards["xpz-source-sanity-gate"]["query_terms"])
+        self.assertIn("import_file", cards["xpz-package-round-collision"]["query_terms"])
+        self.assertIn("bloco primario", cards["xpz-functional-block-review"]["query_terms"])
+        self.assertIn("index-metadata", cards["xpz-metadata-drift-gate"]["query_terms"])
+        self.assertIn("WorkWithPlus", cards["xpz-wwp-import-order"]["query_terms"])
 
     def test_manifest_rejects_duplicate_card_ids(self) -> None:
         from utilities.genexus_knowledge import validate_knowledge_manifest
@@ -182,6 +207,53 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertTrue(payload["risks"])
         self.assertIn("python utilities/workspace_contracts.py", payload["validation_commands"])
 
+    def test_preflight_for_import_file_source_packaging_requires_new_gates(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "empacotar import_file.xml de Procedure com Source e verificar colisao nn",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "xpz_builder")
+        self.assertIn("xpz-source-sanity-gate", payload["required_cards"])
+        self.assertIn("xpz-package-round-collision", payload["required_cards"])
+        self.assertIn("xpz-functional-block-review", payload["required_cards"])
+        self.assertTrue(any("XML bem-formado" in guardrail for guardrail in payload["guardrails"]))
+        self.assertTrue(any("nao sobrescrever" in guardrail for guardrail in payload["guardrails"]))
+
+    def test_search_finds_source_sanity_and_package_collision_rules(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "search",
+                "--query",
+                "Test-GeneXusSourceSanity import_file colisao nn",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        card_ids = [match["card_id"] for match in payload["matches"][:5]]
+        self.assertIn("xpz-source-sanity-gate", card_ids)
+        self.assertIn("xpz-package-round-collision", card_ids)
+
     def test_preflight_for_xpz_reader_is_not_promoted_to_builder_by_exported_origin(self) -> None:
         result = subprocess.run(
             [
@@ -229,6 +301,28 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("experimental", " ".join(payload["risks"]).lower())
         self.assertIn("controlled", payload["confidence"])
 
+    def test_preflight_for_kb_intelligence_includes_metadata_drift_gate(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "consultar indice com kb-source-metadata possivelmente defasado",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "kb_intelligence")
+        self.assertIn("xpz-metadata-drift-gate", payload["required_cards"])
+        self.assertTrue(any("drift documental" in guardrail for guardrail in payload["guardrails"]))
+
     def test_build_writes_corpus_only_under_artifacts_reports(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             out_path = REPORTS_ROOT / f"genexus-knowledge-corpus-{uuid4().hex}.json"
@@ -256,6 +350,20 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertEqual(payload["corpus_schema_version"], "1.0")
         self.assertGreaterEqual(payload["coverage"]["card_count"], 90)
         self.assertEqual(payload["coverage"]["remote_markdown_count"], len(REMOTE_XPZ_MARKDOWN_PATHS))
+
+    def test_incremental_remote_script_templates_are_sanitized(self) -> None:
+        template_root = ROOT / "templates" / "powershell" / "xpz-platform"
+        for template_name in [
+            "Test-GeneXusSourceSanity.example.ps1",
+            "Test-KbSourceSanity.example.ps1",
+        ]:
+            with self.subTest(template_name=template_name):
+                template_path = template_root / template_name
+                self.assertTrue(template_path.exists())
+                text = template_path.read_text(encoding="utf-8-sig")
+                self.assertIn("param(", text)
+                self.assertNotIn("C:\\Users", text)
+                self.assertNotIn("AppData", text)
 
     def test_agents_guide_requires_genexus_knowledge_preflight(self) -> None:
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8-sig")

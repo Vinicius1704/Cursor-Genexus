@@ -424,7 +424,7 @@ def search_knowledge(*, query: str, limit: int = 10, manifest_path: Path | None 
 PROFILE_RULES = {
     "msbuild": {
         "tokens": {"msbuild", "headless", "importar", "exportar"},
-        "required_cards": ["xpz-msbuild-headless", "xpz-header-structure"],
+        "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-wwp-import-order"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-import-export", "genexus-validation-and-gxtest"],
         "risks": ["MSBuild/headless e fluxo experimental e controlado; exige probe, backup externo e logs completos."],
         "confidence": "controlled_experimental",
@@ -438,7 +438,7 @@ PROFILE_RULES = {
     },
     "kb_intelligence": {
         "tokens": {"intelligence", "indice", "index", "functional", "trace", "consulta", "triagem"},
-        "required_cards": ["xpz-parallel-folder-gate", "xpz-kb-intelligence-index"],
+        "required_cards": ["xpz-parallel-folder-gate", "xpz-kb-intelligence-index", "xpz-metadata-drift-gate"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-kb-parallel-setup", "genexus-xpz-index-triage"],
         "risks": ["Ausencia no indice nao prova inexistencia; o gate precisa estar OK."],
         "confidence": "strong_signal",
@@ -452,7 +452,14 @@ PROFILE_RULES = {
     },
     "xpz_builder": {
         "tokens": {"criar", "gerar", "builder", "build", "clonar", "transaction", "procedure", "webpanel", "xpz"},
-        "required_cards": ["xpz-header-structure", "xpz-conservative-builder", "xpz-object-families-risk"],
+        "required_cards": [
+            "xpz-header-structure",
+            "xpz-conservative-builder",
+            "xpz-object-families-risk",
+            "xpz-functional-block-review",
+            "xpz-source-sanity-gate",
+            "xpz-package-round-collision",
+        ],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-builder", "genexus-authoring-foundations", "genexus-validation-and-gxtest"],
         "risks": ["Validacao GeneXus externa ainda pendente; estrutura local nao prova importacao ou build."],
         "confidence": "strong_signal",

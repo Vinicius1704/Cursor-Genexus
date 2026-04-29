@@ -49,7 +49,9 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 2. Crie estrutura operacional minima para XPZ, XML derivado, logs e indice.
 3. Registre metadados sanitizados de origem, sem caminhos privados no repositorio.
 4. Rode o gate de estrutura antes de sync ou consulta de indice.
-5. So habilite rebuild de indice ou automacao quando o gate retornar estado valido.
+5. Compare `kb-source-metadata.md`, `index-metadata` e notas locais de `AGENTS.md` ou `README.md` quando houver declaracao de frescor.
+6. Quando a pasta paralela tambem gerar XML local para importacao, prever wrapper consultivo de SourceSanity antes do empacotamento.
+7. So habilite rebuild de indice, consulta ampla ou automacao quando o gate retornar estado valido e sem drift operacional relevante.
 
 ## Guardrails
 
@@ -57,6 +59,8 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 - Nao executar sync contra pasta de KB real.
 - Nao consultar indice derivado se o gate estrutural falhou.
 - Nao versionar arquivos de uma KB real nessa trilha.
+- Nao inferir frescor de indice por data de arquivo.
+- Nao declarar setup concluido se metadados efetivos e documentacao local divergirem.
 
 ## Outputs
 

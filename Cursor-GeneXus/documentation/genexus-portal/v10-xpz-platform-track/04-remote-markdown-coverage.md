@@ -15,6 +15,7 @@ relacionados:
   - 07-kb-intelligence-track.md
   - 08-msbuild-headless-and-daemon.md
   - 09-history-and-traceability.md
+  - 11-source-sanity-package-and-drift-gates.md
 tags:
   - portal
   - generic
@@ -27,6 +28,8 @@ tags:
 
 Este capitulo registra a cobertura local dos arquivos Markdown do snapshot remoto `GxBrasilNOficial/GeneXus-XPZ-Skills`. A regra local permanece a mesma: os documentos sao curados e reescritos como orientacao generica; a copia bruta fica apenas em `artifacts/temporary`.
 
+O manifesto da Knowledge Layer acompanha o commit curatorial atual `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a`, mantendo os mesmos 82 Markdown cobertos e adicionando a assimilacao incremental de SourceSanity, revisao por blocos, colisao de pacote, drift de metadados e importacao WorkWithPlus faseada.
+
 ## Mapa de tratamento
 
 - docs de base empirica e XML: consolidados em `05-empirical-xml-corpus.md`
@@ -34,6 +37,7 @@ Este capitulo registra a cobertura local dos arquivos Markdown do snapshot remot
 - docs KB Intelligence, scripts e historico tecnico: consolidados em `07-kb-intelligence-track.md`
 - docs MSBuild/headless e daemon: consolidados em `08-msbuild-headless-and-daemon.md`
 - docs historicos, inventario publico e pendencias: consolidados em `09-history-and-traceability.md`
+- regras incrementais de SourceSanity, pacotes e drift: consolidadas em `11-source-sanity-package-and-drift-gates.md`
 - `xpz-*/SKILL.md`: portados para `skills-in-preparation/genexus-xpz-*`
 
 ## Arquivos cobertos

@@ -55,6 +55,8 @@ Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao
 | `Update-KbFromXpz.example.ps1` | Esbocar sync de XPZ exportado para XML operacional |
 | `Test-GeneXusMsBuildSetup.example.ps1` | Sondar caminhos MSBuild/headless informados explicitamente |
 | `Register-XpzWatchTask.example.ps1` | Planejar automacao local antes de registrar tarefa |
+| `Test-GeneXusSourceSanity.example.ps1` | Exemplo de gate leve para XML bem-formado e Source sanity |
+| `Test-KbSourceSanity.example.ps1` | Wrapper local sanitizado para aplicar Source sanity em frente de pasta paralela |
 
 ## GUIDs obrigatorios
 
@@ -72,4 +74,6 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 - sempre usar um XPZ de referencia da mesma KB
 - sempre declarar no XML as variaveis usadas no source
 - validar o pacote final com `inspect_xpz.py` e, quando houver mutacao, com `genexus_platform.py validate`
+- diferenciar XML bem-formado de Source provavelmente importavel antes de gerar `import_file.xml`
+- abortar colisao de `NomeCurto_GUID_YYYYMMDD_nn` em vez de sobrescrever rodada existente
 - tratar templates PowerShell como exemplos revisaveis, nao como automacao pronta

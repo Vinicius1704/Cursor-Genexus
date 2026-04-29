@@ -46,8 +46,10 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 1. Trate o XPZ como ZIP com XML interno e preserve o arquivo original.
 2. Identifique `KMW`, `Source`, `KnowledgeBase`, `Attributes`, `Dependencies`, `Objects` e `ObjectsIdentityMapping` quando existirem.
 3. Classifique objetos por tipo, nome, GUID, Part e presenca de Source, Events, Rules, Layout ou Structure.
-4. Separe evidencia confirmada de inferencia: GUID presente e confirmado nao e igual a compatibilidade de importacao.
-5. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado, variaveis faltantes ou objetos sem mapeamento.
+4. Declare o bloco primario da analise quando o objeto for WebPanel, Transaction, Procedure, DataProvider ou API.
+5. Abra bloco adjacente apenas por dependencia funcional explicita e nomeie a transicao no handoff.
+6. Separe evidencia confirmada de inferencia: GUID presente e confirmado nao e igual a compatibilidade de importacao.
+7. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
 
 ## Guardrails
 
@@ -55,6 +57,8 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 - Nao inferir sucesso de importacao ou build a partir de XML bem formado.
 - Nao inventar significado de GUID quando ele nao esta mapeado em `Dependencies`.
 - Nao persistir inventarios reais de KB ou de terceiros em areas versionadas.
+- Nao transformar warning de SourceSanity em aprovacao automatica.
+- Nao concluir em escopo maior que o bloco funcional sustentado pela evidencia.
 
 ## Outputs
 

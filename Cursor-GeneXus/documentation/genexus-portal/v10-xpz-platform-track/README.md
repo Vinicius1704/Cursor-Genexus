@@ -8,6 +8,7 @@ frameworks:
 fontes_principais:
   - ../README.md
   - ../../analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
+  - ../../analyses/2026-04-29-gxbrasil-xpz-skills-incremental-update.md
 confianca_maxima: confirmado
 relacionados:
   - 01-structural-reading.md
@@ -20,6 +21,7 @@ relacionados:
   - 08-msbuild-headless-and-daemon.md
   - 09-history-and-traceability.md
   - 10-agent-knowledge-preflight.md
+  - 11-source-sanity-package-and-drift-gates.md
   - ../../../skills-in-preparation/genexus-xpz-workflow/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-reader/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-builder/SKILL.md
@@ -51,6 +53,7 @@ Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../.
 - pasta paralela, gate, indice derivado e triagem por `KbIntelligence`
 - uso experimental e controlado de MSBuild/headless
 - automacao recorrente apenas depois de gate e aprovacao explicita
+- Source sanity, colisao de pacote, revisao por blocos e drift de metadados antes de empacotar ou consultar indice amplo
 
 ## Skills da trilha
 
@@ -76,6 +79,7 @@ Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../.
 - [MSBuild/headless e daemon](08-msbuild-headless-and-daemon.md)
 - [Historico e rastreabilidade](09-history-and-traceability.md)
 - [Preflight agentico da Knowledge Layer](10-agent-knowledge-preflight.md)
+- [Source sanity, pacotes e drift](11-source-sanity-package-and-drift-gates.md)
 
 ## Preflight obrigatorio
 

@@ -36,4 +36,5 @@ A documentacao versionada descreve o workspace; ela nao substitui as saidas oper
 - qualquer mudanca nessa superficie deve ser validada com `python utilities/workspace_contracts.py`
 - a trilha XPZ fica em [v10-xpz-platform-track](./genexus-portal/v10-xpz-platform-track/README.md)
 - tarefas GeneXus/XPZ devem consultar `python utilities/genexus_knowledge.py preflight --task "..." --json` antes de acao operacional
+- tarefas de empacotamento XPZ devem separar XML bem-formado de Source provavelmente importavel e respeitar os gates de SourceSanity, colisao de pacote e revisao por blocos
 

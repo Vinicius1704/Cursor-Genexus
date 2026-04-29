@@ -2,8 +2,10 @@
   "genexus_knowledge_schema_version": "1.0",
   "source_snapshot": {
     "repository": "https://github.com/GxBrasilNOficial/GeneXus-XPZ-Skills",
-    "commit": "dba887f1c0625574a0803cfdb0b8fd84310e5ea9",
-    "remote_markdown_count": 82
+    "commit": "46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a",
+    "remote_markdown_count": 82,
+    "previous_commit": "dba887f1c0625574a0803cfdb0b8fd84310e5ea9",
+    "incremental_update_date": "2026-04-29"
   },
   "cards": [
     {
@@ -4247,6 +4249,239 @@
         "manter a fonte remota como rastreabilidade, nao como copia bruta"
       ],
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-sync-skill-md.md"
+    },
+    {
+      "card_id": "xpz-source-sanity-gate",
+      "title": "XPZ Source Sanity Gate",
+      "summary": "Separate well-formed XML from structurally conservative GeneXus Source before packaging importable XML.",
+      "topics": [
+        "xpz",
+        "source",
+        "validation"
+      ],
+      "source_paths": [
+        "08-guia-para-agente-gpt.md",
+        "xpz-builder/SKILL.md",
+        "scripts/Test-GeneXusSourceSanity.ps1"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "Test-GeneXusSourceSanity.ps1",
+        "SourceSanity",
+        "XML bem-formado",
+        "sourceSanityStatus",
+        "probablyImportable",
+        "import_file",
+        "Do Case",
+        "EndCase"
+      ],
+      "guardrails": [
+        "XML bem-formado nao prova importacao",
+        "sourceSanityStatus=fail bloqueia empacotamento",
+        "sourceSanityStatus=warn exige revisao conservadora"
+      ],
+      "agent_actions": [
+        "separar parse XML de Source sanity",
+        "rodar gate consultivo quando houver XML local",
+        "bloquear empacotamento em falha"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-source-sanity-gate.md"
+    },
+    {
+      "card_id": "xpz-package-round-collision",
+      "title": "XPZ Package Round Collision",
+      "summary": "Abort package writes when NomeCurto_GUID_YYYYMMDD_nn already exists; suggest the next round without auto-writing.",
+      "topics": [
+        "xpz",
+        "packaging",
+        "import-file"
+      ],
+      "source_paths": [
+        "README.md",
+        "xpz-builder/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "import_file",
+        "colisao nn",
+        "NomeCurto_GUID_YYYYMMDD_nn",
+        "PacotesGeradosParaImportacaoNaKbNoGenexus",
+        "nao sobrescrever"
+      ],
+      "guardrails": [
+        "nao sobrescrever rodada existente",
+        "nao autoincrementar em silencio",
+        "retornar erro explicito com proximo nn livre"
+      ],
+      "agent_actions": [
+        "verificar prefixo e nn antes de escrever",
+        "abortar em colisao",
+        "sugerir proxima rodada sem gravar"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-package-round-collision.md"
+    },
+    {
+      "card_id": "xpz-functional-block-review",
+      "title": "XPZ Functional Block Review",
+      "summary": "Declare the primary functional block, open adjacent blocks only by explicit dependency, and stop widening when evidence is enough.",
+      "topics": [
+        "xpz",
+        "block-review",
+        "authoring"
+      ],
+      "source_paths": [
+        "08-guia-para-agente-gpt.md",
+        "xpz-builder/SKILL.md",
+        "xpz-reader/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-xpz-reader"
+      ],
+      "query_terms": [
+        "bloco primario",
+        "bloco adjacente",
+        "functional block",
+        "Procedure",
+        "DataProvider",
+        "WebPanel",
+        "Transaction",
+        "API"
+      ],
+      "guardrails": [
+        "nao reabrir o objeto inteiro por reflexo",
+        "declarar transicao de bloco",
+        "concluir no menor escopo sustentado"
+      ],
+      "agent_actions": [
+        "declarar bloco primario",
+        "nomear transicao justificada",
+        "parar expansao quando hipotese estiver sustentada"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-functional-block-review.md"
+    },
+    {
+      "card_id": "xpz-metadata-drift-gate",
+      "title": "XPZ Metadata Drift Gate",
+      "summary": "Block broad KB Intelligence work when metadata timestamps, index metadata or local freshness notes drift.",
+      "topics": [
+        "kb-intelligence",
+        "metadata",
+        "gate"
+      ],
+      "source_paths": [
+        "README.md",
+        "08-guia-para-agente-gpt.md",
+        "xpz-kb-parallel-setup/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-kb-parallel-setup",
+        "genexus-xpz-index-triage"
+      ],
+      "query_terms": [
+        "index-metadata",
+        "kb-source-metadata.md",
+        "last_xpz_materialization_run_at",
+        "last_index_build_run_at",
+        "drift documental"
+      ],
+      "guardrails": [
+        "nao inferir frescor por data de arquivo",
+        "drift documental local tambem e pendencia de setup",
+        "gate bloqueado permite apenas diagnostico minimo"
+      ],
+      "agent_actions": [
+        "comparar metadados efetivos",
+        "bloquear triagem ampla se indice estiver defasado",
+        "oferecer regeneracao ou validacao"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-metadata-drift-gate.md"
+    },
+    {
+      "card_id": "xpz-wwp-import-order",
+      "title": "XPZ WorkWithPlus Import Order",
+      "summary": "Import WorkWithPlus packages in controlled phases and keep base structure separate from generated pattern instances.",
+      "topics": [
+        "xpz",
+        "msbuild",
+        "workwithplus"
+      ],
+      "source_paths": [
+        "xpz-msbuild-import-export/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-import-export",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "WorkWithPlus",
+        "WWP",
+        "SEM_WWP",
+        "COM_WWP",
+        "PreviewMode",
+        "import_file"
+      ],
+      "guardrails": [
+        "fluxo WorkWithPlus continua experimental e controlado",
+        "build apos cada fase de importacao",
+        "nao misturar estrutura base com instancia de pattern"
+      ],
+      "agent_actions": [
+        "separar fases de importacao",
+        "validar conflito por fase",
+        "planejar limpeza manual pos-import"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
+      ],
+      "confidence": "controlled_experimental",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-wwp-import-order.md"
     }
   ],
   "remote_markdown_sources": [
@@ -4315,7 +4550,8 @@
       "card_id": "remote-01e-moldes-sanitizados-core-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01e-moldes-sanitizados-core-md.md",
       "concept_cards": [
-        "xpz-sanitized-templates"
+        "xpz-sanitized-templates",
+        "xpz-package-round-collision"
       ],
       "curation_group": "templates",
       "status": "curated"
@@ -4355,7 +4591,10 @@
       "card_id": "remote-02-regras-operacionais-e-runtime-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-02-regras-operacionais-e-runtime-md.md",
       "concept_cards": [
-        "xpz-object-families-risk"
+        "xpz-object-families-risk",
+        "xpz-source-sanity-gate",
+        "xpz-functional-block-review",
+        "xpz-metadata-drift-gate"
       ],
       "curation_group": "object-risk",
       "status": "curated"
@@ -4365,7 +4604,8 @@
       "card_id": "remote-03-risco-e-decisao-por-tipo-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-03-risco-e-decisao-por-tipo-md.md",
       "concept_cards": [
-        "xpz-object-families-risk"
+        "xpz-object-families-risk",
+        "xpz-functional-block-review"
       ],
       "curation_group": "object-risk",
       "status": "curated"
@@ -4375,7 +4615,8 @@
       "card_id": "remote-04-webpanel-familias-e-templates-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-04-webpanel-familias-e-templates-md.md",
       "concept_cards": [
-        "xpz-object-families-risk"
+        "xpz-object-families-risk",
+        "xpz-functional-block-review"
       ],
       "curation_group": "object-risk",
       "status": "curated"
@@ -4415,7 +4656,9 @@
       "card_id": "remote-07-open-points-e-checklist-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-07-open-points-e-checklist-md.md",
       "concept_cards": [
-        "xpz-header-structure"
+        "xpz-header-structure",
+        "xpz-history-traceability",
+        "xpz-source-sanity-gate"
       ],
       "curation_group": "empirical-xml",
       "status": "curated"
@@ -4425,7 +4668,10 @@
       "card_id": "remote-08-guia-para-agente-gpt-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-08-guia-para-agente-gpt-md.md",
       "concept_cards": [
-        "xpz-agent-preflight"
+        "xpz-agent-preflight",
+        "xpz-source-sanity-gate",
+        "xpz-functional-block-review",
+        "xpz-metadata-drift-gate"
       ],
       "curation_group": "agent",
       "status": "curated"
@@ -4605,7 +4851,8 @@
       "card_id": "remote-999-ideias-pendentes-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-999-ideias-pendentes-md.md",
       "concept_cards": [
-        "xpz-history-traceability"
+        "xpz-history-traceability",
+        "xpz-source-sanity-gate"
       ],
       "curation_group": "history-traceability",
       "status": "curated"
@@ -4625,7 +4872,10 @@
       "card_id": "remote-readme-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-readme-md.md",
       "concept_cards": [
-        "xpz-header-structure"
+        "xpz-header-structure",
+        "xpz-source-sanity-gate",
+        "xpz-package-round-collision",
+        "xpz-metadata-drift-gate"
       ],
       "curation_group": "empirical-xml",
       "status": "curated"
@@ -4995,7 +5245,10 @@
       "card_id": "remote-xpz-builder-skill-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-skill-md.md",
       "concept_cards": [
-        "xpz-conservative-builder"
+        "xpz-conservative-builder",
+        "xpz-source-sanity-gate",
+        "xpz-package-round-collision",
+        "xpz-functional-block-review"
       ],
       "curation_group": "skills",
       "status": "curated"
@@ -5035,7 +5288,9 @@
       "card_id": "remote-xpz-kb-parallel-setup-skill-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-kb-parallel-setup-skill-md.md",
       "concept_cards": [
-        "xpz-parallel-folder-gate"
+        "xpz-parallel-folder-gate",
+        "xpz-metadata-drift-gate",
+        "xpz-source-sanity-gate"
       ],
       "curation_group": "kb-intelligence",
       "status": "curated"
@@ -5045,7 +5300,8 @@
       "card_id": "remote-xpz-msbuild-import-export-skill-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-msbuild-import-export-skill-md.md",
       "concept_cards": [
-        "xpz-msbuild-headless"
+        "xpz-msbuild-headless",
+        "xpz-wwp-import-order"
       ],
       "curation_group": "msbuild-headless",
       "status": "curated"
@@ -5055,7 +5311,8 @@
       "card_id": "remote-xpz-reader-skill-md",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-reader-skill-md.md",
       "concept_cards": [
-        "xpz-header-structure"
+        "xpz-header-structure",
+        "xpz-functional-block-review"
       ],
       "curation_group": "empirical-xml",
       "status": "curated"

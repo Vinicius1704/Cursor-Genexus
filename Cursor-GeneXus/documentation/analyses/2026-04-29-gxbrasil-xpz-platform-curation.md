@@ -42,6 +42,10 @@ O remoto foi usado como fonte metodologica para uma familia de skills e document
 
 A Fase 2 adiciona cobertura explicita para os Markdown remotos em `documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md`. Os documentos numerados, historicos, README, AGENTS, README de scripts e SKILL.md sao tratados por mapa de cobertura e capitulos curados, sem copia literal.
 
+## Atualizacao incremental
+
+Depois da curadoria inicial, o commit remoto `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a` foi assimilado sem alterar a contagem de 82 Markdown. A analise incremental fica em `documentation/analyses/2026-04-29-gxbrasil-xpz-skills-incremental-update.md` e adiciona SourceSanity, colisao de pacote, revisao por blocos, drift de metadados e ordem de importacao WorkWithPlus.
+
 ## Limites
 
 Esta analise nao certifica comportamento runtime, importacao GeneXus ou build. Ela apenas registra a transformacao do material remoto em contratos locais reutilizaveis.

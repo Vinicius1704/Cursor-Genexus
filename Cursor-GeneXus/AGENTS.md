@@ -85,6 +85,7 @@ Cursor-GeneXus/
 - Read the returned `required_cards` before implementing.
 - Treat `guardrails` and `risks` as hard constraints for the current task.
 - Preflight does not prove import, specification, build, or runtime success.
+- Packaging tasks that mention `Source`, `import_file`, WorkWithPlus, metadata freshness, or broad KB Intelligence triage must honor the returned SourceSanity, package-collision, block-review, metadata-drift, and WWP import-order cards before proceeding.
 
 ## XPZ Platform Track
 
@@ -93,6 +94,7 @@ Cursor-GeneXus/
 - Use `documentation/genexus-knowledge/README.md` and `utilities/genexus_knowledge.py` as the agent-facing map.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.
+- Separate well-formed XML from probably importable GeneXus Source before presenting an XPZ package as ready for external validation.
 
 ## Documentation Hygiene
 

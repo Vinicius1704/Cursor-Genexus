@@ -10,6 +10,7 @@ frameworks:
   - genexus
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
+  - ../../documentation/genexus-knowledge/README.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-reader/SKILL.md
@@ -51,15 +52,16 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 
 ## Workflow
 
-1. Classifique a intencao: ler, gerar, sincronizar, documentar, preparar pasta paralela, consultar indice, usar MSBuild ou observar pasta.
-2. Encaminhe leitura e diagnostico estrutural para `genexus-xpz-reader`.
-3. Encaminhe criacao, clonagem ou empacotamento conservador para `genexus-xpz-builder`.
-4. Encaminhe alinhamento entre XPZ exportado e arquivo XML oficial para `genexus-xpz-sync`.
-5. Encaminhe materializacao de documentacao derivada para `genexus-xpz-doc-builder`.
-6. Encaminhe ambiente paralelo e gate operacional para `genexus-xpz-kb-parallel-setup`.
-7. Encaminhe consultas em indice derivado para `genexus-xpz-index-triage`.
-8. Encaminhe import/export headless controlado para `genexus-xpz-msbuild-import-export`.
-9. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
+1. Rode `python utilities/genexus_knowledge.py preflight --task "<tarefa>" --json` antes de agir em tarefas GeneXus/XPZ.
+2. Classifique a intencao: ler, gerar, sincronizar, documentar, preparar pasta paralela, consultar indice, usar MSBuild ou observar pasta.
+3. Encaminhe leitura e diagnostico estrutural para `genexus-xpz-reader`.
+4. Encaminhe criacao, clonagem ou empacotamento conservador para `genexus-xpz-builder`.
+5. Encaminhe alinhamento entre XPZ exportado e arquivo XML oficial para `genexus-xpz-sync`.
+6. Encaminhe materializacao de documentacao derivada para `genexus-xpz-doc-builder`.
+7. Encaminhe ambiente paralelo e gate operacional para `genexus-xpz-kb-parallel-setup`.
+8. Encaminhe consultas em indice derivado para `genexus-xpz-index-triage`.
+9. Encaminhe import/export headless controlado para `genexus-xpz-msbuild-import-export`.
+10. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
 
 ## Guardrails
 
@@ -68,6 +70,7 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 - Nao versionar inventario bruto de KB, XPZ externo ou copia integral do remoto fora de `artifacts/temporary`.
 - Tratar scripts PowerShell desta fase como templates operacionais sanitizados, nao como CLI oficial.
 - Preferir caminhos relativos do workspace em skills, docs e templates versionados.
+- Tratar guardrails retornados pelo preflight da Knowledge Layer como restricoes da tarefa.
 
 ## Outputs
 

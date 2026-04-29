@@ -10,6 +10,7 @@ frameworks:
   - genexus
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
+  - ../../documentation/genexus-knowledge/README.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md

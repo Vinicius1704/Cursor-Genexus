@@ -2,7 +2,7 @@
 
 ## What This Workspace Does
 
-This is a Python workspace for documenting, validating, and automating GeneXus development workflows. It provides utilities for read-only KB inspection, XPZ composition and mutation, workspace contract validation, a local XPZ platform track, and generic documentation about GeneXus, K2B Tools, WorkWithPlus, and GAM.
+This is a Python workspace for documenting, validating, and automating GeneXus development workflows. It provides utilities for read-only KB inspection, XPZ composition and mutation, workspace contract validation, a local XPZ platform track, a GeneXus knowledge preflight layer, and generic documentation about GeneXus, K2B Tools, WorkWithPlus, and GAM.
 
 ## Core Policy
 
@@ -16,7 +16,7 @@ This is a Python workspace for documenting, validating, and automating GeneXus d
 Cursor-GeneXus/
   utilities/           # Python tools for KB inspection, XPZ handling, platform flows, and contracts
   tests/               # Unit and contract tests with fixtures
-  documentation/       # Generic GeneXus portal (10 volumes), guides, references, and superpowers
+  documentation/       # Generic GeneXus portal, knowledge layer, guides, references, and superpowers
   skills-in-preparation/  # 18 agent skills with domain knowledge
   templates/           # XML templates and sanitized XPZ PowerShell examples
   artifacts/           # Exports, reports, temporary outputs
@@ -59,6 +59,7 @@ Cursor-GeneXus/
 | `validate_genexus_source.py` | Pre-validate GeneXus source before packaging |
 | `genexus_platform.py` | Full pipeline: snapshot, catalog, plan, apply, validate |
 | `workspace_contracts.py` | Validate skills, portal pages, references, and core editorial rules |
+| `genexus_knowledge.py` | Search/preflight local GeneXus XPZ knowledge cards before agent action |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -72,15 +73,24 @@ Cursor-GeneXus/
 ## Working With External KBs/XPZs
 
 1. User provides an explicit path to a KB or XPZ
-2. Use `inspect_genexus_kb.py`, `search_nav_objects.py`, or `inspect_xpz.py` to understand the content
-3. Use `genexus_platform.py` for structured analysis (snapshot, catalog, plan, apply, validate)
-4. All derived outputs go to `artifacts/temporary/`
-5. After work is complete, discard ephemeral data
+2. Run `python utilities/genexus_knowledge.py preflight --task "<task>" --json` and follow the returned cards, skills, guardrails, and risks
+3. Use `inspect_genexus_kb.py`, `search_nav_objects.py`, or `inspect_xpz.py` to understand the content
+4. Use `genexus_platform.py` for structured analysis (snapshot, catalog, plan, apply, validate)
+5. All derived outputs go to `artifacts/temporary/`
+6. After work is complete, discard ephemeral data
+
+## Mandatory GeneXus Knowledge Preflight
+
+- Any GeneXus/XPZ task must start with `genexus_knowledge.py preflight` unless the task is purely editorial and unrelated to GeneXus behavior.
+- Read the returned `required_cards` before implementing.
+- Treat `guardrails` and `risks` as hard constraints for the current task.
+- Preflight does not prove import, specification, build, or runtime success.
 
 ## XPZ Platform Track
 
 - Start with `genexus-xpz-workflow` when the exact XPZ action is unclear.
 - Use `documentation/genexus-portal/v10-xpz-platform-track/README.md` as the human-facing map.
+- Use `documentation/genexus-knowledge/README.md` and `utilities/genexus_knowledge.py` as the agent-facing map.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.
 

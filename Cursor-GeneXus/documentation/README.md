@@ -5,6 +5,7 @@ Esta pasta reune a superficie humana do projeto. O foco atual e manter contratos
 ## Como navegar
 
 - [Portal GeneXus](./genexus-portal/README.md)
+- [GeneXus Knowledge Layer](./genexus-knowledge/README.md)
 - [Analises](./analyses/README.md)
 - [Guias](./guides/README.md)
 - [Referencias](./references/README.md)
@@ -13,6 +14,7 @@ Esta pasta reune a superficie humana do projeto. O foco atual e manter contratos
 ## Superficies atuais
 
 - `genexus-portal/`: trilhas genericas por volume, stack, workflow e plataforma XPZ
+- `genexus-knowledge/`: cards e preflight agentico para tarefas GeneXus/XPZ
 - `guides/`: contratos normativos e playbooks operacionais do workspace
 - `references/`: manifestos, catalogos e bases estaveis de referencia
 - `analyses/`: decisoes internas genericas do proprio workspace
@@ -33,4 +35,5 @@ A documentacao versionada descreve o workspace; ela nao substitui as saidas oper
 - referencias apontam para documentacao oficial e materiais estaveis
 - qualquer mudanca nessa superficie deve ser validada com `python utilities/workspace_contracts.py`
 - a trilha XPZ fica em [v10-xpz-platform-track](./genexus-portal/v10-xpz-platform-track/README.md)
+- tarefas GeneXus/XPZ devem consultar `python utilities/genexus_knowledge.py preflight --task "..." --json` antes de acao operacional
 

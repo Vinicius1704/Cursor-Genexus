@@ -1,0 +1,5074 @@
+{
+  "genexus_knowledge_schema_version": "1.0",
+  "source_snapshot": {
+    "repository": "https://github.com/GxBrasilNOficial/GeneXus-XPZ-Skills",
+    "commit": "dba887f1c0625574a0803cfdb0b8fd84310e5ea9",
+    "remote_markdown_count": 82
+  },
+  "cards": [
+    {
+      "card_id": "xpz-header-structure",
+      "title": "XPZ Header Structure",
+      "summary": "Read KMW, Source, KnowledgeBase, Attributes and Dependencies before claiming that an XPZ is usable.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "source_paths": [
+        "00-indice-da-base-genexus-xpz-xml.md",
+        "01-base-empirica-geral.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "query_terms": [
+        "xpz header",
+        "majorversion",
+        "source block",
+        "dependencies",
+        "knowledgebase"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "identificar blocos estruturais",
+        "separar evidencia confirmada de inferencia"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-header-structure.md"
+    },
+    {
+      "card_id": "xpz-part-types-dependencies",
+      "title": "XPZ Part Types and Dependencies",
+      "summary": "Resolve object and Part type identifiers from Dependencies or from a valid XPZ reference from the same KB.",
+      "topics": [
+        "xpz",
+        "part-types",
+        "dependencies"
+      ],
+      "source_paths": [
+        "01b-matriz-part-types-por-tipo.md",
+        "10-matriz-part-types-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "part type",
+        "dependencies",
+        "source part",
+        "events",
+        "rules",
+        "layout"
+      ],
+      "guardrails": [
+        "nao fixar GUID como verdade global",
+        "extrair tipos de referencia compativel"
+      ],
+      "agent_actions": [
+        "mapear Part por tipo de objeto",
+        "validar Dependencies antes de autoria"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/05-empirical-xml-corpus.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-part-types-dependencies.md"
+    },
+    {
+      "card_id": "xpz-stable-variable-fields",
+      "title": "XPZ Stable and Variable Fields",
+      "summary": "Separate reusable structure from volatile metadata such as paths, users, timestamps, GUIDs and environment data.",
+      "topics": [
+        "xpz",
+        "metadata",
+        "sanitization"
+      ],
+      "source_paths": [
+        "01c-campos-estaveis-vs-variaveis.md",
+        "11-campos-estaveis-vs-variaveis.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-xpz-doc-builder"
+      ],
+      "query_terms": [
+        "campos estaveis",
+        "campos variaveis",
+        "metadata",
+        "sanitizar"
+      ],
+      "guardrails": [
+        "nao versionar paths privados",
+        "nao promover metadata volatil a template"
+      ],
+      "agent_actions": [
+        "classificar campos antes de documentar",
+        "remover identificadores sensiveis"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/05-empirical-xml-corpus.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-stable-variable-fields.md"
+    },
+    {
+      "card_id": "xpz-structural-diffs",
+      "title": "XPZ Structural Diffs",
+      "summary": "Use before and after structural comparisons to explain what changed without implying GeneXus runtime success.",
+      "topics": [
+        "xpz",
+        "diff",
+        "validation"
+      ],
+      "source_paths": [
+        "01d-diffs-estruturais-por-tipo.md",
+        "12-diffs-estruturais-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "diff estrutural",
+        "before after",
+        "validacao",
+        "structural verified"
+      ],
+      "guardrails": [
+        "diff estrutural nao prova build",
+        "registrar limite de confianca"
+      ],
+      "agent_actions": [
+        "comparar objetos e Parts",
+        "listar riscos remanescentes"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-structural-diffs.md"
+    },
+    {
+      "card_id": "xpz-sanitized-templates",
+      "title": "XPZ Sanitized Templates",
+      "summary": "Use sanitized molds as starting points only after replacing placeholders with evidence from a target-compatible reference.",
+      "topics": [
+        "xpz",
+        "templates",
+        "sanitization"
+      ],
+      "source_paths": [
+        "01e-moldes-sanitizados-core.md",
+        "01f-moldes-sanitizados-dados-e-design.md",
+        "01g-moldes-sanitizados-componentes-e-fisico.md",
+        "01h-moldes-sanitizados-metadados-e-artefatos.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "template",
+        "molde sanitizado",
+        "placeholder",
+        "object xml"
+      ],
+      "guardrails": [
+        "templates nao sao XPZ prontos",
+        "substituir placeholders com referencia real"
+      ],
+      "agent_actions": [
+        "escolher template por familia",
+        "validar placeholders antes de empacotar"
+      ],
+      "portal_refs": [
+        "templates/README.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-sanitized-templates.md"
+    },
+    {
+      "card_id": "xpz-object-families-risk",
+      "title": "XPZ Object Families and Risk",
+      "summary": "Classify object family and risk before authoring: WebPanel, Transaction, Procedure, reports and metadata-heavy objects have different blast radius.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "source_paths": [
+        "03-risco-e-decisao-por-tipo.md",
+        "04-webpanel-familias-e-templates.md",
+        "05-transaction-familias-e-templates.md",
+        "05b-procedure-relatorio-familias-e-templates.md",
+        "06-padroes-de-objeto-e-nomenclatura.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "transaction",
+        "webpanel",
+        "procedure",
+        "risk",
+        "familia de objeto"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "classificar familia",
+        "escolher skill e template por risco"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-object-families-risk.md"
+    },
+    {
+      "card_id": "xpz-conservative-builder",
+      "title": "XPZ Conservative Builder",
+      "summary": "Create or clone XPZ packages only from target-compatible reference headers, Dependencies, GUIDs and Parts.",
+      "topics": [
+        "xpz",
+        "builder",
+        "authoring"
+      ],
+      "source_paths": [
+        "xpz-builder/SKILL.md",
+        "08-guia-para-agente-gpt.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-authoring-foundations",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "criar XPZ",
+        "clonar XPZ",
+        "transaction",
+        "GUID",
+        "compose xpz",
+        "builder"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "usar referencia da mesma KB",
+        "validacao local nao substitui importacao"
+      ],
+      "agent_actions": [
+        "extrair header de referencia",
+        "montar pacote conservador",
+        "validar diffs"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-conservative-builder.md"
+    },
+    {
+      "card_id": "xpz-sync-operational-copy",
+      "title": "XPZ Sync Operational Copy",
+      "summary": "Synchronize exported XPZ into an operational XML area while preserving the original source and traceability.",
+      "topics": [
+        "xpz",
+        "sync",
+        "xml"
+      ],
+      "source_paths": [
+        "xpz-sync/SKILL.md",
+        "11-plano-kb-intelligence-incremental.md"
+      ],
+      "skills": [
+        "genexus-xpz-sync",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "query_terms": [
+        "sincronizar",
+        "sync",
+        "XPZ exportado",
+        "xml operacional"
+      ],
+      "guardrails": [
+        "nao editar KB real sem gate",
+        "registrar origem do sync"
+      ],
+      "agent_actions": [
+        "definir origem e destino",
+        "acionar doc ou indice depois do sync"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-sync-operational-copy.md"
+    },
+    {
+      "card_id": "xpz-documentation-builder",
+      "title": "XPZ Documentation Builder",
+      "summary": "Generate human documentation from sanitized XPZ/XML evidence without committing raw inventories or third-party KB memory.",
+      "topics": [
+        "xpz",
+        "documentation",
+        "sanitization"
+      ],
+      "source_paths": [
+        "xpz-doc-builder/SKILL.md",
+        "09-inventario-e-rastreabilidade-publica.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "query_terms": [
+        "documentacao",
+        "markdown",
+        "inventario",
+        "sanitizado"
+      ],
+      "guardrails": [
+        "nao versionar inventario bruto",
+        "separar evidencia de inferencia"
+      ],
+      "agent_actions": [
+        "gerar resumo sanitizado",
+        "registrar limites de confianca"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-documentation-builder.md"
+    },
+    {
+      "card_id": "xpz-parallel-folder-gate",
+      "title": "XPZ Parallel Folder Gate",
+      "summary": "Prepare a parallel folder and pass a gate before sync, index rebuild, triage or automation touches derived XPZ/XML data.",
+      "topics": [
+        "xpz",
+        "gate",
+        "parallel-folder"
+      ],
+      "source_paths": [
+        "xpz-kb-parallel-setup/SKILL.md",
+        "21-kb-intelligence-fase-6-checklist-operacional-agente.md"
+      ],
+      "skills": [
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "query_terms": [
+        "pasta paralela",
+        "gate",
+        "Test-KbGate",
+        "estrutura"
+      ],
+      "guardrails": [
+        "nao usar pasta real da KB",
+        "bloquear indice se gate falhar"
+      ],
+      "agent_actions": [
+        "validar estrutura minima",
+        "liberar ou bloquear proximas acoes"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/03-parallel-folder-index-and-automation.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-parallel-folder-gate.md"
+    },
+    {
+      "card_id": "xpz-kb-intelligence-index",
+      "title": "XPZ KB Intelligence Index",
+      "summary": "Query derived KB Intelligence indexes only after the parallel-folder gate has passed and freshness is understood.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "source_paths": [
+        "xpz-index-triage/SKILL.md",
+        "17-kb-intelligence-fase-6-contrato.md",
+        "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
+        "29-kb-intelligence-estudo-update-incremental.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "query_terms": [
+        "KB Intelligence",
+        "indice",
+        "functional trace",
+        "triagem",
+        "consulta"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar indice derivado",
+        "decidir rebuild ou sync"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-kb-intelligence-index.md"
+    },
+    {
+      "card_id": "xpz-msbuild-headless",
+      "title": "XPZ MSBuild Headless",
+      "summary": "Treat MSBuild/headless import and export as experimental, controlled, logged and never as default production flow.",
+      "topics": [
+        "xpz",
+        "msbuild",
+        "headless"
+      ],
+      "source_paths": [
+        "10-base-operacional-msbuild-headless.md",
+        "xpz-msbuild-import-export/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-import-export",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "MSBuild",
+        "headless",
+        "importar XPZ",
+        "exportar XPZ",
+        "probe"
+      ],
+      "guardrails": [
+        "fluxo experimental e controlado",
+        "executar probe antes de importacao",
+        "backup externo obrigatorio para KB real"
+      ],
+      "agent_actions": [
+        "sondar ambiente",
+        "preparar parametros explicitos",
+        "capturar logs"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/08-msbuild-headless-and-daemon.md"
+      ],
+      "confidence": "controlled_experimental",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-msbuild-headless.md"
+    },
+    {
+      "card_id": "xpz-daemon-automation",
+      "title": "XPZ Daemon Automation",
+      "summary": "Automate XPZ watch or scheduler flows only after the manual flow, gate and rollback path are clear.",
+      "topics": [
+        "xpz",
+        "daemon",
+        "automation"
+      ],
+      "source_paths": [
+        "xpz-daemon/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-daemon",
+        "genexus-xpz-sync",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "query_terms": [
+        "daemon",
+        "Task Scheduler",
+        "watch folder",
+        "automacao",
+        "agendamento"
+      ],
+      "guardrails": [
+        "nao criar tarefa sem aprovacao explicita",
+        "logs e rollback precisam existir"
+      ],
+      "agent_actions": [
+        "testar fluxo manual",
+        "planejar status stop rollback"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/08-msbuild-headless-and-daemon.md"
+      ],
+      "confidence": "weak_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-daemon-automation.md"
+    },
+    {
+      "card_id": "xpz-agent-preflight",
+      "title": "XPZ Agent Preflight",
+      "summary": "Before GeneXus or XPZ work, classify intent and retrieve required cards, skills, guardrails and validation commands.",
+      "topics": [
+        "agent",
+        "preflight",
+        "xpz"
+      ],
+      "source_paths": [
+        "08-guia-para-agente-gpt.md",
+        "AGENTS.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "query_terms": [
+        "preflight",
+        "agente",
+        "antes de agir",
+        "skills",
+        "guardrails"
+      ],
+      "guardrails": [
+        "consultar Knowledge Layer antes de agir",
+        "documentar riscos e validacoes"
+      ],
+      "agent_actions": [
+        "rodar preflight",
+        "seguir skills recomendadas"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/10-agent-knowledge-preflight.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-agent-preflight.md"
+    },
+    {
+      "card_id": "xpz-history-traceability",
+      "title": "XPZ History and Traceability",
+      "summary": "Use historical remote notes as methodological input only; keep raw project memory outside versioned workspace state.",
+      "topics": [
+        "history",
+        "traceability",
+        "curation"
+      ],
+      "source_paths": [
+        "historico/README.md",
+        "09-inventario-e-rastreabilidade-publica.md",
+        "999-ideias-pendentes.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "query_terms": [
+        "historico",
+        "rastreabilidade",
+        "curadoria",
+        "inventario publico"
+      ],
+      "guardrails": [
+        "historico remoto nao vira memoria fixa",
+        "registrar commit de origem"
+      ],
+      "agent_actions": [
+        "usar historico como aprendizado",
+        "apontar mapa de cobertura"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/09-history-and-traceability.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-history-traceability.md"
+    },
+    {
+      "card_id": "remote-00-indice-da-base-genexus-xpz-xml-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 00 Indice Da Base Genexus Xpz Xml",
+      "summary": "Curated traceability card for remote Markdown `00-indice-da-base-genexus-xpz-xml.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "00-indice-da-base-genexus-xpz-xml.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "00 indice da base genexus xpz xml",
+        "00-indice-da-base-genexus-xpz-xml.md",
+        "dependencies",
+        "knowledgebase",
+        "majorversion",
+        "source block",
+        "xpz header"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-00-indice-da-base-genexus-xpz-xml-md.md"
+    },
+    {
+      "card_id": "remote-01-base-empirica-geral-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01 Base Empirica Geral",
+      "summary": "Curated traceability card for remote Markdown `01-base-empirica-geral.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01-base-empirica-geral.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "01 base empirica geral",
+        "01-base-empirica-geral.md",
+        "dependencies",
+        "knowledgebase",
+        "majorversion",
+        "source block",
+        "xpz header"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01-base-empirica-geral-md.md"
+    },
+    {
+      "card_id": "remote-01a-catalogo-e-padroes-empiricos-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01a Catalogo E Padroes Empiricos",
+      "summary": "Curated traceability card for remote Markdown `01a-catalogo-e-padroes-empiricos.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01a-catalogo-e-padroes-empiricos.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "01a catalogo e padroes empiricos",
+        "01a-catalogo-e-padroes-empiricos.md",
+        "dependencies",
+        "knowledgebase",
+        "majorversion",
+        "source block",
+        "xpz header"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01a-catalogo-e-padroes-empiricos-md.md"
+    },
+    {
+      "card_id": "remote-01b-matriz-part-types-por-tipo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01b Matriz Part Types Por Tipo",
+      "summary": "Curated traceability card for remote Markdown `01b-matriz-part-types-por-tipo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "part-types",
+        "dependencies"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01b-matriz-part-types-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-xpz-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/05-empirical-xml-corpus.md"
+      ],
+      "query_terms": [
+        "01b matriz part types por tipo",
+        "01b-matriz-part-types-por-tipo.md",
+        "dependencies",
+        "events",
+        "layout",
+        "part type",
+        "rules",
+        "source part"
+      ],
+      "guardrails": [
+        "nao fixar GUID como verdade global",
+        "extrair tipos de referencia compativel"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01b-matriz-part-types-por-tipo-md.md"
+    },
+    {
+      "card_id": "remote-01c-campos-estaveis-vs-variaveis-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01c Campos Estaveis Vs Variaveis",
+      "summary": "Curated traceability card for remote Markdown `01c-campos-estaveis-vs-variaveis.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "metadata",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01c-campos-estaveis-vs-variaveis.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/05-empirical-xml-corpus.md"
+      ],
+      "query_terms": [
+        "01c campos estaveis vs variaveis",
+        "01c-campos-estaveis-vs-variaveis.md",
+        "campos estaveis",
+        "campos variaveis",
+        "metadata",
+        "sanitizar"
+      ],
+      "guardrails": [
+        "nao versionar paths privados",
+        "nao promover metadata volatil a template"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01c-campos-estaveis-vs-variaveis-md.md"
+    },
+    {
+      "card_id": "remote-01d-diffs-estruturais-por-tipo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01d Diffs Estruturais Por Tipo",
+      "summary": "Curated traceability card for remote Markdown `01d-diffs-estruturais-por-tipo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "diff",
+        "validation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01d-diffs-estruturais-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "01d diffs estruturais por tipo",
+        "01d-diffs-estruturais-por-tipo.md",
+        "before after",
+        "diff estrutural",
+        "structural verified",
+        "validacao"
+      ],
+      "guardrails": [
+        "diff estrutural nao prova build",
+        "registrar limite de confianca"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01d-diffs-estruturais-por-tipo-md.md"
+    },
+    {
+      "card_id": "remote-01e-moldes-sanitizados-core-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01e Moldes Sanitizados Core",
+      "summary": "Curated traceability card for remote Markdown `01e-moldes-sanitizados-core.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "templates",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01e-moldes-sanitizados-core.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "portal_refs": [
+        "templates/README.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "01e moldes sanitizados core",
+        "01e-moldes-sanitizados-core.md",
+        "molde sanitizado",
+        "object xml",
+        "placeholder",
+        "template"
+      ],
+      "guardrails": [
+        "templates nao sao XPZ prontos",
+        "substituir placeholders com referencia real"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01e-moldes-sanitizados-core-md.md"
+    },
+    {
+      "card_id": "remote-01f-moldes-sanitizados-dados-e-design-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01f Moldes Sanitizados Dados E Design",
+      "summary": "Curated traceability card for remote Markdown `01f-moldes-sanitizados-dados-e-design.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "templates",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01f-moldes-sanitizados-dados-e-design.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "portal_refs": [
+        "templates/README.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "01f moldes sanitizados dados e design",
+        "01f-moldes-sanitizados-dados-e-design.md",
+        "molde sanitizado",
+        "object xml",
+        "placeholder",
+        "template"
+      ],
+      "guardrails": [
+        "templates nao sao XPZ prontos",
+        "substituir placeholders com referencia real"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01f-moldes-sanitizados-dados-e-design-md.md"
+    },
+    {
+      "card_id": "remote-01g-moldes-sanitizados-componentes-e-fisico-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01g Moldes Sanitizados Componentes E Fisico",
+      "summary": "Curated traceability card for remote Markdown `01g-moldes-sanitizados-componentes-e-fisico.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "templates",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01g-moldes-sanitizados-componentes-e-fisico.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "portal_refs": [
+        "templates/README.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "01g moldes sanitizados componentes e fisico",
+        "01g-moldes-sanitizados-componentes-e-fisico.md",
+        "molde sanitizado",
+        "object xml",
+        "placeholder",
+        "template"
+      ],
+      "guardrails": [
+        "templates nao sao XPZ prontos",
+        "substituir placeholders com referencia real"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01g-moldes-sanitizados-componentes-e-fisico-md.md"
+    },
+    {
+      "card_id": "remote-01h-moldes-sanitizados-metadados-e-artefatos-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 01h Moldes Sanitizados Metadados E Artefatos",
+      "summary": "Curated traceability card for remote Markdown `01h-moldes-sanitizados-metadados-e-artefatos.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "templates",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "01h-moldes-sanitizados-metadados-e-artefatos.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "portal_refs": [
+        "templates/README.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "01h moldes sanitizados metadados e artefatos",
+        "01h-moldes-sanitizados-metadados-e-artefatos.md",
+        "molde sanitizado",
+        "object xml",
+        "placeholder",
+        "template"
+      ],
+      "guardrails": [
+        "templates nao sao XPZ prontos",
+        "substituir placeholders com referencia real"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01h-moldes-sanitizados-metadados-e-artefatos-md.md"
+    },
+    {
+      "card_id": "remote-02-regras-operacionais-e-runtime-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 02 Regras Operacionais E Runtime",
+      "summary": "Curated traceability card for remote Markdown `02-regras-operacionais-e-runtime.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "02-regras-operacionais-e-runtime.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "query_terms": [
+        "02 regras operacionais e runtime",
+        "02-regras-operacionais-e-runtime.md",
+        "familia de objeto",
+        "procedure",
+        "risk",
+        "transaction",
+        "webpanel"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-02-regras-operacionais-e-runtime-md.md"
+    },
+    {
+      "card_id": "remote-03-risco-e-decisao-por-tipo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 03 Risco E Decisao Por Tipo",
+      "summary": "Curated traceability card for remote Markdown `03-risco-e-decisao-por-tipo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "03-risco-e-decisao-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "query_terms": [
+        "03 risco e decisao por tipo",
+        "03-risco-e-decisao-por-tipo.md",
+        "familia de objeto",
+        "procedure",
+        "risk",
+        "transaction",
+        "webpanel"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-03-risco-e-decisao-por-tipo-md.md"
+    },
+    {
+      "card_id": "remote-04-webpanel-familias-e-templates-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 04 Webpanel Familias E Templates",
+      "summary": "Curated traceability card for remote Markdown `04-webpanel-familias-e-templates.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "04-webpanel-familias-e-templates.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "query_terms": [
+        "04 webpanel familias e templates",
+        "04-webpanel-familias-e-templates.md",
+        "familia de objeto",
+        "procedure",
+        "risk",
+        "transaction",
+        "webpanel"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-04-webpanel-familias-e-templates-md.md"
+    },
+    {
+      "card_id": "remote-05-transaction-familias-e-templates-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 05 Transaction Familias E Templates",
+      "summary": "Curated traceability card for remote Markdown `05-transaction-familias-e-templates.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "05-transaction-familias-e-templates.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "query_terms": [
+        "05 transaction familias e templates",
+        "05-transaction-familias-e-templates.md",
+        "familia de objeto",
+        "procedure",
+        "risk",
+        "transaction",
+        "webpanel"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-05-transaction-familias-e-templates-md.md"
+    },
+    {
+      "card_id": "remote-05b-procedure-relatorio-familias-e-templates-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 05b Procedure Relatorio Familias E Templates",
+      "summary": "Curated traceability card for remote Markdown `05b-procedure-relatorio-familias-e-templates.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "05b-procedure-relatorio-familias-e-templates.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "query_terms": [
+        "05b procedure relatorio familias e templates",
+        "05b-procedure-relatorio-familias-e-templates.md",
+        "familia de objeto",
+        "procedure",
+        "risk",
+        "transaction",
+        "webpanel"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-05b-procedure-relatorio-familias-e-templates-md.md"
+    },
+    {
+      "card_id": "remote-06-padroes-de-objeto-e-nomenclatura-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 06 Padroes De Objeto E Nomenclatura",
+      "summary": "Curated traceability card for remote Markdown `06-padroes-de-objeto-e-nomenclatura.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "object-family",
+        "risk"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "06-padroes-de-objeto-e-nomenclatura.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/06-object-families-risk-and-agent.md"
+      ],
+      "query_terms": [
+        "06 padroes de objeto e nomenclatura",
+        "06-padroes-de-objeto-e-nomenclatura.md",
+        "familia de objeto",
+        "procedure",
+        "risk",
+        "transaction",
+        "webpanel"
+      ],
+      "guardrails": [
+        "nome e sinal, XML e evidencia",
+        "risco alto exige validacao externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-06-padroes-de-objeto-e-nomenclatura-md.md"
+    },
+    {
+      "card_id": "remote-07-open-points-e-checklist-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 07 Open Points E Checklist",
+      "summary": "Curated traceability card for remote Markdown `07-open-points-e-checklist.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "07-open-points-e-checklist.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "07 open points e checklist",
+        "07-open-points-e-checklist.md",
+        "dependencies",
+        "knowledgebase",
+        "majorversion",
+        "source block",
+        "xpz header"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-07-open-points-e-checklist-md.md"
+    },
+    {
+      "card_id": "remote-08-guia-para-agente-gpt-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 08 Guia Para Agente Gpt",
+      "summary": "Curated traceability card for remote Markdown `08-guia-para-agente-gpt.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "agent",
+        "preflight",
+        "xpz"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "08-guia-para-agente-gpt.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/10-agent-knowledge-preflight.md"
+      ],
+      "query_terms": [
+        "08 guia para agente gpt",
+        "08-guia-para-agente-gpt.md",
+        "agente",
+        "antes de agir",
+        "guardrails",
+        "preflight",
+        "skills"
+      ],
+      "guardrails": [
+        "consultar Knowledge Layer antes de agir",
+        "documentar riscos e validacoes"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-08-guia-para-agente-gpt-md.md"
+    },
+    {
+      "card_id": "remote-09-inventario-e-rastreabilidade-publica-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 09 Inventario E Rastreabilidade Publica",
+      "summary": "Curated traceability card for remote Markdown `09-inventario-e-rastreabilidade-publica.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "history",
+        "traceability",
+        "curation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "09-inventario-e-rastreabilidade-publica.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/09-history-and-traceability.md"
+      ],
+      "query_terms": [
+        "09 inventario e rastreabilidade publica",
+        "09-inventario-e-rastreabilidade-publica.md",
+        "curadoria",
+        "historico",
+        "inventario publico",
+        "rastreabilidade"
+      ],
+      "guardrails": [
+        "historico remoto nao vira memoria fixa",
+        "registrar commit de origem"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-09-inventario-e-rastreabilidade-publica-md.md"
+    },
+    {
+      "card_id": "remote-10-base-operacional-msbuild-headless-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 10 Base Operacional Msbuild Headless",
+      "summary": "Curated traceability card for remote Markdown `10-base-operacional-msbuild-headless.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "msbuild",
+        "headless"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "10-base-operacional-msbuild-headless.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-import-export",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/08-msbuild-headless-and-daemon.md"
+      ],
+      "query_terms": [
+        "10 base operacional msbuild headless",
+        "10-base-operacional-msbuild-headless.md",
+        "MSBuild",
+        "exportar XPZ",
+        "headless",
+        "importar XPZ",
+        "probe"
+      ],
+      "guardrails": [
+        "fluxo experimental e controlado",
+        "executar probe antes de importacao",
+        "backup externo obrigatorio para KB real"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-10-base-operacional-msbuild-headless-md.md"
+    },
+    {
+      "card_id": "remote-10-matriz-part-types-por-tipo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 10 Matriz Part Types Por Tipo",
+      "summary": "Curated traceability card for remote Markdown `10-matriz-part-types-por-tipo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "part-types",
+        "dependencies"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "10-matriz-part-types-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-xpz-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/05-empirical-xml-corpus.md"
+      ],
+      "query_terms": [
+        "10 matriz part types por tipo",
+        "10-matriz-part-types-por-tipo.md",
+        "dependencies",
+        "events",
+        "layout",
+        "part type",
+        "rules",
+        "source part"
+      ],
+      "guardrails": [
+        "nao fixar GUID como verdade global",
+        "extrair tipos de referencia compativel"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-10-matriz-part-types-por-tipo-md.md"
+    },
+    {
+      "card_id": "remote-11-campos-estaveis-vs-variaveis-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 11 Campos Estaveis Vs Variaveis",
+      "summary": "Curated traceability card for remote Markdown `11-campos-estaveis-vs-variaveis.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "metadata",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "11-campos-estaveis-vs-variaveis.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/05-empirical-xml-corpus.md"
+      ],
+      "query_terms": [
+        "11 campos estaveis vs variaveis",
+        "11-campos-estaveis-vs-variaveis.md",
+        "campos estaveis",
+        "campos variaveis",
+        "metadata",
+        "sanitizar"
+      ],
+      "guardrails": [
+        "nao versionar paths privados",
+        "nao promover metadata volatil a template"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-11-campos-estaveis-vs-variaveis-md.md"
+    },
+    {
+      "card_id": "remote-11-plano-kb-intelligence-incremental-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 11 Plano Kb Intelligence Incremental",
+      "summary": "Curated traceability card for remote Markdown `11-plano-kb-intelligence-incremental.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "11-plano-kb-intelligence-incremental.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "11 plano kb intelligence incremental",
+        "11-plano-kb-intelligence-incremental.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-11-plano-kb-intelligence-incremental-md.md"
+    },
+    {
+      "card_id": "remote-12-diffs-estruturais-por-tipo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 12 Diffs Estruturais Por Tipo",
+      "summary": "Curated traceability card for remote Markdown `12-diffs-estruturais-por-tipo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "diff",
+        "validation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "12-diffs-estruturais-por-tipo.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "12 diffs estruturais por tipo",
+        "12-diffs-estruturais-por-tipo.md",
+        "before after",
+        "diff estrutural",
+        "structural verified",
+        "validacao"
+      ],
+      "guardrails": [
+        "diff estrutural nao prova build",
+        "registrar limite de confianca"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-12-diffs-estruturais-por-tipo-md.md"
+    },
+    {
+      "card_id": "remote-14-kb-intelligence-fase-3-contrato-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 14 Kb Intelligence Fase 3 Contrato",
+      "summary": "Curated traceability card for remote Markdown `14-kb-intelligence-fase-3-contrato.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "14-kb-intelligence-fase-3-contrato.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "14 kb intelligence fase 3 contrato",
+        "14-kb-intelligence-fase-3-contrato.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-14-kb-intelligence-fase-3-contrato-md.md"
+    },
+    {
+      "card_id": "remote-16-kb-intelligence-fase-5-contrato-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 16 Kb Intelligence Fase 5 Contrato",
+      "summary": "Curated traceability card for remote Markdown `16-kb-intelligence-fase-5-contrato.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "16-kb-intelligence-fase-5-contrato.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "16 kb intelligence fase 5 contrato",
+        "16-kb-intelligence-fase-5-contrato.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-16-kb-intelligence-fase-5-contrato-md.md"
+    },
+    {
+      "card_id": "remote-17-kb-intelligence-fase-6-contrato-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 17 Kb Intelligence Fase 6 Contrato",
+      "summary": "Curated traceability card for remote Markdown `17-kb-intelligence-fase-6-contrato.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "17-kb-intelligence-fase-6-contrato.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "17 kb intelligence fase 6 contrato",
+        "17-kb-intelligence-fase-6-contrato.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-17-kb-intelligence-fase-6-contrato-md.md"
+    },
+    {
+      "card_id": "remote-18-kb-intelligence-fase-6-roteiro-investigacao-funcional-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 18 Kb Intelligence Fase 6 Roteiro Investigacao Funcional",
+      "summary": "Curated traceability card for remote Markdown `18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "18 kb intelligence fase 6 roteiro investigacao funcional",
+        "18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-18-kb-intelligence-fase-6-roteiro-investigacao-funcional-md.md"
+    },
+    {
+      "card_id": "remote-19-kb-intelligence-fase-6-exemplos-investigacao-funcional-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 19 Kb Intelligence Fase 6 Exemplos Investigacao Funcional",
+      "summary": "Curated traceability card for remote Markdown `19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "19 kb intelligence fase 6 exemplos investigacao funcional",
+        "19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-19-kb-intelligence-fase-6-exemplos-investigacao-funcional-md.md"
+    },
+    {
+      "card_id": "remote-21-kb-intelligence-fase-6-checklist-operacional-agente-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 21 Kb Intelligence Fase 6 Checklist Operacional Agente",
+      "summary": "Curated traceability card for remote Markdown `21-kb-intelligence-fase-6-checklist-operacional-agente.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "21-kb-intelligence-fase-6-checklist-operacional-agente.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "21 kb intelligence fase 6 checklist operacional agente",
+        "21-kb-intelligence-fase-6-checklist-operacional-agente.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-21-kb-intelligence-fase-6-checklist-operacional-agente-md.md"
+    },
+    {
+      "card_id": "remote-22-kb-intelligence-fase-6-contrato-functional-trace-basic-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 22 Kb Intelligence Fase 6 Contrato Functional Trace Basic",
+      "summary": "Curated traceability card for remote Markdown `22-kb-intelligence-fase-6-contrato-functional-trace-basic.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "22 kb intelligence fase 6 contrato functional trace basic",
+        "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-22-kb-intelligence-fase-6-contrato-functional-trace-basic-md.md"
+    },
+    {
+      "card_id": "remote-23-kb-intelligence-fase-6-exemplos-functional-trace-basic-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 23 Kb Intelligence Fase 6 Exemplos Functional Trace Basic",
+      "summary": "Curated traceability card for remote Markdown `23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "23 kb intelligence fase 6 exemplos functional trace basic",
+        "23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-23-kb-intelligence-fase-6-exemplos-functional-trace-basic-md.md"
+    },
+    {
+      "card_id": "remote-26-kb-intelligence-fase-6-verificacao-pos-filtro-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 26 Kb Intelligence Fase 6 Verificacao Pos Filtro",
+      "summary": "Curated traceability card for remote Markdown `26-kb-intelligence-fase-6-verificacao-pos-filtro.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "26-kb-intelligence-fase-6-verificacao-pos-filtro.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "26 kb intelligence fase 6 verificacao pos filtro",
+        "26-kb-intelligence-fase-6-verificacao-pos-filtro.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-26-kb-intelligence-fase-6-verificacao-pos-filtro-md.md"
+    },
+    {
+      "card_id": "remote-27-kb-intelligence-fase-6-primeira-resposta-funcional-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 27 Kb Intelligence Fase 6 Primeira Resposta Funcional",
+      "summary": "Curated traceability card for remote Markdown `27-kb-intelligence-fase-6-primeira-resposta-funcional.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "27-kb-intelligence-fase-6-primeira-resposta-funcional.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "27 kb intelligence fase 6 primeira resposta funcional",
+        "27-kb-intelligence-fase-6-primeira-resposta-funcional.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-27-kb-intelligence-fase-6-primeira-resposta-funcional-md.md"
+    },
+    {
+      "card_id": "remote-29-kb-intelligence-estudo-update-incremental-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 29 Kb Intelligence Estudo Update Incremental",
+      "summary": "Curated traceability card for remote Markdown `29-kb-intelligence-estudo-update-incremental.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "29-kb-intelligence-estudo-update-incremental.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "29 kb intelligence estudo update incremental",
+        "29-kb-intelligence-estudo-update-incremental.md",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-29-kb-intelligence-estudo-update-incremental-md.md"
+    },
+    {
+      "card_id": "remote-999-ideias-pendentes-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 999 Ideias Pendentes",
+      "summary": "Curated traceability card for remote Markdown `999-ideias-pendentes.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "history",
+        "traceability",
+        "curation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "999-ideias-pendentes.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/09-history-and-traceability.md"
+      ],
+      "query_terms": [
+        "999 ideias pendentes",
+        "999-ideias-pendentes.md",
+        "curadoria",
+        "historico",
+        "inventario publico",
+        "rastreabilidade"
+      ],
+      "guardrails": [
+        "historico remoto nao vira memoria fixa",
+        "registrar commit de origem"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-999-ideias-pendentes-md.md"
+    },
+    {
+      "card_id": "remote-agents-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Agents",
+      "summary": "Curated traceability card for remote Markdown `AGENTS.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "agent",
+        "preflight",
+        "xpz"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "AGENTS.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/10-agent-knowledge-preflight.md"
+      ],
+      "query_terms": [
+        "AGENTS.md",
+        "agente",
+        "agents",
+        "antes de agir",
+        "guardrails",
+        "preflight",
+        "skills"
+      ],
+      "guardrails": [
+        "consultar Knowledge Layer antes de agir",
+        "documentar riscos e validacoes"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-agents-md.md"
+    },
+    {
+      "card_id": "remote-readme-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Readme",
+      "summary": "Curated traceability card for remote Markdown `README.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "README.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "README.md",
+        "dependencies",
+        "knowledgebase",
+        "majorversion",
+        "readme",
+        "source block",
+        "xpz header"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-readme-md.md"
+    },
+    {
+      "card_id": "remote-historico-readme-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Readme",
+      "summary": "Curated traceability card for remote Markdown `historico/README.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "history",
+        "traceability",
+        "curation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/README.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/09-history-and-traceability.md"
+      ],
+      "query_terms": [
+        "curadoria",
+        "historico",
+        "historico/README.md",
+        "inventario publico",
+        "rastreabilidade",
+        "readme"
+      ],
+      "guardrails": [
+        "historico remoto nao vira memoria fixa",
+        "registrar commit de origem"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-readme-md.md"
+    },
+    {
+      "card_id": "remote-historico-base-geral-2026-03-validacoes-e-reclassificacoes-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 03 Validacoes E Reclassificacoes",
+      "summary": "Curated traceability card for remote Markdown `historico/base-geral/2026-03-validacoes-e-reclassificacoes.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "history",
+        "traceability",
+        "curation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/base-geral/2026-03-validacoes-e-reclassificacoes.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/09-history-and-traceability.md"
+      ],
+      "query_terms": [
+        "2026 03 validacoes e reclassificacoes",
+        "curadoria",
+        "historico",
+        "historico/base-geral/2026-03-validacoes-e-reclassificacoes.md",
+        "inventario publico",
+        "rastreabilidade"
+      ],
+      "guardrails": [
+        "historico remoto nao vira memoria fixa",
+        "registrar commit de origem"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-base-geral-2026-03-validacoes-e-reclassificacoes-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-12-kb-intelligence-fase-1-contrato-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 12 Kb Intelligence Fase 1 Contrato",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/12-kb-intelligence-fase-1-contrato.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/12-kb-intelligence-fase-1-contrato.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "12 kb intelligence fase 1 contrato",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/12-kb-intelligence-fase-1-contrato.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-12-kb-intelligence-fase-1-contrato-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-13-kb-intelligence-fase-2-contrato-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 13 Kb Intelligence Fase 2 Contrato",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "13 kb intelligence fase 2 contrato",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-13-kb-intelligence-fase-2-contrato-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-15-kb-intelligence-fase-4-contrato-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 15 Kb Intelligence Fase 4 Contrato",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/15-kb-intelligence-fase-4-contrato.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/15-kb-intelligence-fase-4-contrato.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "15 kb intelligence fase 4 contrato",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/15-kb-intelligence-fase-4-contrato.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-15-kb-intelligence-fase-4-contrato-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-20-kb-intelligence-fase-6-piloto-investigacao-funcional-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 20 Kb Intelligence Fase 6 Piloto Investigacao Funcional",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/20-kb-intelligence-fase-6-piloto-investigacao-funcional.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/20-kb-intelligence-fase-6-piloto-investigacao-funcional.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "20 kb intelligence fase 6 piloto investigacao funcional",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/20-kb-intelligence-fase-6-piloto-investigacao-funcional.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-20-kb-intelligence-fase-6-piloto-investigacao-funcional-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-1-validacao-kbexemplo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 1 Validacao Kbexemplo",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-1-validacao-kbexemplo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-1-validacao-kbexemplo.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 1 validacao kbexemplo",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-1-validacao-kbexemplo.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-1-validacao-kbexemplo-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 2 Dataprovider Validacao Kbexemplo",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 2 dataprovider validacao kbexemplo",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-encerramento-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 2 Encerramento",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-2-encerramento.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-encerramento.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 2 encerramento",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-encerramento.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-encerramento-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-3-encerramento-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 3 Encerramento",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-3-encerramento.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-3-encerramento.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 3 encerramento",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-3-encerramento.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-3-encerramento-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-4-encerramento-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 4 Encerramento",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-4-encerramento.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-4-encerramento.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 4 encerramento",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-4-encerramento.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-4-encerramento-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-1-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 1",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-1.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-1.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 1",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-1.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-1-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-10-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 10",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-10.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-10.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 10",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-10.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-10-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-11-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 11",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-11.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-11.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 11",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-11.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-11-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-12-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 12",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-12.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-12.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 12",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-12.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-12-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-13-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 13",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-13.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-13.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 13",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-13.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-13-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-14-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 14",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-14.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-14.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 14",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-14.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-14-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-15-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 15",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-15.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-15.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 15",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-15.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-15-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-16-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 16",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-16.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-16.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 16",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-16.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-16-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-17-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 17",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-17.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-17.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 17",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-17.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-17-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-18-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 18",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-18.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-18.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 18",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-18.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-18-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-2-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 2",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-2.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-2.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 2",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-2.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-2-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-3-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 3",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-3.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-3.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 3",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-3.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-3-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-4-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 4",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-4.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-4.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 4",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-4.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-4-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-5-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 5",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-5.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-5.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 5",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-5.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-5-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-6-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 6",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-6.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-6.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 6",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-6.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-6-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-7-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 7",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-7.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-7.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 7",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-7.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-7-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-8-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 8",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-8.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-8.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 8",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-8.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-8-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-9-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Incremento 9",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-9.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-9.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 incremento 9",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-9.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-9-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-triagem-pos-inc18-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Kb Intelligence Fase 5 Triagem Pos Inc18",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/2026-04-kb-intelligence-fase-5-triagem-pos-inc18.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-triagem-pos-inc18.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 kb intelligence fase 5 triagem pos inc18",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-triagem-pos-inc18.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-triagem-pos-inc18-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-24-kb-intelligence-fase-6-status-operacional-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 24 Kb Intelligence Fase 6 Status Operacional",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "24 kb intelligence fase 6 status operacional",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-24-kb-intelligence-fase-6-status-operacional-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-25-kb-intelligence-fase-6-estabilizacao-curta-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 25 Kb Intelligence Fase 6 Estabilizacao Curta",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "25 kb intelligence fase 6 estabilizacao curta",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-25-kb-intelligence-fase-6-estabilizacao-curta-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-28-kb-intelligence-fase-6-encerramento-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 28 Kb Intelligence Fase 6 Encerramento",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "28 kb intelligence fase 6 encerramento",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-28-kb-intelligence-fase-6-encerramento-md.md"
+    },
+    {
+      "card_id": "remote-historico-kb-intelligence-prompt-retomada-kb-intelligence-fase-6-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Prompt Retomada Kb Intelligence Fase 6",
+      "summary": "Curated traceability card for remote Markdown `historico/kb-intelligence/PROMPT-retomada-kb-intelligence-fase-6.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/kb-intelligence/PROMPT-retomada-kb-intelligence-fase-6.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/kb-intelligence/PROMPT-retomada-kb-intelligence-fase-6.md",
+        "indice",
+        "prompt retomada kb intelligence fase 6",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-prompt-retomada-kb-intelligence-fase-6-md.md"
+    },
+    {
+      "card_id": "remote-historico-sugestoes-externas-2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: 2026 04 Plano Genexus Kb Intelligence V1 Sugestao Externa",
+      "summary": "Curated traceability card for remote Markdown `historico/sugestoes-externas/2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "historico/sugestoes-externas/2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "2026 04 plano genexus kb intelligence v1 sugestao externa",
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "historico/sugestoes-externas/2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa.md",
+        "indice",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-sugestoes-externas-2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa-md.md"
+    },
+    {
+      "card_id": "remote-scripts-readme-kb-intelligence-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Readme Kb Intelligence",
+      "summary": "Curated traceability card for remote Markdown `scripts/README-kb-intelligence.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "scripts/README-kb-intelligence.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "readme kb intelligence",
+        "scripts/README-kb-intelligence.md",
+        "triagem"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-scripts-readme-kb-intelligence-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-builder/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder",
+        "authoring"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-builder/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-authoring-foundations",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "GUID",
+        "builder",
+        "clonar XPZ",
+        "compose xpz",
+        "criar XPZ",
+        "skill",
+        "transaction",
+        "xpz-builder/SKILL.md"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "usar referencia da mesma KB",
+        "validacao local nao substitui importacao"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-daemon-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-daemon/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "daemon",
+        "automation"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-daemon/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-daemon",
+        "genexus-xpz-sync",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/08-msbuild-headless-and-daemon.md"
+      ],
+      "query_terms": [
+        "Task Scheduler",
+        "agendamento",
+        "automacao",
+        "daemon",
+        "skill",
+        "watch folder",
+        "xpz-daemon/SKILL.md"
+      ],
+      "guardrails": [
+        "nao criar tarefa sem aprovacao explicita",
+        "logs e rollback precisam existir"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-daemon-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-doc-builder-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-doc-builder/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "documentation",
+        "sanitization"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-doc-builder/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-doc-builder"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "documentacao",
+        "inventario",
+        "markdown",
+        "sanitizado",
+        "skill",
+        "xpz-doc-builder/SKILL.md"
+      ],
+      "guardrails": [
+        "nao versionar inventario bruto",
+        "separar evidencia de inferencia"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-doc-builder-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-index-triage-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-index-triage/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "kb-intelligence",
+        "index",
+        "triage"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-index-triage/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "query_terms": [
+        "KB Intelligence",
+        "consulta",
+        "functional trace",
+        "indice",
+        "skill",
+        "triagem",
+        "xpz-index-triage/SKILL.md"
+      ],
+      "guardrails": [
+        "ausencia no indice nao prova inexistencia",
+        "nao consultar SQLite fora de gate"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-index-triage-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-kb-parallel-setup-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-kb-parallel-setup/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "gate",
+        "parallel-folder"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-kb-parallel-setup/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/03-parallel-folder-index-and-automation.md"
+      ],
+      "query_terms": [
+        "Test-KbGate",
+        "estrutura",
+        "gate",
+        "pasta paralela",
+        "skill",
+        "xpz-kb-parallel-setup/SKILL.md"
+      ],
+      "guardrails": [
+        "nao usar pasta real da KB",
+        "bloquear indice se gate falhar"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-kb-parallel-setup-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-msbuild-import-export-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-msbuild-import-export/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "msbuild",
+        "headless"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-msbuild-import-export/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-import-export",
+        "genexus-validation-and-gxtest"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/08-msbuild-headless-and-daemon.md"
+      ],
+      "query_terms": [
+        "MSBuild",
+        "exportar XPZ",
+        "headless",
+        "importar XPZ",
+        "probe",
+        "skill",
+        "xpz-msbuild-import-export/SKILL.md"
+      ],
+      "guardrails": [
+        "fluxo experimental e controlado",
+        "executar probe antes de importacao",
+        "backup externo obrigatorio para KB real"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-msbuild-import-export-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-reader-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-reader/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "xml",
+        "header"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-reader/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-reader"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"
+      ],
+      "query_terms": [
+        "dependencies",
+        "knowledgebase",
+        "majorversion",
+        "skill",
+        "source block",
+        "xpz header",
+        "xpz-reader/SKILL.md"
+      ],
+      "guardrails": [
+        "nao inventar GUIDs",
+        "nao afirmar importacao sem evidencia externa"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-reader-skill-md.md"
+    },
+    {
+      "card_id": "remote-xpz-sync-skill-md",
+      "card_type": "remote_markdown",
+      "title": "Remote Markdown: Skill",
+      "summary": "Curated traceability card for remote Markdown `xpz-sync/SKILL.md` from the GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "sync",
+        "xml"
+      ],
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "confidence": "confirmed",
+      "source_paths": [
+        "xpz-sync/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-sync",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "query_terms": [
+        "XPZ exportado",
+        "sincronizar",
+        "skill",
+        "sync",
+        "xml operacional",
+        "xpz-sync/SKILL.md"
+      ],
+      "guardrails": [
+        "nao editar KB real sem gate",
+        "registrar origem do sync"
+      ],
+      "agent_actions": [
+        "consultar o card conceitual relacionado",
+        "manter a fonte remota como rastreabilidade, nao como copia bruta"
+      ],
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-sync-skill-md.md"
+    }
+  ],
+  "remote_markdown_sources": [
+    {
+      "remote_path": "00-indice-da-base-genexus-xpz-xml.md",
+      "card_id": "remote-00-indice-da-base-genexus-xpz-xml-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-00-indice-da-base-genexus-xpz-xml-md.md",
+      "concept_cards": [
+        "xpz-header-structure"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01-base-empirica-geral.md",
+      "card_id": "remote-01-base-empirica-geral-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01-base-empirica-geral-md.md",
+      "concept_cards": [
+        "xpz-header-structure"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01a-catalogo-e-padroes-empiricos.md",
+      "card_id": "remote-01a-catalogo-e-padroes-empiricos-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01a-catalogo-e-padroes-empiricos-md.md",
+      "concept_cards": [
+        "xpz-header-structure"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01b-matriz-part-types-por-tipo.md",
+      "card_id": "remote-01b-matriz-part-types-por-tipo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01b-matriz-part-types-por-tipo-md.md",
+      "concept_cards": [
+        "xpz-part-types-dependencies"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01c-campos-estaveis-vs-variaveis.md",
+      "card_id": "remote-01c-campos-estaveis-vs-variaveis-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01c-campos-estaveis-vs-variaveis-md.md",
+      "concept_cards": [
+        "xpz-stable-variable-fields"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01d-diffs-estruturais-por-tipo.md",
+      "card_id": "remote-01d-diffs-estruturais-por-tipo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01d-diffs-estruturais-por-tipo-md.md",
+      "concept_cards": [
+        "xpz-structural-diffs"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01e-moldes-sanitizados-core.md",
+      "card_id": "remote-01e-moldes-sanitizados-core-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01e-moldes-sanitizados-core-md.md",
+      "concept_cards": [
+        "xpz-sanitized-templates"
+      ],
+      "curation_group": "templates",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01f-moldes-sanitizados-dados-e-design.md",
+      "card_id": "remote-01f-moldes-sanitizados-dados-e-design-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01f-moldes-sanitizados-dados-e-design-md.md",
+      "concept_cards": [
+        "xpz-sanitized-templates"
+      ],
+      "curation_group": "templates",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01g-moldes-sanitizados-componentes-e-fisico.md",
+      "card_id": "remote-01g-moldes-sanitizados-componentes-e-fisico-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01g-moldes-sanitizados-componentes-e-fisico-md.md",
+      "concept_cards": [
+        "xpz-sanitized-templates"
+      ],
+      "curation_group": "templates",
+      "status": "curated"
+    },
+    {
+      "remote_path": "01h-moldes-sanitizados-metadados-e-artefatos.md",
+      "card_id": "remote-01h-moldes-sanitizados-metadados-e-artefatos-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-01h-moldes-sanitizados-metadados-e-artefatos-md.md",
+      "concept_cards": [
+        "xpz-sanitized-templates"
+      ],
+      "curation_group": "templates",
+      "status": "curated"
+    },
+    {
+      "remote_path": "02-regras-operacionais-e-runtime.md",
+      "card_id": "remote-02-regras-operacionais-e-runtime-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-02-regras-operacionais-e-runtime-md.md",
+      "concept_cards": [
+        "xpz-object-families-risk"
+      ],
+      "curation_group": "object-risk",
+      "status": "curated"
+    },
+    {
+      "remote_path": "03-risco-e-decisao-por-tipo.md",
+      "card_id": "remote-03-risco-e-decisao-por-tipo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-03-risco-e-decisao-por-tipo-md.md",
+      "concept_cards": [
+        "xpz-object-families-risk"
+      ],
+      "curation_group": "object-risk",
+      "status": "curated"
+    },
+    {
+      "remote_path": "04-webpanel-familias-e-templates.md",
+      "card_id": "remote-04-webpanel-familias-e-templates-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-04-webpanel-familias-e-templates-md.md",
+      "concept_cards": [
+        "xpz-object-families-risk"
+      ],
+      "curation_group": "object-risk",
+      "status": "curated"
+    },
+    {
+      "remote_path": "05-transaction-familias-e-templates.md",
+      "card_id": "remote-05-transaction-familias-e-templates-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-05-transaction-familias-e-templates-md.md",
+      "concept_cards": [
+        "xpz-object-families-risk"
+      ],
+      "curation_group": "object-risk",
+      "status": "curated"
+    },
+    {
+      "remote_path": "05b-procedure-relatorio-familias-e-templates.md",
+      "card_id": "remote-05b-procedure-relatorio-familias-e-templates-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-05b-procedure-relatorio-familias-e-templates-md.md",
+      "concept_cards": [
+        "xpz-object-families-risk"
+      ],
+      "curation_group": "object-risk",
+      "status": "curated"
+    },
+    {
+      "remote_path": "06-padroes-de-objeto-e-nomenclatura.md",
+      "card_id": "remote-06-padroes-de-objeto-e-nomenclatura-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-06-padroes-de-objeto-e-nomenclatura-md.md",
+      "concept_cards": [
+        "xpz-object-families-risk"
+      ],
+      "curation_group": "object-risk",
+      "status": "curated"
+    },
+    {
+      "remote_path": "07-open-points-e-checklist.md",
+      "card_id": "remote-07-open-points-e-checklist-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-07-open-points-e-checklist-md.md",
+      "concept_cards": [
+        "xpz-header-structure"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "08-guia-para-agente-gpt.md",
+      "card_id": "remote-08-guia-para-agente-gpt-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-08-guia-para-agente-gpt-md.md",
+      "concept_cards": [
+        "xpz-agent-preflight"
+      ],
+      "curation_group": "agent",
+      "status": "curated"
+    },
+    {
+      "remote_path": "09-inventario-e-rastreabilidade-publica.md",
+      "card_id": "remote-09-inventario-e-rastreabilidade-publica-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-09-inventario-e-rastreabilidade-publica-md.md",
+      "concept_cards": [
+        "xpz-history-traceability"
+      ],
+      "curation_group": "history-traceability",
+      "status": "curated"
+    },
+    {
+      "remote_path": "10-base-operacional-msbuild-headless.md",
+      "card_id": "remote-10-base-operacional-msbuild-headless-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-10-base-operacional-msbuild-headless-md.md",
+      "concept_cards": [
+        "xpz-msbuild-headless"
+      ],
+      "curation_group": "msbuild-headless",
+      "status": "curated"
+    },
+    {
+      "remote_path": "10-matriz-part-types-por-tipo.md",
+      "card_id": "remote-10-matriz-part-types-por-tipo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-10-matriz-part-types-por-tipo-md.md",
+      "concept_cards": [
+        "xpz-part-types-dependencies"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "11-campos-estaveis-vs-variaveis.md",
+      "card_id": "remote-11-campos-estaveis-vs-variaveis-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-11-campos-estaveis-vs-variaveis-md.md",
+      "concept_cards": [
+        "xpz-stable-variable-fields"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "11-plano-kb-intelligence-incremental.md",
+      "card_id": "remote-11-plano-kb-intelligence-incremental-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-11-plano-kb-intelligence-incremental-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "12-diffs-estruturais-por-tipo.md",
+      "card_id": "remote-12-diffs-estruturais-por-tipo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-12-diffs-estruturais-por-tipo-md.md",
+      "concept_cards": [
+        "xpz-structural-diffs"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "14-kb-intelligence-fase-3-contrato.md",
+      "card_id": "remote-14-kb-intelligence-fase-3-contrato-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-14-kb-intelligence-fase-3-contrato-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "16-kb-intelligence-fase-5-contrato.md",
+      "card_id": "remote-16-kb-intelligence-fase-5-contrato-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-16-kb-intelligence-fase-5-contrato-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "17-kb-intelligence-fase-6-contrato.md",
+      "card_id": "remote-17-kb-intelligence-fase-6-contrato-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-17-kb-intelligence-fase-6-contrato-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md",
+      "card_id": "remote-18-kb-intelligence-fase-6-roteiro-investigacao-funcional-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-18-kb-intelligence-fase-6-roteiro-investigacao-funcional-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md",
+      "card_id": "remote-19-kb-intelligence-fase-6-exemplos-investigacao-funcional-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-19-kb-intelligence-fase-6-exemplos-investigacao-funcional-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "21-kb-intelligence-fase-6-checklist-operacional-agente.md",
+      "card_id": "remote-21-kb-intelligence-fase-6-checklist-operacional-agente-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-21-kb-intelligence-fase-6-checklist-operacional-agente-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
+      "card_id": "remote-22-kb-intelligence-fase-6-contrato-functional-trace-basic-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-22-kb-intelligence-fase-6-contrato-functional-trace-basic-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md",
+      "card_id": "remote-23-kb-intelligence-fase-6-exemplos-functional-trace-basic-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-23-kb-intelligence-fase-6-exemplos-functional-trace-basic-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "26-kb-intelligence-fase-6-verificacao-pos-filtro.md",
+      "card_id": "remote-26-kb-intelligence-fase-6-verificacao-pos-filtro-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-26-kb-intelligence-fase-6-verificacao-pos-filtro-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "27-kb-intelligence-fase-6-primeira-resposta-funcional.md",
+      "card_id": "remote-27-kb-intelligence-fase-6-primeira-resposta-funcional-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-27-kb-intelligence-fase-6-primeira-resposta-funcional-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "29-kb-intelligence-estudo-update-incremental.md",
+      "card_id": "remote-29-kb-intelligence-estudo-update-incremental-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-29-kb-intelligence-estudo-update-incremental-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "999-ideias-pendentes.md",
+      "card_id": "remote-999-ideias-pendentes-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-999-ideias-pendentes-md.md",
+      "concept_cards": [
+        "xpz-history-traceability"
+      ],
+      "curation_group": "history-traceability",
+      "status": "curated"
+    },
+    {
+      "remote_path": "AGENTS.md",
+      "card_id": "remote-agents-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-agents-md.md",
+      "concept_cards": [
+        "xpz-agent-preflight"
+      ],
+      "curation_group": "agent",
+      "status": "curated"
+    },
+    {
+      "remote_path": "README.md",
+      "card_id": "remote-readme-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-readme-md.md",
+      "concept_cards": [
+        "xpz-header-structure"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/README.md",
+      "card_id": "remote-historico-readme-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-readme-md.md",
+      "concept_cards": [
+        "xpz-history-traceability"
+      ],
+      "curation_group": "history-traceability",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/base-geral/2026-03-validacoes-e-reclassificacoes.md",
+      "card_id": "remote-historico-base-geral-2026-03-validacoes-e-reclassificacoes-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-base-geral-2026-03-validacoes-e-reclassificacoes-md.md",
+      "concept_cards": [
+        "xpz-history-traceability"
+      ],
+      "curation_group": "history-traceability",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/12-kb-intelligence-fase-1-contrato.md",
+      "card_id": "remote-historico-kb-intelligence-12-kb-intelligence-fase-1-contrato-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-12-kb-intelligence-fase-1-contrato-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md",
+      "card_id": "remote-historico-kb-intelligence-13-kb-intelligence-fase-2-contrato-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-13-kb-intelligence-fase-2-contrato-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/15-kb-intelligence-fase-4-contrato.md",
+      "card_id": "remote-historico-kb-intelligence-15-kb-intelligence-fase-4-contrato-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-15-kb-intelligence-fase-4-contrato-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/20-kb-intelligence-fase-6-piloto-investigacao-funcional.md",
+      "card_id": "remote-historico-kb-intelligence-20-kb-intelligence-fase-6-piloto-investigacao-funcional-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-20-kb-intelligence-fase-6-piloto-investigacao-funcional-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-1-validacao-kbexemplo.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-1-validacao-kbexemplo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-1-validacao-kbexemplo-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-encerramento.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-encerramento-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-2-encerramento-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-3-encerramento.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-3-encerramento-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-3-encerramento-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-4-encerramento.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-4-encerramento-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-4-encerramento-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-1.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-1-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-1-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-10.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-10-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-10-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-11.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-11-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-11-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-12.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-12-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-12-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-13.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-13-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-13-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-14.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-14-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-14-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-15.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-15-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-15-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-16.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-16-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-16-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-17.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-17-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-17-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-18.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-18-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-18-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-2.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-2-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-2-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-3.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-3-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-3-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-4.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-4-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-4-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-5.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-5-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-5-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-6.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-6-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-6-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-7.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-7-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-7-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-8.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-8-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-8-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-9.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-9-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-incremento-9-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-triagem-pos-inc18.md",
+      "card_id": "remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-triagem-pos-inc18-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-2026-04-kb-intelligence-fase-5-triagem-pos-inc18-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md",
+      "card_id": "remote-historico-kb-intelligence-24-kb-intelligence-fase-6-status-operacional-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-24-kb-intelligence-fase-6-status-operacional-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md",
+      "card_id": "remote-historico-kb-intelligence-25-kb-intelligence-fase-6-estabilizacao-curta-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-25-kb-intelligence-fase-6-estabilizacao-curta-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md",
+      "card_id": "remote-historico-kb-intelligence-28-kb-intelligence-fase-6-encerramento-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-28-kb-intelligence-fase-6-encerramento-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/kb-intelligence/PROMPT-retomada-kb-intelligence-fase-6.md",
+      "card_id": "remote-historico-kb-intelligence-prompt-retomada-kb-intelligence-fase-6-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-kb-intelligence-prompt-retomada-kb-intelligence-fase-6-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/sugestoes-externas/2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa.md",
+      "card_id": "remote-historico-sugestoes-externas-2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-sugestoes-externas-2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "scripts/README-kb-intelligence.md",
+      "card_id": "remote-scripts-readme-kb-intelligence-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-scripts-readme-kb-intelligence-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/SKILL.md",
+      "card_id": "remote-xpz-builder-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-skill-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder"
+      ],
+      "curation_group": "skills",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-daemon/SKILL.md",
+      "card_id": "remote-xpz-daemon-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-daemon-skill-md.md",
+      "concept_cards": [
+        "xpz-daemon-automation"
+      ],
+      "curation_group": "daemon",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-doc-builder/SKILL.md",
+      "card_id": "remote-xpz-doc-builder-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-doc-builder-skill-md.md",
+      "concept_cards": [
+        "xpz-documentation-builder"
+      ],
+      "curation_group": "skills",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-index-triage/SKILL.md",
+      "card_id": "remote-xpz-index-triage-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-index-triage-skill-md.md",
+      "concept_cards": [
+        "xpz-kb-intelligence-index"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-kb-parallel-setup/SKILL.md",
+      "card_id": "remote-xpz-kb-parallel-setup-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-kb-parallel-setup-skill-md.md",
+      "concept_cards": [
+        "xpz-parallel-folder-gate"
+      ],
+      "curation_group": "kb-intelligence",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-msbuild-import-export/SKILL.md",
+      "card_id": "remote-xpz-msbuild-import-export-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-msbuild-import-export-skill-md.md",
+      "concept_cards": [
+        "xpz-msbuild-headless"
+      ],
+      "curation_group": "msbuild-headless",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-reader/SKILL.md",
+      "card_id": "remote-xpz-reader-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-reader-skill-md.md",
+      "concept_cards": [
+        "xpz-header-structure"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-sync/SKILL.md",
+      "card_id": "remote-xpz-sync-skill-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-sync-skill-md.md",
+      "concept_cards": [
+        "xpz-sync-operational-copy"
+      ],
+      "curation_group": "skills",
+      "status": "curated"
+    }
+  ]
+}

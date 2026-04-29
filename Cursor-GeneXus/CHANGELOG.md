@@ -10,6 +10,7 @@
 - registra curadoria do remoto `GeneXus-XPZ-Skills` sem versionar copia bruta fora de `artifacts/temporary`
 - inclui templates PowerShell sanitizados para pasta paralela, sync, MSBuild e daemon XPZ
 - amplia a trilha XPZ com cobertura curada dos Markdown remotos numerados, historicos, README, AGENTS, scripts e SKILL.md
+- adiciona a GeneXus Knowledge Layer com cards conceituais, 82 fichas remotas, manifesto, busca e preflight obrigatorio para agentes
 
 ## 2026-04-12
 

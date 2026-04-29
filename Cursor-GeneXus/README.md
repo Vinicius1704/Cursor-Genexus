@@ -1,6 +1,6 @@
 # Cursor-GeneXus
 
-Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural, inspecao somente leitura de KBs, manipulacao segura de XPZ e uma trilha local XPZ baseada em skills.
+Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural, inspecao somente leitura de KBs, manipulacao segura de XPZ, trilha local XPZ e uma camada de conhecimento para agentes.
 
 ## Principios
 
@@ -13,9 +13,9 @@ Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em c
 
 ```
 Cursor-GeneXus/
-  utilities/              # 32 ferramentas Python (inspect, search, compose, validate, platform, contracts)
+  utilities/              # 33 ferramentas Python (inspect, search, compose, validate, platform, contracts, knowledge)
   tests/                  # Testes unitarios e contratuais com fixtures sinteticos
-  documentation/          # Portal generico GeneXus (10 volumes) + guias + referencias + superpowers
+  documentation/          # Portal generico GeneXus (10 volumes) + knowledge layer + guias + referencias
   skills-in-preparation/  # 18 skills com conhecimento de dominio real
   templates/              # Templates XML e PowerShell sanitizado para XPZ
   artifacts/              # Bundles de exportacao, reports gerados e saidas temporarias locais
@@ -59,6 +59,7 @@ Cursor-GeneXus/
 | `validate_genexus_source.py` | Validar codigo GeneXus antes de empacotar |
 | `genexus_platform.py` | Pipeline completo: snapshot, catalog, plan, apply, validate |
 | `workspace_contracts.py` | Validar contratos de skills, portal, referencias e linguagem editorial |
+| `genexus_knowledge.py` | Preflight e busca local de cards GeneXus/XPZ para agentes |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -77,7 +78,18 @@ Cursor-GeneXus/
 - [Referencias](documentation/references/README.md) -- fontes oficiais, manifestos e base de erros
 - [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
 - [Trilha XPZ](documentation/genexus-portal/v10-xpz-platform-track/README.md) -- plataforma local XPZ baseada em skills
+- [GeneXus Knowledge Layer](documentation/genexus-knowledge/README.md) -- cards e preflight agentico para tarefas GeneXus/XPZ
 - [Templates](templates/README.md) -- templates XML de objetos e PowerShell XPZ sanitizado
+
+## Preflight GeneXus para agentes
+
+Antes de agir em tarefas GeneXus/XPZ, rode:
+
+```bash
+python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --json
+```
+
+O preflight retorna skills, cards, guardrails, riscos e validacoes esperadas. Ele orienta o agente, mas nao substitui importacao, especificacao ou build reais no GeneXus.
 
 ## Convencoes de saida
 
@@ -92,6 +104,7 @@ Execute a partir da raiz interna `Cursor-GeneXus/` quando alterar documentacao, 
 
 ```bash
 python utilities/workspace_contracts.py
+python -m unittest discover -s tests -p test_genexus_knowledge.py
 python -m unittest discover -s tests -p test_dual_authoring_tools.py
 python -m unittest discover -s tests -p test_compose_and_validate_xpz.py
 ```

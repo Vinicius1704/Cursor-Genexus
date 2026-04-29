@@ -19,6 +19,7 @@ relacionados:
   - 07-kb-intelligence-track.md
   - 08-msbuild-headless-and-daemon.md
   - 09-history-and-traceability.md
+  - 10-agent-knowledge-preflight.md
   - ../../../skills-in-preparation/genexus-xpz-workflow/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-reader/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-builder/SKILL.md
@@ -39,6 +40,8 @@ tags:
 # V10 XPZ Platform Track
 
 Este volume organiza a plataforma XPZ local como uma trilha completa do `Cursor-GeneXus`. A proposta e transformar a curadoria do projeto remoto em um conjunto de skills, contratos, documentos e templates operacionais reutilizaveis, sem versionar copia bruta de KB ou XPZ externo.
+
+Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../../genexus-knowledge/README.md). Ela transforma esta trilha em cards consultaveis e em preflight obrigatorio antes de acoes GeneXus/XPZ.
 
 ## Escopo
 
@@ -72,6 +75,15 @@ Este volume organiza a plataforma XPZ local como uma trilha completa do `Cursor-
 - [Trilha KB Intelligence](07-kb-intelligence-track.md)
 - [MSBuild/headless e daemon](08-msbuild-headless-and-daemon.md)
 - [Historico e rastreabilidade](09-history-and-traceability.md)
+- [Preflight agentico da Knowledge Layer](10-agent-knowledge-preflight.md)
+
+## Preflight obrigatorio
+
+```bash
+python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --json
+```
+
+Use a resposta para escolher skills, cards, guardrails, riscos e validacoes antes de executar qualquer acao operacional.
 
 ## Limites
 

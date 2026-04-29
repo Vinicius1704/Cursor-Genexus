@@ -1,0 +1,269 @@
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from contextlib import contextmanager
+from pathlib import Path
+from uuid import uuid4
+
+from tests.test_dual_authoring_tools import REMOTE_XPZ_MARKDOWN_PATHS
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PYTHON = sys.executable
+WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
+REPORTS_ROOT = ROOT / "artifacts" / "reports"
+MANIFEST_PATH = ROOT / "documentation" / "references" / "genexus-knowledge-manifest.json"
+KNOWLEDGE_ROOT = ROOT / "documentation" / "genexus-knowledge"
+
+
+@contextmanager
+def make_workspace_tempdir():
+    WORKSPACE_TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+    temp_dir = WORKSPACE_TEMP_ROOT / f"teste-genexus-knowledge-{uuid4().hex}"
+    temp_dir.mkdir(parents=True, exist_ok=False)
+    try:
+        yield temp_dir
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+class GenexusKnowledgeLayerTests(unittest.TestCase):
+    def test_manifest_validates_and_covers_all_remote_markdowns(self) -> None:
+        from utilities.genexus_knowledge import validate_knowledge_manifest
+
+        report = validate_knowledge_manifest(MANIFEST_PATH)
+
+        self.assertEqual(report["error_count"], 0, msg=json.dumps(report, ensure_ascii=True, indent=2))
+        self.assertEqual(report["coverage"]["remote_markdown_count"], len(REMOTE_XPZ_MARKDOWN_PATHS))
+        self.assertEqual(report["coverage"]["missing_remote_markdown_sources"], [])
+        self.assertEqual(report["coverage"]["missing_remote_markdown_cards"], [])
+
+    def test_manifest_rejects_duplicate_card_ids(self) -> None:
+        from utilities.genexus_knowledge import validate_knowledge_manifest
+
+        with make_workspace_tempdir() as temp_dir:
+            concept_card = temp_dir / "xpz-header-structure.md"
+            concept_card.write_text(
+                "\n".join(
+                    [
+                        "---",
+                        "id: xpz-header-structure",
+                        "card_type: concept",
+                        "kb_scope: xpz",
+                        "confidence: strong_signal",
+                        "topics:",
+                        "  - xpz",
+                        "skills:",
+                        "  - genexus-xpz-reader",
+                        "source_paths:",
+                        "  - 00-indice-da-base-genexus-xpz-xml.md",
+                        "---",
+                        "",
+                        "# XPZ Header Structure",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            payload = {
+                "genexus_knowledge_schema_version": "1.0",
+                "cards": [
+                    {
+                        "card_id": "xpz-header-structure",
+                        "card_type": "concept",
+                        "title": "XPZ Header Structure",
+                        "summary": "Read structural XPZ header blocks.",
+                        "topics": ["xpz"],
+                        "frameworks": ["genexus"],
+                        "kb_scope": "xpz",
+                        "confidence": "strong_signal",
+                        "source_paths": ["00-indice-da-base-genexus-xpz-xml.md"],
+                        "skills": ["genexus-xpz-reader"],
+                        "portal_refs": ["documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"],
+                        "query_terms": ["xpz header"],
+                        "guardrails": ["nao inventar GUIDs"],
+                        "agent_actions": ["ler header estrutural"],
+                        "card_path": str(concept_card.relative_to(ROOT).as_posix()) if concept_card.is_relative_to(ROOT) else str(concept_card),
+                    },
+                    {
+                        "card_id": "xpz-header-structure",
+                        "card_type": "concept",
+                        "title": "Duplicate",
+                        "summary": "Duplicate card.",
+                        "topics": ["xpz"],
+                        "frameworks": ["genexus"],
+                        "kb_scope": "xpz",
+                        "confidence": "strong_signal",
+                        "source_paths": ["01-base-empirica-geral.md"],
+                        "skills": ["genexus-xpz-reader"],
+                        "portal_refs": ["documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"],
+                        "query_terms": ["duplicate"],
+                        "guardrails": ["nao duplicar cards"],
+                        "agent_actions": ["falhar validacao"],
+                        "card_path": str(concept_card.relative_to(ROOT).as_posix()) if concept_card.is_relative_to(ROOT) else str(concept_card),
+                    },
+                ],
+                "remote_markdown_sources": [],
+            }
+            manifest_path = temp_dir / "manifest.json"
+            manifest_path.write_text(json.dumps(payload, ensure_ascii=True, indent=2), encoding="utf-8")
+
+            report = validate_knowledge_manifest(manifest_path)
+
+        self.assertGreater(report["error_count"], 0)
+        self.assertTrue(any("duplicate card_id" in error.lower() for error in report["errors"]))
+
+    def test_all_remote_markdowns_have_short_local_cards(self) -> None:
+        from utilities.genexus_knowledge import load_knowledge_manifest
+
+        manifest = load_knowledge_manifest(MANIFEST_PATH)
+        remote_entries = {entry["remote_path"]: entry for entry in manifest["remote_markdown_sources"]}
+
+        self.assertEqual(set(remote_entries), set(REMOTE_XPZ_MARKDOWN_PATHS))
+        for remote_path in REMOTE_XPZ_MARKDOWN_PATHS:
+            with self.subTest(remote_path=remote_path):
+                card_path = ROOT / remote_entries[remote_path]["card_path"]
+                self.assertTrue(card_path.exists(), f"missing card for {remote_path}")
+                text = card_path.read_text(encoding="utf-8-sig")
+                self.assertIn(remote_path, text)
+                self.assertIn("## Agent use", text)
+
+    def test_search_ranks_cards_by_query_terms_topics_and_guardrails(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "search",
+                "--query",
+                "criar XPZ de transaction sem inventar GUID",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertGreater(payload["match_count"], 0)
+        card_ids = [match["card_id"] for match in payload["matches"][:5]]
+        self.assertIn("xpz-conservative-builder", card_ids)
+        self.assertTrue(any("nao inventar GUIDs" in guardrail for match in payload["matches"] for guardrail in match["guardrails"]))
+
+    def test_preflight_for_xpz_build_returns_cards_skills_risks_and_validation(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "criar XPZ de transaction a partir de referencia da mesma KB",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "xpz_builder")
+        self.assertIn("genexus-xpz-workflow", payload["recommended_skills"])
+        self.assertIn("genexus-xpz-builder", payload["recommended_skills"])
+        self.assertIn("xpz-header-structure", payload["required_cards"])
+        self.assertIn("xpz-conservative-builder", payload["required_cards"])
+        self.assertTrue(payload["guardrails"])
+        self.assertTrue(payload["risks"])
+        self.assertIn("python utilities/workspace_contracts.py", payload["validation_commands"])
+
+    def test_preflight_for_xpz_reader_is_not_promoted_to_builder_by_exported_origin(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "ler estrutura de um XPZ exportado",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "xpz_reader")
+        self.assertIn("genexus-xpz-reader", payload["recommended_skills"])
+        self.assertIn("xpz-part-types-dependencies", payload["required_cards"])
+        self.assertNotIn("genexus-xpz-builder", payload["recommended_skills"])
+
+    def test_preflight_for_msbuild_marks_experimental_controlled_flow(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "importar XPZ via MSBuild headless",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "msbuild")
+        self.assertIn("genexus-xpz-msbuild-import-export", payload["recommended_skills"])
+        self.assertIn("xpz-msbuild-headless", payload["required_cards"])
+        self.assertIn("experimental", " ".join(payload["risks"]).lower())
+        self.assertIn("controlled", payload["confidence"])
+
+    def test_build_writes_corpus_only_under_artifacts_reports(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            out_path = REPORTS_ROOT / f"genexus-knowledge-corpus-{uuid4().hex}.json"
+            result = subprocess.run(
+                [
+                    PYTHON,
+                    str(ROOT / "utilities" / "genexus_knowledge.py"),
+                    "build",
+                    "--out",
+                    str(out_path),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=ROOT,
+            )
+            out_exists = out_path.exists()
+            payload = json.loads(result.stdout) if result.stdout.strip() else {}
+            if out_path.exists():
+                out_path.unlink()
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertTrue(out_exists)
+        self.assertEqual(payload["corpus_schema_version"], "1.0")
+        self.assertGreaterEqual(payload["coverage"]["card_count"], 90)
+        self.assertEqual(payload["coverage"]["remote_markdown_count"], len(REMOTE_XPZ_MARKDOWN_PATHS))
+
+    def test_agents_guide_requires_genexus_knowledge_preflight(self) -> None:
+        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8-sig")
+
+        self.assertIn("Mandatory GeneXus Knowledge Preflight", text)
+        self.assertIn("genexus_knowledge.py preflight", text)
+        self.assertIn("required_cards", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

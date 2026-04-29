@@ -31,6 +31,90 @@ XPZ_PLATFORM_SKILL_IDS = [
     "genexus-xpz-msbuild-import-export",
     "genexus-xpz-daemon",
 ]
+REMOTE_XPZ_MARKDOWN_PATHS = [
+    "00-indice-da-base-genexus-xpz-xml.md",
+    "01-base-empirica-geral.md",
+    "01a-catalogo-e-padroes-empiricos.md",
+    "01b-matriz-part-types-por-tipo.md",
+    "01c-campos-estaveis-vs-variaveis.md",
+    "01d-diffs-estruturais-por-tipo.md",
+    "01e-moldes-sanitizados-core.md",
+    "01f-moldes-sanitizados-dados-e-design.md",
+    "01g-moldes-sanitizados-componentes-e-fisico.md",
+    "01h-moldes-sanitizados-metadados-e-artefatos.md",
+    "02-regras-operacionais-e-runtime.md",
+    "03-risco-e-decisao-por-tipo.md",
+    "04-webpanel-familias-e-templates.md",
+    "05-transaction-familias-e-templates.md",
+    "05b-procedure-relatorio-familias-e-templates.md",
+    "06-padroes-de-objeto-e-nomenclatura.md",
+    "07-open-points-e-checklist.md",
+    "08-guia-para-agente-gpt.md",
+    "09-inventario-e-rastreabilidade-publica.md",
+    "10-base-operacional-msbuild-headless.md",
+    "10-matriz-part-types-por-tipo.md",
+    "11-campos-estaveis-vs-variaveis.md",
+    "11-plano-kb-intelligence-incremental.md",
+    "12-diffs-estruturais-por-tipo.md",
+    "14-kb-intelligence-fase-3-contrato.md",
+    "16-kb-intelligence-fase-5-contrato.md",
+    "17-kb-intelligence-fase-6-contrato.md",
+    "18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md",
+    "19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md",
+    "21-kb-intelligence-fase-6-checklist-operacional-agente.md",
+    "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
+    "23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md",
+    "26-kb-intelligence-fase-6-verificacao-pos-filtro.md",
+    "27-kb-intelligence-fase-6-primeira-resposta-funcional.md",
+    "29-kb-intelligence-estudo-update-incremental.md",
+    "999-ideias-pendentes.md",
+    "AGENTS.md",
+    "README.md",
+    "historico/README.md",
+    "historico/base-geral/2026-03-validacoes-e-reclassificacoes.md",
+    "historico/kb-intelligence/12-kb-intelligence-fase-1-contrato.md",
+    "historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md",
+    "historico/kb-intelligence/15-kb-intelligence-fase-4-contrato.md",
+    "historico/kb-intelligence/20-kb-intelligence-fase-6-piloto-investigacao-funcional.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-1-validacao-kbexemplo.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-encerramento.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-3-encerramento.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-4-encerramento.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-1.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-10.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-11.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-12.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-13.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-14.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-15.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-16.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-17.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-18.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-2.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-3.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-4.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-5.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-6.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-7.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-8.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-9.md",
+    "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-triagem-pos-inc18.md",
+    "historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md",
+    "historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md",
+    "historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md",
+    "historico/kb-intelligence/PROMPT-retomada-kb-intelligence-fase-6.md",
+    "historico/sugestoes-externas/2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa.md",
+    "scripts/README-kb-intelligence.md",
+    "xpz-builder/SKILL.md",
+    "xpz-daemon/SKILL.md",
+    "xpz-doc-builder/SKILL.md",
+    "xpz-index-triage/SKILL.md",
+    "xpz-kb-parallel-setup/SKILL.md",
+    "xpz-msbuild-import-export/SKILL.md",
+    "xpz-reader/SKILL.md",
+    "xpz-sync/SKILL.md",
+]
 
 
 @contextmanager
@@ -379,6 +463,17 @@ class GenericDocumentationStructureTests(unittest.TestCase):
         for skill_id in XPZ_PLATFORM_SKILL_IDS:
             with self.subTest(skill_id=skill_id):
                 self.assertIn(skill_id, body_and_links)
+
+    def test_xpz_platform_remote_markdown_coverage_is_curated(self) -> None:
+        coverage_path = PORTAL_ROOT / "v10-xpz-platform-track" / "04-remote-markdown-coverage.md"
+        self.assertTrue(coverage_path.exists())
+
+        front_matter, body = parse_front_matter_file(coverage_path)
+        self.assertEqual(front_matter_scalar(front_matter, "id"), "v10-xpz-remote-markdown-coverage")
+        self.assertEqual(front_matter_scalar(front_matter, "stack_profile"), "generic")
+        for remote_path in REMOTE_XPZ_MARKDOWN_PATHS:
+            with self.subTest(remote_path=remote_path):
+                self.assertIn(remote_path, body)
 
 
 if __name__ == "__main__":

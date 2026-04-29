@@ -9,6 +9,7 @@
 - adiciona a trilha local `v10-xpz-platform-track` e a familia `genexus-xpz-*`
 - registra curadoria do remoto `GeneXus-XPZ-Skills` sem versionar copia bruta fora de `artifacts/temporary`
 - inclui templates PowerShell sanitizados para pasta paralela, sync, MSBuild e daemon XPZ
+- amplia a trilha XPZ com cobertura curada dos Markdown remotos numerados, historicos, README, AGENTS, scripts e SKILL.md
 
 ## 2026-04-12
 

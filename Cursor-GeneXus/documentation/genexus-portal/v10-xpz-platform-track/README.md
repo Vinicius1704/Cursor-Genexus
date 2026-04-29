@@ -13,6 +13,12 @@ relacionados:
   - 01-structural-reading.md
   - 02-conservative-build-and-sync.md
   - 03-parallel-folder-index-and-automation.md
+  - 04-remote-markdown-coverage.md
+  - 05-empirical-xml-corpus.md
+  - 06-object-families-risk-and-agent.md
+  - 07-kb-intelligence-track.md
+  - 08-msbuild-headless-and-daemon.md
+  - 09-history-and-traceability.md
   - ../../../skills-in-preparation/genexus-xpz-workflow/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-reader/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-builder/SKILL.md
@@ -60,6 +66,12 @@ Este volume organiza a plataforma XPZ local como uma trilha completa do `Cursor-
 - [Leitura estrutural](01-structural-reading.md)
 - [Build conservador e sync](02-conservative-build-and-sync.md)
 - [Pasta paralela, indice e automacao](03-parallel-folder-index-and-automation.md)
+- [Cobertura Markdown remota](04-remote-markdown-coverage.md)
+- [Corpus empirico XPZ XML](05-empirical-xml-corpus.md)
+- [Familias, risco e agente](06-object-families-risk-and-agent.md)
+- [Trilha KB Intelligence](07-kb-intelligence-track.md)
+- [MSBuild/headless e daemon](08-msbuild-headless-and-daemon.md)
+- [Historico e rastreabilidade](09-history-and-traceability.md)
 
 ## Limites
 

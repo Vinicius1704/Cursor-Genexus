@@ -38,6 +38,10 @@ O remoto foi usado como fonte metodologica para uma familia de skills e document
 - `genexus-xpz-index-triage` depende do gate de `genexus-xpz-kb-parallel-setup`.
 - `genexus-xpz-msbuild-import-export` fica experimental e controlada, nunca como padrao de producao.
 
+## Cobertura Markdown
+
+A Fase 2 adiciona cobertura explicita para os Markdown remotos em `documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md`. Os documentos numerados, historicos, README, AGENTS, README de scripts e SKILL.md sao tratados por mapa de cobertura e capitulos curados, sem copia literal.
+
 ## Limites
 
 Esta analise nao certifica comportamento runtime, importacao GeneXus ou build. Ela apenas registra a transformacao do material remoto em contratos locais reutilizaveis.

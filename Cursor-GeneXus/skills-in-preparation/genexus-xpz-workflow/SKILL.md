@@ -12,6 +12,7 @@ fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
   - ../../documentation/guides/kb-intelligence-local-playbook.md
+  - ../../documentation/guides/xpz-end-to-end-operational-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-reader/SKILL.md
@@ -24,7 +25,7 @@ relacionados:
   - ../genexus-xpz-daemon/SKILL.md
   - ../genexus-authoring-foundations/SKILL.md
   - ../genexus-validation-and-gxtest/SKILL.md
-maturidade: operational
+maturidade: audited
 tags:
   - genexus
   - xpz
@@ -64,7 +65,7 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 8. Encaminhe consultas em indice derivado para `genexus-xpz-index-triage` e use o playbook local de KB Intelligence como contrato.
 9. Encaminhe import/export headless controlado para `genexus-xpz-msbuild-import-export`.
 10. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
-11. Se o preflight retornar cards de SourceSanity, colisao de pacote, revisao por blocos, drift de metadados ou WorkWithPlus, trate-os como gates antes de executar a etapa roteada.
+11. Se o preflight retornar cards de SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos, drift de metadados ou WorkWithPlus, trate-os como gates antes de executar a etapa roteada.
 
 ## Guardrails
 

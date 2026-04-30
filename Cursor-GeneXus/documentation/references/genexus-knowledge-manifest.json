@@ -2,10 +2,11 @@
   "genexus_knowledge_schema_version": "1.0",
   "source_snapshot": {
     "repository": "https://github.com/GxBrasilNOficial/GeneXus-XPZ-Skills",
-    "commit": "46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a",
+    "commit": "1701a40b91a372613d7035a46dd095a9735f8a94",
     "remote_markdown_count": 82,
-    "previous_commit": "dba887f1c0625574a0803cfdb0b8fd84310e5ea9",
-    "incremental_update_date": "2026-04-29"
+    "previous_commit": "46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a",
+    "incremental_update_date": "2026-04-29",
+    "post_snapshot_commits_absorbed": 8
   },
   "cards": [
     {
@@ -4284,17 +4285,24 @@
         "probablyImportable",
         "import_file",
         "Do Case",
-        "EndCase"
+        "EndCase",
+        "CDATA",
+        "&amp;",
+        "&quot;",
+        "&gt;",
+        "&lt;"
       ],
       "guardrails": [
         "XML bem-formado nao prova importacao",
         "sourceSanityStatus=fail bloqueia empacotamento",
-        "sourceSanityStatus=warn exige revisao conservadora"
+        "sourceSanityStatus=warn exige revisao conservadora",
+        "CDATA com Source literal nao pode carregar entidades XML escapadas"
       ],
       "agent_actions": [
         "separar parse XML de Source sanity",
         "rodar gate consultivo quando houver XML local",
-        "bloquear empacotamento em falha"
+        "bloquear empacotamento em falha",
+        "varrer CDATA salvo antes de empacotar"
       ],
       "portal_refs": [
         "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
@@ -4310,7 +4318,7 @@
     {
       "card_id": "xpz-package-round-collision",
       "title": "XPZ Package Round Collision",
-      "summary": "Abort package writes when NomeCurto_GUID_YYYYMMDD_nn already exists; suggest the next round without auto-writing.",
+      "summary": "Abort package writes through a deterministic collision gate when NomeCurto_GUID_YYYYMMDD_nn already exists; suggest the next round without auto-writing.",
       "topics": [
         "xpz",
         "packaging",
@@ -4318,7 +4326,9 @@
       ],
       "source_paths": [
         "README.md",
-        "xpz-builder/SKILL.md"
+        "xpz-builder/SKILL.md",
+        "scripts/Test-XpzPackageCollision.ps1",
+        "xpz-kb-parallel-setup/examples/Test-KbPackageCollision.example.ps1"
       ],
       "skills": [
         "genexus-xpz-builder"
@@ -4328,17 +4338,24 @@
         "colisao nn",
         "NomeCurto_GUID_YYYYMMDD_nn",
         "PacotesGeradosParaImportacaoNaKbNoGenexus",
-        "nao sobrescrever"
+        "nao sobrescrever",
+        "Test-XpzPackageCollision.ps1",
+        "Test-KbPackageCollision.ps1",
+        "COLLISION_OK",
+        "BLOCK proximo livre"
       ],
       "guardrails": [
         "nao sobrescrever rodada existente",
         "nao autoincrementar em silencio",
-        "retornar erro explicito com proximo nn livre"
+        "retornar erro explicito com proximo nn livre",
+        "gate deterministico de colisao antes de gravar pacote"
       ],
       "agent_actions": [
         "verificar prefixo e nn antes de escrever",
         "abortar em colisao",
-        "sugerir proxima rodada sem gravar"
+        "sugerir proxima rodada sem gravar",
+        "executar wrapper de colisao antes do write",
+        "usar sugestao de nn apenas como handoff"
       ],
       "portal_refs": [
         "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
@@ -4493,6 +4510,150 @@
       ],
       "kb_scope": "xpz",
       "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-wwp-import-order.md"
+    },
+    {
+      "card_id": "xpz-metadata-wrapper-contract",
+      "title": "XPZ Metadata Wrapper Contract",
+      "summary": "Validate local Get-*KbMetadata.ps1 wrappers against kb-source-metadata.md through Test-XpzKbMetadataWrapper.ps1 before setup closure.",
+      "topics": [
+        "kb-intelligence",
+        "metadata",
+        "wrapper"
+      ],
+      "source_paths": [
+        "xpz-kb-parallel-setup/SKILL.md",
+        "scripts/Test-XpzKbMetadataWrapper.ps1",
+        "xpz-kb-parallel-setup/examples/Get-KbMetadata.example.ps1"
+      ],
+      "skills": [
+        "genexus-xpz-kb-parallel-setup",
+        "genexus-xpz-index-triage"
+      ],
+      "query_terms": [
+        "Test-XpzKbMetadataWrapper.ps1",
+        "Test-KbMetadataWrapper.ps1",
+        "Get-KbMetadata.ps1",
+        "kb_name",
+        "source_guid",
+        "PENDENTE_DE_DADOS",
+        "METADATA_WRAPPER_OK"
+      ],
+      "guardrails": [
+        "metadata wrapper failure blocks setup closure",
+        "nao tocar metadata real para corrigir wrapper",
+        "nao classificar wrapper como equivalente se campos documentados saem ausentes"
+      ],
+      "agent_actions": [
+        "executar metadata wrapper gate",
+        "alinhar wrapper defasado ao exemplo atual",
+        "rerodar Test-KbMetadataWrapper depois da correcao"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md",
+        "documentation/guides/kb-intelligence-local-playbook.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-metadata-wrapper-contract.md"
+    },
+    {
+      "card_id": "xpz-kb-setup-audit-gate",
+      "title": "XPZ KB Setup Audit Gate",
+      "summary": "Use Test-XpzSetupAudit.ps1 for short consolidated setup audits while keeping specific gates as primary evidence.",
+      "topics": [
+        "kb-intelligence",
+        "setup",
+        "audit"
+      ],
+      "source_paths": [
+        "xpz-kb-parallel-setup/SKILL.md",
+        "scripts/Test-XpzSetupAudit.ps1",
+        "xpz-kb-parallel-setup/examples/Test-KbSetupAudit.example.ps1"
+      ],
+      "skills": [
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "query_terms": [
+        "Test-XpzSetupAudit.ps1",
+        "Test-KbSetupAudit.ps1",
+        "setup audit",
+        "auditar_setup",
+        "corrigir_wrapper_local",
+        "atualizar_bootstrap_local",
+        "estado_operacional_sugerido"
+      ],
+      "guardrails": [
+        "setup audit nao substitui gates especificos",
+        "nao recriar pasta com historico real",
+        "nao declarar tudo certo se AGENTS.md ou README.md estiverem defasados"
+      ],
+      "agent_actions": [
+        "classificar intencao operacional",
+        "executar setup audit agregado",
+        "manter gates especificos como evidencia primaria"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/03-parallel-folder-index-and-automation.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-kb-setup-audit-gate.md"
+    },
+    {
+      "card_id": "xpz-report-procedure-packaging-gate",
+      "title": "XPZ Report Procedure Packaging Gate",
+      "summary": "Block report Procedure packages unless Source, Rules, CDATA and layout PrintBlock/RPT_INTERNAL_NAME coherence are preserved.",
+      "topics": [
+        "xpz",
+        "procedure",
+        "report"
+      ],
+      "source_paths": [
+        "02-regras-operacionais-e-runtime.md",
+        "05b-procedure-relatorio-familias-e-templates.md",
+        "xpz-builder/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-validation-and-gxtest"
+      ],
+      "query_terms": [
+        "RPT_INTERNAL_NAME",
+        "printBlock",
+        "Output_file",
+        "CDATA",
+        "05b-procedure-relatorio-familias-e-templates.md",
+        "Procedure relatorio"
+      ],
+      "guardrails": [
+        "CDATA Source must preserve literal GeneXus code",
+        "report Source and Rules must not be mixed",
+        "missing PrintBlock or RPT_INTERNAL_NAME coherence blocks packaging"
+      ],
+      "agent_actions": [
+        "validar Source Rules e layout de relatorio",
+        "varrer CDATA por entidades XML escapadas",
+        "bloquear pacote se printBlock nao existir no layout"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-report-procedure-packaging-gate.md"
     }
   ],
   "remote_markdown_sources": [

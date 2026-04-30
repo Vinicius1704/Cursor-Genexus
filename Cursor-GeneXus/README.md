@@ -37,7 +37,7 @@ Cursor-GeneXus/
 | genexus-xpz-doc-builder | Documentacao derivada e sanitizada |
 | genexus-xpz-kb-parallel-setup | Pasta paralela, gate e KbIntelligence |
 | genexus-xpz-index-triage | Triagem por indice derivado |
-| genexus-xpz-msbuild-import-export | Import/export MSBuild experimental |
+| genexus-xpz-msbuild-import-export | Plano auditado de import/export MSBuild/headless |
 | genexus-xpz-daemon | Automacao local supervisionada |
 | genexus-framework-triage | Deteccao K2B vs WWP vs GAM |
 | genexus-validation-and-gxtest | Catalogo de erros, validacao pre-build |
@@ -58,9 +58,10 @@ Cursor-GeneXus/
 | `compose_xpz.py` | Compor XPZ preservando o header estrutural do XPZ de referencia |
 | `validate_genexus_source.py` | Validar codigo GeneXus antes de empacotar |
 | `genexus_platform.py` | Pipeline completo: snapshot, catalog, plan, apply, validate |
-| `workspace_contracts.py` | Validar contratos de skills, portal, referencias e linguagem editorial |
+| `workspace_contracts.py` | Validar contratos de skills, portal, referencias, linguagem editorial e auditoria XPZ |
 | `genexus_knowledge.py` | Preflight e busca local de cards GeneXus/XPZ para agentes |
 | `genexus_kb_intelligence.py` | Gerar e consultar indice SQLite derivado de pasta XML, XPZ ou XML exportado |
+| `xpz_external_automation.py` | Gerar planos seguros para MSBuild/headless e daemon sem executar acao externa |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -78,8 +79,10 @@ Cursor-GeneXus/
 - [Guias](documentation/guides/README.md) -- regras operacionais e playbooks do workspace
 - [Referencias](documentation/references/README.md) -- fontes oficiais, manifestos e base de erros
 - [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
+- [Auditoria estrutural](documentation/analyses/2026-04-30-workspace-structure-audit.md) -- estado atual de pastas, contratos e maturidade
 - [Trilha XPZ](documentation/genexus-portal/v10-xpz-platform-track/README.md) -- plataforma local XPZ baseada em skills
 - [GeneXus Knowledge Layer](documentation/genexus-knowledge/README.md) -- cards e preflight agentico para tarefas GeneXus/XPZ
+- [XPZ End-to-End Operational Playbook](documentation/guides/xpz-end-to-end-operational-playbook.md) -- fluxo operacional completo de preflight a handoff GeneXus
 - [KB Intelligence Local Playbook](documentation/guides/kb-intelligence-local-playbook.md) -- contrato completo do indice SQLite derivado
 - [Templates](templates/README.md) -- templates XML de objetos e PowerShell XPZ sanitizado
 
@@ -93,7 +96,11 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 
 O preflight retorna skills, cards, guardrails, riscos e validacoes esperadas. Ele orienta o agente, mas nao substitui importacao, especificacao ou build reais no GeneXus.
 
-Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao de pacote `import_file`, revisao por blocos funcionais, drift de metadados e ordem de importacao WorkWithPlus controlada.
+Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao deterministica de pacote `import_file`, revisao por blocos funcionais, `Procedure` de relatorio, wrappers de metadata/setup audit, drift de metadados e ordem de importacao WorkWithPlus controlada.
+
+Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, geracao, empacotamento e handoff, use [documentation/guides/xpz-end-to-end-operational-playbook.md](documentation/guides/xpz-end-to-end-operational-playbook.md) como contrato operacional ponta a ponta.
+
+`workspace_contracts.py` executa tambem a auditoria estrutural XPZ: nove skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.
 
 ## KB Intelligence local
 

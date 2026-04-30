@@ -260,6 +260,100 @@ class GenericAuthoringProfilesTests(unittest.TestCase):
         self.assertGreater(len(skill_records), 0)
         self.assertTrue(all(record["kb_scope"] in SKILL_ALLOWED_SCOPES for record in skill_records))
 
+    def test_xpz_end_to_end_operational_playbook_promotes_local_flow_skills(self) -> None:
+        playbook_path = ROOT / "documentation" / "guides" / "xpz-end-to-end-operational-playbook.md"
+        self.assertTrue(playbook_path.exists())
+        playbook_text = playbook_path.read_text(encoding="utf-8-sig")
+
+        for required_phrase in [
+            "genexus_knowledge.py preflight",
+            "Test-*KbSetupAudit.ps1",
+            "Test-*KbMetadataWrapper.ps1",
+            "genexus_kb_intelligence.py build",
+            "index-metadata",
+            "Test-*KbSourceSanity.ps1",
+            "Test-*KbPackageCollision.ps1",
+            "RPT_INTERNAL_NAME",
+            "validacao externa real no GeneXus",
+        ]:
+            with self.subTest(required_phrase=required_phrase):
+                self.assertIn(required_phrase, playbook_text)
+
+        promoted_skills = [
+            "genexus-xpz-workflow",
+            "genexus-xpz-reader",
+            "genexus-xpz-builder",
+            "genexus-xpz-kb-parallel-setup",
+            "genexus-xpz-sync",
+            "genexus-xpz-index-triage",
+            "genexus-xpz-doc-builder",
+            "genexus-xpz-msbuild-import-export",
+            "genexus-xpz-daemon",
+        ]
+        for skill_id in promoted_skills:
+            with self.subTest(skill_id=skill_id):
+                front_matter, _ = parse_front_matter_file(SKILLS_ROOT / skill_id / "SKILL.md")
+                self.assertEqual(front_matter["maturidade"], "audited")
+                self.assertIn("../../documentation/guides/xpz-end-to-end-operational-playbook.md", front_matter["fontes_principais"])
+
+        for external_skill in ["genexus-xpz-msbuild-import-export", "genexus-xpz-daemon"]:
+            with self.subTest(external_skill=external_skill):
+                _, body = parse_front_matter_file(SKILLS_ROOT / external_skill / "SKILL.md")
+                self.assertIn("xpz_external_automation.py", body)
+                self.assertIn("approval", body.lower())
+
+    def test_xpz_operational_audit_is_consumed_by_validator_and_catalog(self) -> None:
+        from utilities.workspace_contracts import audit_xpz_operational_surface, export_workspace_catalog, validate_workspace_contracts
+
+        expected_audited_skills = [
+            "genexus-xpz-workflow",
+            "genexus-xpz-reader",
+            "genexus-xpz-builder",
+            "genexus-xpz-sync",
+            "genexus-xpz-doc-builder",
+            "genexus-xpz-kb-parallel-setup",
+            "genexus-xpz-index-triage",
+            "genexus-xpz-msbuild-import-export",
+            "genexus-xpz-daemon",
+        ]
+        expected_seed_skills = []
+        expected_external_execution_skills = [
+            "genexus-xpz-msbuild-import-export",
+            "genexus-xpz-daemon",
+        ]
+
+        audit = audit_xpz_operational_surface()
+
+        self.assertEqual(audit["error_count"], 0, msg=json.dumps(audit, ensure_ascii=True, indent=2))
+        self.assertEqual(audit["audited_skill_ids"], expected_audited_skills)
+        self.assertEqual(audit["seed_skill_ids"], expected_seed_skills)
+        self.assertEqual(audit["external_execution_skill_ids"], expected_external_execution_skills)
+        self.assertEqual(audit["playbook"], "documentation/guides/xpz-end-to-end-operational-playbook.md")
+
+        audited_records = {record["id"]: record for record in audit["skills"] if record["id"] in expected_audited_skills}
+        self.assertEqual(set(audited_records), set(expected_audited_skills))
+        for skill_id in expected_audited_skills:
+            with self.subTest(skill_id=skill_id):
+                record = audited_records[skill_id]
+                self.assertEqual(record["maturidade"], "audited")
+                self.assertEqual(record["audit_status"], "pass")
+                self.assertTrue(record["catalog_exported"])
+
+        workspace_report = validate_workspace_contracts()
+        self.assertEqual(workspace_report["xpz_operational_audit"]["error_count"], 0)
+        self.assertEqual(workspace_report["xpz_operational_audit"]["audited_skill_ids"], expected_audited_skills)
+        self.assertEqual(workspace_report["xpz_operational_audit"]["external_execution_skill_ids"], expected_external_execution_skills)
+
+        catalog = export_workspace_catalog("all")
+        catalog_records = {record["id"]: record for record in catalog["records"] if record["fonte_tipo"] == "skill"}
+        for skill_id in expected_audited_skills:
+            with self.subTest(skill_id=skill_id):
+                self.assertEqual(catalog_records[skill_id]["maturidade"], "audited")
+                self.assertEqual(catalog_records[skill_id]["xpz_audit_status"], "pass")
+
+        self.assertEqual(catalog["xpz_operational_audit"]["error_count"], 0)
+        self.assertGreaterEqual(catalog["maturity_counts"]["audited"], len(expected_audited_skills))
+
 
 class GenericCliTests(unittest.TestCase):
     def test_catalogar_objetos_autoria_cli_requires_explicit_kb_dir(self) -> None:
@@ -446,9 +540,9 @@ class GenericDocumentationStructureTests(unittest.TestCase):
             with self.subTest(skill_id=skill_id):
                 front_matter, body = parse_front_matter_file(SKILLS_ROOT / skill_id / "SKILL.md")
                 self.assertIn(expected_related_path, front_matter_list(front_matter, "relacionados"))
-                if skill_id == "genexus-xpz-msbuild-import-export":
-                    self.assertEqual(front_matter_scalar(front_matter, "maturidade"), "seed")
-                    self.assertIn("experimental", body.lower())
+                if skill_id in {"genexus-xpz-msbuild-import-export", "genexus-xpz-daemon"}:
+                    self.assertEqual(front_matter_scalar(front_matter, "maturidade"), "audited")
+                    self.assertIn("xpz_external_automation.py", body)
 
     def test_xpz_platform_portal_volume_exists_and_links_skills(self) -> None:
         volume_path = PORTAL_ROOT / "v10-xpz-platform-track" / "README.md"

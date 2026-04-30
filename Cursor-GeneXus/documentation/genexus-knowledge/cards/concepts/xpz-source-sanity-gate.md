@@ -26,6 +26,7 @@ Use this card before packaging XML that materially depends on GeneXus `Source`.
 - Treat XML parsing as only the first gate.
 - Run or adapt a sanitized `Test-GeneXusSourceSanity.ps1` flow when a local XML candidate exists.
 - Review structural pairs touched by the delta: `Sub/EndSub`, `For each/EndFor`, `Do Case/EndCase`, and `If/EndIf`.
+- Scan saved `CDATA` blocks that carry literal GeneXus Source and block XML entity spellings such as `&amp;`, `&quot;`, `&gt;` and `&lt;`.
 - Treat `sourceSanityStatus=fail` as a hard stop.
 - Treat `sourceSanityStatus=warn` as a conservative review point, never as automatic approval.
 
@@ -33,6 +34,7 @@ Use this card before packaging XML that materially depends on GeneXus `Source`.
 
 - XML bem-formado nao prova importacao.
 - Source sanity nao prova especificacao, build or runtime.
+- CDATA with literal Source must preserve raw GeneXus code characters.
 - Do not package while a Source gate failure remains unresolved.
 - Prefer rewriting dense or stylistically divergent conditions before packaging.
 

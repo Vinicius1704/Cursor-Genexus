@@ -26,7 +26,7 @@ REPORTS_ROOT = WORKSPACE_ROOT / "artifacts" / "reports"
 SCHEMA_VERSION = "1.0"
 CORPUS_SCHEMA_VERSION = "1.0"
 ALLOWED_CARD_TYPES = {"concept", "remote_markdown"}
-ALLOWED_CONFIDENCE = {"confirmed", "strong_signal", "weak_signal", "unknown", "controlled_experimental"}
+ALLOWED_CONFIDENCE = {"confirmed", "strong_signal", "weak_signal", "unknown", "controlled_experimental", "controlled_external"}
 REQUIRED_CARD_FIELDS = {
     "card_id",
     "card_type",
@@ -426,8 +426,8 @@ PROFILE_RULES = {
         "tokens": {"msbuild", "headless", "importar", "exportar"},
         "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-wwp-import-order"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-import-export", "genexus-validation-and-gxtest"],
-        "risks": ["MSBuild/headless e fluxo experimental e controlado; exige probe, backup externo e logs completos."],
-        "confidence": "controlled_experimental",
+        "risks": ["MSBuild/headless e fluxo externo controlado; exige plano local, approval, backup externo e logs completos."],
+        "confidence": "controlled_external",
     },
     "daemon": {
         "tokens": {"daemon", "scheduler", "agendamento", "agendar", "watch", "observar"},
@@ -441,6 +441,28 @@ PROFILE_RULES = {
         "required_cards": ["xpz-parallel-folder-gate", "xpz-kb-intelligence-index", "xpz-metadata-drift-gate"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-kb-parallel-setup", "genexus-xpz-index-triage"],
         "risks": ["Ausencia no indice nao prova inexistencia; o gate precisa estar OK."],
+        "confidence": "strong_signal",
+    },
+    "kb_parallel_setup": {
+        "tokens": {
+            "auditar",
+            "audit",
+            "setup",
+            "bootstrap",
+            "wrapper",
+            "metadatawrapper",
+            "setupaudit",
+            "test-kbsetupaudit",
+            "test-kbmetadatawrapper",
+        },
+        "required_cards": [
+            "xpz-parallel-folder-gate",
+            "xpz-kb-setup-audit-gate",
+            "xpz-metadata-wrapper-contract",
+            "xpz-metadata-drift-gate",
+        ],
+        "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-kb-parallel-setup", "genexus-xpz-index-triage"],
+        "risks": ["Auditoria de setup nao substitui gates especificos nem autoriza recriar pasta com historico real."],
         "confidence": "strong_signal",
     },
     "xpz_sync": {
@@ -459,6 +481,7 @@ PROFILE_RULES = {
             "xpz-functional-block-review",
             "xpz-source-sanity-gate",
             "xpz-package-round-collision",
+            "xpz-report-procedure-packaging-gate",
         ],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-builder", "genexus-authoring-foundations", "genexus-validation-and-gxtest"],
         "risks": ["Validacao GeneXus externa ainda pendente; estrutura local nao prova importacao ou build."],
@@ -486,7 +509,7 @@ def classify_intent(task: str) -> str:
     lower = task.lower()
     if "kb intelligence" in lower:
         return "kb_intelligence"
-    for profile in ["msbuild", "daemon", "kb_intelligence", "xpz_sync", "documentation"]:
+    for profile in ["msbuild", "daemon", "kb_parallel_setup", "kb_intelligence", "xpz_sync", "documentation"]:
         rules = PROFILE_RULES[profile]
         if tokens & rules["tokens"] or any(token in lower for token in rules["tokens"]):
             return profile

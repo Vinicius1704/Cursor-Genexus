@@ -69,6 +69,51 @@ MATURITY_CRITERIA = {
     "operational": "referencias, workflow, guardrails e outputs completos para uso recorrente",
     "audited": "coberta por validacao estrutural automatica e consumida pelos exportadores sem excecao",
 }
+XPZ_OPERATIONAL_PLAYBOOK = WORKSPACE_ROOT / "documentation" / "guides" / "xpz-end-to-end-operational-playbook.md"
+XPZ_OPERATIONAL_PLAYBOOK_WORKSPACE_PATH = "documentation/guides/xpz-end-to-end-operational-playbook.md"
+XPZ_OPERATIONAL_PLAYBOOK_SKILL_REFERENCE = "../../documentation/guides/xpz-end-to-end-operational-playbook.md"
+XPZ_AUDITED_SKILL_IDS = [
+    "genexus-xpz-workflow",
+    "genexus-xpz-reader",
+    "genexus-xpz-builder",
+    "genexus-xpz-sync",
+    "genexus-xpz-doc-builder",
+    "genexus-xpz-kb-parallel-setup",
+    "genexus-xpz-index-triage",
+    "genexus-xpz-msbuild-import-export",
+    "genexus-xpz-daemon",
+]
+XPZ_SEED_SKILL_IDS: list[str] = []
+XPZ_EXTERNAL_EXECUTION_SKILL_IDS = [
+    "genexus-xpz-msbuild-import-export",
+    "genexus-xpz-daemon",
+]
+XPZ_EXTERNAL_AUTOMATION_UTILITY = WORKSPACE_ROOT / "utilities" / "xpz_external_automation.py"
+XPZ_AUDIT_PLAYBOOK_PHRASES = [
+    "genexus_knowledge.py preflight",
+    "Test-*KbSetupAudit.ps1",
+    "Test-*KbMetadataWrapper.ps1",
+    "genexus_kb_intelligence.py build",
+    "index-metadata",
+    "Test-*KbSourceSanity.ps1",
+    "Test-*KbPackageCollision.ps1",
+    "RPT_INTERNAL_NAME",
+    "validacao externa real no GeneXus",
+]
+XPZ_AUDIT_TEMPLATE_FILES = [
+    "Test-GeneXusMsBuildSetup.example.ps1",
+    "Invoke-GeneXusXpzExport.example.ps1",
+    "Invoke-GeneXusXpzImport.example.ps1",
+    "Register-XpzWatchTask.example.ps1",
+    "Update-KbFromXpz.example.ps1",
+    "Get-KbMetadata.example.ps1",
+    "Test-KbMetadataWrapper.example.ps1",
+    "Test-KbPackageCollision.example.ps1",
+    "Test-KbSetupAudit.example.ps1",
+    "Test-XpzKbMetadataWrapper.example.ps1",
+    "Test-XpzPackageCollision.example.ps1",
+    "Test-XpzSetupAudit.example.ps1",
+]
 PORTAL_VOLUME_STACKS = {
     "v08-k2btools-track": "k2b",
     "v09-workwithplus-track": "wwp",
@@ -478,6 +523,111 @@ def validate_skill_document(path: Path) -> list[dict[str, str]]:
     return errors
 
 
+def audit_xpz_operational_surface() -> dict[str, Any]:
+    errors: list[dict[str, str]] = []
+    skills: list[dict[str, Any]] = []
+    template_records: list[dict[str, Any]] = []
+    exportable_skill_ids = {
+        path.parent.name
+        for path in SKILLS_ROOT.glob("*/SKILL.md")
+        if should_include_record(skill_record_from_path(path)["stack_profile"], "all")
+    }
+
+    if not XPZ_OPERATIONAL_PLAYBOOK.exists():
+        add_error(errors, XPZ_OPERATIONAL_PLAYBOOK, "XPZ operational playbook is missing.")
+        playbook_text = ""
+    else:
+        playbook_text = read_text_file(XPZ_OPERATIONAL_PLAYBOOK)
+        for phrase in XPZ_AUDIT_PLAYBOOK_PHRASES:
+            if phrase not in playbook_text:
+                add_error(errors, XPZ_OPERATIONAL_PLAYBOOK, f"XPZ operational playbook is missing required phrase '{phrase}'.")
+    if not XPZ_EXTERNAL_AUTOMATION_UTILITY.exists():
+        add_error(errors, XPZ_EXTERNAL_AUTOMATION_UTILITY, "XPZ external automation planning utility is missing.")
+
+    template_root = WORKSPACE_ROOT / "templates" / "powershell" / "xpz-platform"
+    for template_name in XPZ_AUDIT_TEMPLATE_FILES:
+        template_path = template_root / template_name
+        exists = template_path.exists()
+        template_records.append(
+            {
+                "path": relative_workspace_path(template_path),
+                "exists": exists,
+            }
+        )
+        if not exists:
+            add_error(errors, template_path, "Required XPZ audit PowerShell template is missing.")
+
+    for skill_id in [*XPZ_AUDITED_SKILL_IDS, *XPZ_SEED_SKILL_IDS]:
+        skill_path = SKILLS_ROOT / skill_id / "SKILL.md"
+        before_errors = len(errors)
+        if not skill_path.exists():
+            add_error(errors, skill_path, "Required XPZ skill is missing.")
+            skills.append(
+                {
+                    "id": skill_id,
+                    "path": relative_workspace_path(skill_path),
+                    "maturidade": "",
+                    "audit_status": "fail",
+                    "catalog_exported": False,
+                }
+            )
+            continue
+
+        front_matter, body = parse_markdown_document(skill_path)
+        maturity = str(front_matter.get("maturidade", "")).strip().lower()
+        sources = [str(item) for item in front_matter.get("fontes_principais", [])]
+        kb_scope = str(front_matter.get("kb_scope", "")).strip().lower()
+        skill_record = skill_record_from_path(skill_path)
+        catalog_exported = skill_record["id"] == skill_id and skill_id in exportable_skill_ids
+
+        if str(front_matter.get("id", "")).strip() != skill_id:
+            add_error(errors, skill_path, f"XPZ audit expected skill id '{skill_id}'.")
+        if kb_scope != "xpz":
+            add_error(errors, skill_path, "XPZ audit skills must keep kb_scope 'xpz'.")
+        if not catalog_exported:
+            add_error(errors, skill_path, "XPZ audit skill is not exported by the workspace catalog.")
+
+        if skill_id in XPZ_AUDITED_SKILL_IDS:
+            if maturity != "audited":
+                add_error(errors, skill_path, "XPZ skill must be maturidade 'audited'.")
+            if XPZ_OPERATIONAL_PLAYBOOK_SKILL_REFERENCE not in sources:
+                add_error(errors, skill_path, "Audited XPZ skill must reference the end-to-end operational playbook.")
+            if skill_id in XPZ_EXTERNAL_EXECUTION_SKILL_IDS:
+                body_lower = body.lower()
+                if "xpz_external_automation.py" not in body:
+                    add_error(errors, skill_path, "External XPZ skill must reference xpz_external_automation.py.")
+                if "approval" not in body_lower and "aprovacao" not in body_lower:
+                    add_error(errors, skill_path, "External XPZ skill must require explicit approval.")
+                if "will_execute" not in body and "will_register_task" not in body:
+                    add_error(errors, skill_path, "External XPZ skill must expose non-execution plan flags.")
+        else:
+            if maturity != "seed":
+                add_error(errors, skill_path, "Experimental XPZ skill must remain maturidade 'seed'.")
+            if "experimental" not in body.lower():
+                add_error(errors, skill_path, "Experimental XPZ skill must explicitly describe its experimental status.")
+
+        skills.append(
+            {
+                "id": skill_id,
+                "path": relative_workspace_path(skill_path),
+                "maturidade": maturity,
+                "audit_status": "pass" if len(errors) == before_errors else "fail",
+                "catalog_exported": catalog_exported,
+            }
+        )
+
+    return {
+        "error_count": len(errors),
+        "errors": errors,
+        "playbook": XPZ_OPERATIONAL_PLAYBOOK_WORKSPACE_PATH,
+        "audited_skill_ids": list(XPZ_AUDITED_SKILL_IDS),
+        "seed_skill_ids": list(XPZ_SEED_SKILL_IDS),
+        "external_execution_skill_ids": list(XPZ_EXTERNAL_EXECUTION_SKILL_IDS),
+        "skills": skills,
+        "templates": template_records,
+    }
+
+
 def validate_portal_document(path: Path) -> list[dict[str, str]]:
     front_matter, body = parse_markdown_document(path)
     errors: list[dict[str, str]] = []
@@ -571,6 +721,8 @@ def validate_workspace_contracts_with_docs(
                     projection_path,
                     f"Missing canonical docs entry '{document['doc_id']}' ({document['title']}).",
                 )
+    xpz_operational_audit = audit_xpz_operational_surface()
+    errors.extend(xpz_operational_audit["errors"])
 
     return {
         "error_count": len(errors),
@@ -608,6 +760,14 @@ def validate_workspace_contracts_with_docs(
             ],
             "error_count": human_projection_report["error_count"],
             "warning_count": len(human_projection_report["warnings"]),
+        },
+        "xpz_operational_audit": {
+            "playbook": xpz_operational_audit["playbook"],
+            "error_count": xpz_operational_audit["error_count"],
+            "audited_skill_ids": xpz_operational_audit["audited_skill_ids"],
+            "seed_skill_ids": xpz_operational_audit["seed_skill_ids"],
+            "external_execution_skill_ids": xpz_operational_audit["external_execution_skill_ids"],
+            "templates": xpz_operational_audit["templates"],
         },
     }
 
@@ -703,6 +863,11 @@ def matrix_records_for_stack(requested_stack: str) -> list[dict[str, Any]]:
 def export_workspace_catalog(stack_profile: str) -> dict[str, Any]:
     normalized_stack = normalize_stack_profile(stack_profile, allow_all=True)
     records: list[dict[str, Any]] = []
+    xpz_operational_audit = audit_xpz_operational_surface()
+    xpz_audit_status_by_skill = {
+        record["id"]: record["audit_status"]
+        for record in xpz_operational_audit["skills"]
+    }
 
     for path in sorted(PORTAL_ROOT.rglob("*.md")):
         record = portal_record_from_path(path)
@@ -711,6 +876,8 @@ def export_workspace_catalog(stack_profile: str) -> dict[str, Any]:
 
     for path in sorted(SKILLS_ROOT.glob("*/SKILL.md")):
         record = skill_record_from_path(path)
+        if record["id"] in xpz_audit_status_by_skill:
+            record["xpz_audit_status"] = xpz_audit_status_by_skill[record["id"]]
         if should_include_record(record["stack_profile"], normalized_stack):
             records.append(record)
 
@@ -732,6 +899,13 @@ def export_workspace_catalog(stack_profile: str) -> dict[str, Any]:
         },
         "maturity_counts": maturity_counts,
         "maturity_criteria": MATURITY_CRITERIA,
+        "xpz_operational_audit": {
+            "playbook": xpz_operational_audit["playbook"],
+            "error_count": xpz_operational_audit["error_count"],
+            "audited_skill_ids": xpz_operational_audit["audited_skill_ids"],
+            "seed_skill_ids": xpz_operational_audit["seed_skill_ids"],
+            "external_execution_skill_ids": xpz_operational_audit["external_execution_skill_ids"],
+        },
     }
 
 
@@ -748,6 +922,10 @@ def render_validation_text(payload: dict[str, Any]) -> str:
     if docs_manifest:
         lines.append(f"- Docs manifest: {docs_manifest['path']}")
         lines.append(f"- Docs warnings: {docs_manifest['warning_count']}")
+    xpz_operational_audit = payload.get("xpz_operational_audit")
+    if xpz_operational_audit:
+        lines.append(f"- XPZ audit errors: {xpz_operational_audit['error_count']}")
+        lines.append(f"- XPZ audited skills: {len(xpz_operational_audit['audited_skill_ids'])}")
     if payload["errors"]:
         lines.append("")
         lines.append("Erros:")

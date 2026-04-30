@@ -12,13 +12,14 @@ fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
   - ../../documentation/guides/kb-intelligence-local-playbook.md
+  - ../../documentation/guides/xpz-end-to-end-operational-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
   - ../genexus-xpz-reader/SKILL.md
   - ../genexus-xpz-doc-builder/SKILL.md
   - ../genexus-xpz-kb-parallel-setup/SKILL.md
-maturidade: seed
+maturidade: audited
 tags:
   - genexus
   - xpz

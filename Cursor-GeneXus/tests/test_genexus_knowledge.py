@@ -18,7 +18,7 @@ WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
 REPORTS_ROOT = ROOT / "artifacts" / "reports"
 MANIFEST_PATH = ROOT / "documentation" / "references" / "genexus-knowledge-manifest.json"
 KNOWLEDGE_ROOT = ROOT / "documentation" / "genexus-knowledge"
-CURRENT_REMOTE_COMMIT = "46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a"
+CURRENT_REMOTE_COMMIT = "1701a40b91a372613d7035a46dd095a9735f8a94"
 
 
 @contextmanager
@@ -66,6 +66,26 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("bloco primario", cards["xpz-functional-block-review"]["query_terms"])
         self.assertIn("index-metadata", cards["xpz-metadata-drift-gate"]["query_terms"])
         self.assertIn("WorkWithPlus", cards["xpz-wwp-import-order"]["query_terms"])
+
+    def test_latest_remote_delta_cards_are_available(self) -> None:
+        from utilities.genexus_knowledge import load_knowledge_manifest
+
+        manifest = load_knowledge_manifest(MANIFEST_PATH)
+        cards = {card["card_id"]: card for card in manifest["cards"]}
+
+        for card_id in [
+            "xpz-metadata-wrapper-contract",
+            "xpz-kb-setup-audit-gate",
+            "xpz-report-procedure-packaging-gate",
+        ]:
+            with self.subTest(card_id=card_id):
+                self.assertIn(card_id, cards)
+                self.assertTrue((ROOT / cards[card_id]["card_path"]).exists())
+
+        self.assertIn("Test-XpzKbMetadataWrapper.ps1", cards["xpz-metadata-wrapper-contract"]["query_terms"])
+        self.assertIn("Test-XpzSetupAudit.ps1", cards["xpz-kb-setup-audit-gate"]["query_terms"])
+        self.assertIn("RPT_INTERNAL_NAME", cards["xpz-report-procedure-packaging-gate"]["query_terms"])
+        self.assertIn("Test-XpzPackageCollision.ps1", cards["xpz-package-round-collision"]["query_terms"])
 
     def test_manifest_rejects_duplicate_card_ids(self) -> None:
         from utilities.genexus_knowledge import validate_knowledge_manifest
@@ -229,8 +249,34 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("xpz-source-sanity-gate", payload["required_cards"])
         self.assertIn("xpz-package-round-collision", payload["required_cards"])
         self.assertIn("xpz-functional-block-review", payload["required_cards"])
+        self.assertIn("xpz-report-procedure-packaging-gate", payload["required_cards"])
         self.assertTrue(any("XML bem-formado" in guardrail for guardrail in payload["guardrails"]))
         self.assertTrue(any("nao sobrescrever" in guardrail for guardrail in payload["guardrails"]))
+        self.assertTrue(any("CDATA" in guardrail for guardrail in payload["guardrails"]))
+
+    def test_preflight_for_parallel_setup_audit_requires_new_audit_cards(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "auditar setup da pasta paralela com Test-KbSetupAudit e Test-KbMetadataWrapper",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "kb_parallel_setup")
+        self.assertIn("xpz-kb-setup-audit-gate", payload["required_cards"])
+        self.assertIn("xpz-metadata-wrapper-contract", payload["required_cards"])
+        self.assertIn("genexus-xpz-kb-parallel-setup", payload["recommended_skills"])
+        self.assertTrue(any("setup audit" in action.lower() for action in payload["agent_actions"]))
 
     def test_search_finds_source_sanity_and_package_collision_rules(self) -> None:
         result = subprocess.run(
@@ -277,7 +323,7 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("xpz-part-types-dependencies", payload["required_cards"])
         self.assertNotIn("genexus-xpz-builder", payload["recommended_skills"])
 
-    def test_preflight_for_msbuild_marks_experimental_controlled_flow(self) -> None:
+    def test_preflight_for_msbuild_marks_external_controlled_flow(self) -> None:
         result = subprocess.run(
             [
                 PYTHON,
@@ -298,8 +344,8 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertEqual(payload["intent_profile"], "msbuild")
         self.assertIn("genexus-xpz-msbuild-import-export", payload["recommended_skills"])
         self.assertIn("xpz-msbuild-headless", payload["required_cards"])
-        self.assertIn("experimental", " ".join(payload["risks"]).lower())
-        self.assertIn("controlled", payload["confidence"])
+        self.assertIn("externo", " ".join(payload["risks"]).lower())
+        self.assertIn("controlled_external", payload["confidence"])
 
     def test_preflight_for_kb_intelligence_includes_metadata_drift_gate(self) -> None:
         result = subprocess.run(
@@ -356,6 +402,13 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         for template_name in [
             "Test-GeneXusSourceSanity.example.ps1",
             "Test-KbSourceSanity.example.ps1",
+            "Test-XpzKbMetadataWrapper.example.ps1",
+            "Test-XpzPackageCollision.example.ps1",
+            "Test-XpzSetupAudit.example.ps1",
+            "Get-KbMetadata.example.ps1",
+            "Test-KbMetadataWrapper.example.ps1",
+            "Test-KbPackageCollision.example.ps1",
+            "Test-KbSetupAudit.example.ps1",
         ]:
             with self.subTest(template_name=template_name):
                 template_path = template_root / template_name
@@ -364,6 +417,15 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
                 self.assertIn("param(", text)
                 self.assertNotIn("C:\\Users", text)
                 self.assertNotIn("AppData", text)
+
+        self.assertIn(
+            "Test-XpzPackageCollision.ps1",
+            (template_root / "Test-KbPackageCollision.example.ps1").read_text(encoding="utf-8-sig"),
+        )
+        self.assertIn(
+            "Test-XpzSetupAudit.ps1",
+            (template_root / "Test-KbSetupAudit.example.ps1").read_text(encoding="utf-8-sig"),
+        )
 
     def test_agents_guide_requires_genexus_knowledge_preflight(self) -> None:
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8-sig")

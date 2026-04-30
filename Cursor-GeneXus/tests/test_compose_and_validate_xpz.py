@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
-import tempfile
 import textwrap
 import unittest
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from uuid import uuid4
 
 UTILITIES_DIR = Path(__file__).resolve().parent.parent / "utilities"
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+WORKSPACE_TEMP_ROOT = Path(__file__).resolve().parent.parent / "artifacts" / "temporary"
 sys.path.insert(0, str(UTILITIES_DIR))
 
 from compose_xpz import (
@@ -77,6 +80,17 @@ MINIMAL_XPZ_XML = """\
 """
 
 
+@contextmanager
+def make_workspace_tempdir():
+    WORKSPACE_TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+    temp_dir = WORKSPACE_TEMP_ROOT / f"teste-compose-xpz-{uuid4().hex}"
+    temp_dir.mkdir(parents=True, exist_ok=False)
+    try:
+        yield temp_dir
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+
 class ComposeXpzTests(unittest.TestCase):
 
     def test_extract_header_preserves_kmw_and_source(self):
@@ -130,8 +144,8 @@ class ComposeXpzTests(unittest.TestCase):
     def test_roundtrip_write_and_read_xpz(self):
         root = ET.fromstring(MINIMAL_XPZ_XML)
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            output_path = Path(tmpdir) / "test_output.xpz"
+        with make_workspace_tempdir() as tmpdir:
+            output_path = tmpdir / "test_output.xpz"
             write_xpz_output(root, output_path)
 
             self.assertTrue(output_path.exists())

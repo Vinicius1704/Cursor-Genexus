@@ -12,12 +12,13 @@ fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
   - ../../documentation/guides/kb-intelligence-local-playbook.md
+  - ../../documentation/guides/xpz-end-to-end-operational-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
   - ../genexus-xpz-sync/SKILL.md
   - ../genexus-xpz-index-triage/SKILL.md
-maturidade: seed
+maturidade: audited
 tags:
   - genexus
   - xpz
@@ -53,7 +54,9 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 4. Rode o gate de estrutura antes de sync ou consulta de indice.
 5. Compare `kb-source-metadata.md`, `index-metadata` e notas locais de `AGENTS.md` ou `README.md` quando houver declaracao de frescor.
 6. Quando a pasta paralela tambem gerar XML local para importacao, prever wrapper consultivo de SourceSanity antes do empacotamento.
-7. So habilite rebuild de indice, consulta ampla ou automacao quando o gate retornar estado valido e sem drift operacional relevante.
+7. Quando houver wrappers de metadata, valide `Get-*KbMetadata.ps1` com `Test-*KbMetadataWrapper.ps1`; se campos documentados sairem ausentes, corrija o wrapper e rerode o gate sem alterar `kb-source-metadata.md`.
+8. Para auditoria curta de pasta existente, use `Test-*KbSetupAudit.ps1` quando disponivel e trate a saida como consolidacao, mantendo gates especificos como evidencia primaria.
+9. So habilite rebuild de indice, consulta ampla ou automacao quando o gate retornar estado valido e sem drift operacional relevante.
 
 ## Suggested local shape
 
@@ -84,6 +87,8 @@ python utilities/genexus_kb_intelligence.py build --input ParallelRoot/ObjetosDa
 - Nao versionar arquivos de uma KB real nessa trilha.
 - Nao inferir frescor de indice por data de arquivo.
 - Nao declarar setup concluido se metadados efetivos e documentacao local divergirem.
+- Nao declarar wrapper de metadata equivalente se `kb_name`, `source_guid` ou `last_xpz_materialization_run_at` existem no metadata e saem como ausentes.
+- Nao usar setup audit como substituto de `Test-*KbGate.ps1`, `Test-*KbMetadataWrapper.ps1`, SourceSanity ou colisao de pacote.
 - Nao commitar conteudo da pasta paralela quando ele vier de KB externa.
 - Nao usar templates PowerShell como scripts oficiais sem revisao e aprovacao explicita.
 

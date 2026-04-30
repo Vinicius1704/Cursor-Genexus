@@ -11,7 +11,10 @@
 - inclui templates PowerShell sanitizados para pasta paralela, sync, MSBuild e daemon XPZ
 - amplia a trilha XPZ com cobertura curada dos Markdown remotos numerados, historicos, README, AGENTS, scripts e SKILL.md
 - adiciona a GeneXus Knowledge Layer com cards conceituais, 82 fichas remotas, manifesto, busca e preflight obrigatorio para agentes
-- atualiza a Knowledge Layer para o commit remoto `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a`, assimilando SourceSanity, colisao de pacote, revisao por blocos, drift de metadados e ordem de importacao WorkWithPlus
+- atualiza a Knowledge Layer para o commit remoto `1701a40b91a372613d7035a46dd095a9735f8a94`, assimilando SourceSanity, colisao deterministica de pacote, revisao por blocos, gate de `Procedure` de relatorio, wrappers de metadata/setup audit, drift de metadados e ordem de importacao WorkWithPlus
+- adiciona o XPZ End-to-End Operational Playbook e promove `genexus-xpz-kb-parallel-setup`, `genexus-xpz-sync`, `genexus-xpz-index-triage` e `genexus-xpz-doc-builder` para maturidade operacional local
+- adiciona auditoria estrutural XPZ em `workspace_contracts.py`, expoe o status no catalogo e promove as nove skills XPZ locais auditaveis para `audited`, incluindo planos seguros para MSBuild/headless e daemon
+- adiciona auditoria estrutural do workspace em `documentation/analyses/2026-04-30-workspace-structure-audit.md`, com mapa por pasta, contratos ativos e regra para ruido local em `artifacts/temporary`
 
 ## 2026-04-12
 

@@ -7,6 +7,7 @@ Os guias consolidam as regras operacionais do workspace e as decisoes permanente
 - [plataforma-de-contratos-do-workspace.md](./plataforma-de-contratos-do-workspace.md) -- contrato editorial, estrutural e de persistencia do repositorio
 - [genexus-kb-readonly-playbook.md](./genexus-kb-readonly-playbook.md) -- fluxo padrao para inspecao segura de KBs GeneXus
 - [kb-intelligence-local-playbook.md](./kb-intelligence-local-playbook.md) -- contrato completo do motor local `genexus_kb_intelligence.py`, incluindo build, query, validacao, frescor, limites e handoff
+- [xpz-end-to-end-operational-playbook.md](./xpz-end-to-end-operational-playbook.md) -- fluxo operacional XPZ completo, de preflight a handoff para validacao externa real no GeneXus
 
 ## Uso esperado
 

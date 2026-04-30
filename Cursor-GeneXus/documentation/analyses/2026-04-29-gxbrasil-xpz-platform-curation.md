@@ -36,7 +36,7 @@ O remoto foi usado como fonte metodologica para uma familia de skills e document
 - A familia `genexus-xpz-*` usa `kb_scope: xpz` e `stack_profile: generic`.
 - Scripts remotos entram primeiro como templates sanitizados, nao como comandos oficiais.
 - `genexus-xpz-index-triage` depende do gate de `genexus-xpz-kb-parallel-setup`.
-- `genexus-xpz-msbuild-import-export` fica experimental e controlada, nunca como padrao de producao.
+- `genexus-xpz-msbuild-import-export` fica auditada como plano externo controlado, nunca como execucao automatica de producao.
 
 ## Cobertura Markdown
 
@@ -44,7 +44,7 @@ A Fase 2 adiciona cobertura explicita para os Markdown remotos em `documentation
 
 ## Atualizacao incremental
 
-Depois da curadoria inicial, o commit remoto `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a` foi assimilado sem alterar a contagem de 82 Markdown. A analise incremental fica em `documentation/analyses/2026-04-29-gxbrasil-xpz-skills-incremental-update.md` e adiciona SourceSanity, colisao de pacote, revisao por blocos, drift de metadados e ordem de importacao WorkWithPlus.
+Depois da curadoria inicial, o commit remoto `1701a40b91a372613d7035a46dd095a9735f8a94` foi assimilado sem alterar a contagem de 82 Markdown. A analise incremental fica em `documentation/analyses/2026-04-29-gxbrasil-xpz-skills-incremental-update.md` e adiciona SourceSanity, colisao deterministica de pacote, revisao por blocos, gate de `Procedure` de relatorio, metadata wrapper, setup audit, drift de metadados e ordem de importacao WorkWithPlus.
 
 ## Limites
 

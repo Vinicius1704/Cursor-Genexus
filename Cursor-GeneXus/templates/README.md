@@ -55,6 +55,7 @@ Papel esperado:
 - favorecer `-Preview` antes de qualquer import/export real
 - manter logs e caminhos explicitos fora do repositorio
 - delegar indice local para `utilities/genexus_kb_intelligence.py`
+- delegar plano MSBuild/headless ou daemon para `utilities/xpz_external_automation.py`
 - lembrar que PowerShell/MSBuild nao substitui importacao, especificacao, build ou validacao real no GeneXus
 
 | Template | Uso esperado |
@@ -66,6 +67,13 @@ Papel esperado:
 | `Register-XpzWatchTask.example.ps1` | Planejar automacao local antes de registrar tarefa |
 | `Test-GeneXusSourceSanity.example.ps1` | Exemplo de gate leve para XML bem-formado e Source sanity |
 | `Test-KbSourceSanity.example.ps1` | Wrapper local sanitizado para aplicar Source sanity em frente de pasta paralela |
+| `Test-XpzKbMetadataWrapper.example.ps1` | Motor compartilhado sanitizado para validar wrapper local de metadata |
+| `Get-KbMetadata.example.ps1` | Wrapper local sanitizado para expor metadata operacional da pasta paralela |
+| `Test-KbMetadataWrapper.example.ps1` | Wrapper local sanitizado para chamar o motor de metadata wrapper |
+| `Test-XpzPackageCollision.example.ps1` | Motor compartilhado sanitizado para bloquear colisao de rodada `nn` |
+| `Test-KbPackageCollision.example.ps1` | Wrapper local sanitizado para gate de colisao de pacote |
+| `Test-XpzSetupAudit.example.ps1` | Motor compartilhado sanitizado para consolidar auditoria de setup |
+| `Test-KbSetupAudit.example.ps1` | Wrapper local sanitizado para auditoria agregada da pasta paralela |
 | `Update-KbFromXpz.example.ps1` | Esbocar sync XPZ -> pasta paralela -> rebuild do indice local |
 
 O contrato completo do indice citado por esses exemplos esta em [documentation/guides/kb-intelligence-local-playbook.md](../documentation/guides/kb-intelligence-local-playbook.md).
@@ -87,7 +95,9 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 - sempre declarar no XML as variaveis usadas no source
 - validar o pacote final com `inspect_xpz.py` e, quando houver mutacao, com `genexus_platform.py validate`
 - diferenciar XML bem-formado de Source provavelmente importavel antes de gerar `import_file.xml`
-- abortar colisao de `NomeCurto_GUID_YYYYMMDD_nn` em vez de sobrescrever rodada existente
+- abortar colisao de `NomeCurto_GUID_YYYYMMDD_nn` por gate deterministico em vez de sobrescrever rodada existente
+- validar wrappers de metadata e setup audit antes de declarar uma pasta paralela como atualizada
+- bloquear `Procedure` de relatorio quando `CDATA`, `Rules`, `Source`, `PrintBlock` ou `RPT_INTERNAL_NAME` ficarem incoerentes
 - tratar templates PowerShell como exemplos revisaveis, nao como automacao pronta
 - reconstruir KB Intelligence pelo motor Python local, nao por adaptacao opaca de script remoto
 - nunca versionar logs, XMLs, SQLite ou metadata real gerados por esses exemplos

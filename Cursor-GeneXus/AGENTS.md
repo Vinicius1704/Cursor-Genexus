@@ -58,9 +58,10 @@ Cursor-GeneXus/
 | `compose_xpz.py` | Build new XPZ files while preserving the structural header from a reference XPZ |
 | `validate_genexus_source.py` | Pre-validate GeneXus source before packaging |
 | `genexus_platform.py` | Full pipeline: snapshot, catalog, plan, apply, validate |
-| `workspace_contracts.py` | Validate skills, portal pages, references, and core editorial rules |
+| `workspace_contracts.py` | Validate skills, portal pages, references, core editorial rules, and the XPZ structural audit |
 | `genexus_knowledge.py` | Search/preflight local GeneXus XPZ knowledge cards before agent action |
 | `genexus_kb_intelligence.py` | Build/query a derived KB Intelligence SQLite index from XML folders, XPZ, or exported XML |
+| `xpz_external_automation.py` | Generate safe MSBuild/headless and daemon plans without executing external actions |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -77,9 +78,10 @@ Cursor-GeneXus/
 2. Run `python utilities/genexus_knowledge.py preflight --task "<task>" --json` and follow the returned cards, skills, guardrails, and risks
 3. Use `inspect_genexus_kb.py`, `search_nav_objects.py`, or `inspect_xpz.py` to understand the content
 4. Use `genexus_platform.py` for structured analysis (snapshot, catalog, plan, apply, validate)
-5. When the task needs KB Intelligence, read `documentation/guides/kb-intelligence-local-playbook.md` before building or querying the SQLite index
-6. All derived outputs go to `artifacts/temporary/`
-7. After work is complete, discard ephemeral data
+5. When the task crosses setup, sync, indexing, triage, package generation, and handoff, read `documentation/guides/xpz-end-to-end-operational-playbook.md`
+6. When the task needs KB Intelligence, read `documentation/guides/kb-intelligence-local-playbook.md` before building or querying the SQLite index
+7. All derived outputs go to `artifacts/temporary/`
+8. After work is complete, discard ephemeral data
 
 ## KB Intelligence Local Workflow
 
@@ -103,14 +105,17 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Read the returned `required_cards` before implementing.
 - Treat `guardrails` and `risks` as hard constraints for the current task.
 - Preflight does not prove import, specification, build, or runtime success.
-- Packaging tasks that mention `Source`, `import_file`, WorkWithPlus, metadata freshness, or broad KB Intelligence triage must honor the returned SourceSanity, package-collision, block-review, metadata-drift, and WWP import-order cards before proceeding.
+- Packaging or setup tasks that mention `Source`, `import_file`, report `Procedure`, WorkWithPlus, metadata freshness, setup audit, wrappers, or broad KB Intelligence triage must honor the returned SourceSanity, package-collision, report-procedure, metadata-wrapper, setup-audit, metadata-drift, and WWP import-order cards before proceeding.
 
 ## XPZ Platform Track
 
 - Start with `genexus-xpz-workflow` when the exact XPZ action is unclear.
 - Use `documentation/genexus-portal/v10-xpz-platform-track/README.md` as the human-facing map.
 - Use `documentation/genexus-knowledge/README.md` and `utilities/genexus_knowledge.py` as the agent-facing map.
+- Use `documentation/guides/xpz-end-to-end-operational-playbook.md` as the full XPZ operational flow from preflight to external GeneXus handoff.
 - Use `documentation/guides/kb-intelligence-local-playbook.md` as the normative contract for the local SQLite KB Intelligence motor.
+- Treat `maturidade: audited` on local XPZ skills as structural workspace audit only; it does not prove GeneXus import, specification, build, or runtime.
+- Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff; plans must keep `will_execute: false` or `will_register_task: false`.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.
 - Separate well-formed XML from probably importable GeneXus Source before presenting an XPZ package as ready for external validation.

@@ -2,7 +2,7 @@
 id: xpz-msbuild-headless
 card_type: concept
 kb_scope: xpz
-confidence: controlled_experimental
+confidence: controlled_external
 topics:
   - xpz
   - msbuild
@@ -18,7 +18,7 @@ source_paths:
 
 ## Summary
 
-Treat MSBuild/headless import and export as experimental, controlled, logged and never as default production flow.
+Treat MSBuild/headless import and export as external controlled automation: plan locally, require approval, log everything, and never execute from the workspace.
 
 ## Agent use
 
@@ -28,14 +28,16 @@ Treat MSBuild/headless import and export as experimental, controlled, logged and
 
 ## Guardrails
 
-- fluxo experimental e controlado
+- fluxo externo controlado e auditado
 - executar probe antes de importacao
+- gerar plano com `xpz_external_automation.py`
 - backup externo obrigatorio para KB real
 
 ## Agent actions
 
 - sondar ambiente
 - preparar parametros explicitos
+- confirmar `will_execute: false`
 - capturar logs
 
 ## Source paths

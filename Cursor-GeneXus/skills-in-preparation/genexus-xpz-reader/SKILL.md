@@ -11,11 +11,12 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/xpz-end-to-end-operational-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
   - ../genexus-validation-and-gxtest/SKILL.md
-maturidade: operational
+maturidade: audited
 tags:
   - genexus
   - xpz
@@ -49,7 +50,7 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 4. Declare o bloco primario da analise quando o objeto for WebPanel, Transaction, Procedure, DataProvider ou API.
 5. Abra bloco adjacente apenas por dependencia funcional explicita e nomeie a transicao no handoff.
 6. Separe evidencia confirmada de inferencia: GUID presente e confirmado nao e igual a compatibilidade de importacao.
-7. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
+7. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado ou escapado indevidamente, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
 
 ## Guardrails
 
@@ -58,6 +59,7 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 - Nao inventar significado de GUID quando ele nao esta mapeado em `Dependencies`.
 - Nao persistir inventarios reais de KB ou de terceiros em areas versionadas.
 - Nao transformar warning de SourceSanity em aprovacao automatica.
+- Nao tratar `CDATA` com entidades XML escapadas como Source literal valido quando o conteudo deveria permanecer codigo GeneXus cru.
 - Nao concluir em escopo maior que o bloco funcional sustentado pela evidencia.
 
 ## Outputs

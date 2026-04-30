@@ -122,4 +122,4 @@ Os documentos historicos do remoto registram evolucao de fases. No workspace loc
 - se o gate da pasta paralela falhar, voltar para `genexus-xpz-kb-parallel-setup`
 - se o XPZ/XML precisar ser sincronizado, voltar para `genexus-xpz-sync`
 - se a pergunta exigir leitura de XML bruto, usar `genexus-xpz-reader`
-- se a triagem virar alteracao de objeto ou pacote, aplicar SourceSanity, colisao de pacote e revisao por blocos antes de empacotar
+- se a triagem virar alteracao de objeto ou pacote, aplicar SourceSanity, colisao de pacote, gate de `Procedure` de relatorio quando aplicavel e revisao por blocos antes de empacotar

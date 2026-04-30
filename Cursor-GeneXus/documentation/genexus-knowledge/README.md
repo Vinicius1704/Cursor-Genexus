@@ -2,7 +2,7 @@
 
 Esta camada transforma a curadoria dos Markdown do `GeneXus-XPZ-Skills` em conhecimento local, rastreavel e acionavel por agentes. Ela fica separada do corpus oficial para nao misturar documentacao oficial com pratica curada de XPZ.
 
-Snapshot curatorial atual: `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a`. A atualizacao incremental deste snapshot manteve a cobertura dos 82 Markdown e adicionou cards para SourceSanity, colisao de pacote, revisao por blocos, drift de metadados e importacao WorkWithPlus faseada.
+Snapshot curatorial atual: `1701a40b91a372613d7035a46dd095a9735f8a94`. A atualizacao incremental deste snapshot manteve a cobertura dos 82 Markdown e adicionou cards para SourceSanity, colisao deterministica de pacote, revisao por blocos, `Procedure` de relatorio, metadata wrapper, setup audit, drift de metadados e importacao WorkWithPlus faseada.
 
 ## Objetivo
 

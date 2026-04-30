@@ -43,7 +43,7 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 - `required_cards` lista os cards que o agente deve ler antes de agir.
 - `guardrails` registra limites que nao podem ser ignorados.
 - `risks` separa riscos remanescentes de validacao externa.
-- cards de SourceSanity, colisao de pacote, revisao por blocos ou drift de metadados funcionam como gates antes de empacotar, consultar indice amplo ou ampliar escopo de edicao.
+- cards de SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos ou drift de metadados funcionam como gates antes de empacotar, consultar indice amplo, auditar setup ou ampliar escopo de edicao.
 - quando `required_cards` incluir KB Intelligence, leia tambem [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md) antes de executar `build`, `query` ou `validate-queries`.
 - se o preflight apontar drift de metadata, a unica consulta aceita antes da correcao e diagnostico minimo como `index-metadata`.
 

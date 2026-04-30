@@ -11,13 +11,14 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/xpz-end-to-end-operational-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
   - ../genexus-xpz-reader/SKILL.md
   - ../genexus-authoring-foundations/SKILL.md
   - ../genexus-validation-and-gxtest/SKILL.md
-maturidade: operational
+maturidade: audited
 tags:
   - genexus
   - xpz
@@ -53,9 +54,10 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 5. Declare variaveis usadas no Source e preserve CDATA.
 6. Antes de gerar `import_file.xml`, separe XML bem-formado de Source provavelmente importavel.
 7. Se houver XML local com Source materialmente alterado, use o gate sanitizado de SourceSanity quando disponivel e trate falha como bloqueio.
-8. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, verifique colisao de prefixo e rodada `nn`; em colisao, aborte e sugira o proximo `nn` livre sem gravar.
-9. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
-10. Documente o que foi validado: XML, SourceSanity, estrutura, diffs e riscos remanescentes.
+8. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, execute gate deterministico de colisao quando houver wrapper local; em colisao, aborte e use apenas a sugestao de `nn` livre retornada pelo gate.
+9. Para `Procedure` de relatorio, carregue a referencia `05b`, mantenha `parm(...)` em `Rules`, fluxo procedural em `Source`, preserve `CDATA` literal e valide coerencia `printBlock`/`RPT_INTERNAL_NAME` no layout.
+10. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
+11. Documente o que foi validado: XML, SourceSanity, colisao de pacote, estrutura, diffs e riscos remanescentes.
 
 ## Guardrails
 
@@ -65,6 +67,8 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 - Nao substituir o papel da revisao GeneXus: este fluxo prepara pacote, nao garante runtime.
 - Nao usar XML bem-formado como prova de Source importavel.
 - Nao sobrescrever pacote existente com o mesmo prefixo de frente e mesmo `nn`.
+- Nao substituir `Test-*KbPackageCollision.ps1` por raciocinio manual quando o wrapper existir.
+- Nao empacotar `Procedure` de relatorio com `Source` e `Rules` misturados, `CDATA` escapado indevidamente ou layout sem `PrintBlock` correspondente.
 - Nao ampliar revisao para o objeto inteiro sem transicao de bloco justificada.
 
 ## Outputs

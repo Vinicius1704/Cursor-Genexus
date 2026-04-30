@@ -23,6 +23,7 @@ relacionados:
   - 10-agent-knowledge-preflight.md
   - 11-source-sanity-package-and-drift-gates.md
   - ../../guides/kb-intelligence-local-playbook.md
+  - ../../guides/xpz-end-to-end-operational-playbook.md
   - ../../../skills-in-preparation/genexus-xpz-workflow/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-reader/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-builder/SKILL.md
@@ -48,6 +49,8 @@ Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../.
 
 Para o indice SQLite derivado, a fonte normativa e o [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md). Este volume explica o contexto da trilha; o guia define comandos, schema, frescor, validacao e bloqueios.
 
+Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operational Playbook](../../guides/xpz-end-to-end-operational-playbook.md). Ele ordena preflight, pasta paralela, sync, indice, triagem, geracao, empacotamento e handoff para validacao externa real no GeneXus.
+
 ## Escopo
 
 - leitura estrutural de XPZ e XML exportado pelo GeneXus
@@ -55,9 +58,9 @@ Para o indice SQLite derivado, a fonte normativa e o [KB Intelligence Local Play
 - sincronizacao entre XPZ exportado, XML operacional e documentacao derivada
 - pasta paralela, gate, indice derivado e triagem por `KbIntelligence`
 - motor local Python para build/query/validate de KB Intelligence derivado
-- uso experimental e controlado de MSBuild/headless
+- plano auditado e controlado de MSBuild/headless
 - automacao recorrente apenas depois de gate e aprovacao explicita
-- Source sanity, colisao de pacote, revisao por blocos e drift de metadados antes de empacotar ou consultar indice amplo
+- Source sanity, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
 
 ## Skills da trilha
 
@@ -68,8 +71,8 @@ Para o indice SQLite derivado, a fonte normativa e o [KB Intelligence Local Play
 - [genexus-xpz-doc-builder](../../../skills-in-preparation/genexus-xpz-doc-builder/SKILL.md) gera documentacao derivada e sanitizada.
 - [genexus-xpz-kb-parallel-setup](../../../skills-in-preparation/genexus-xpz-kb-parallel-setup/SKILL.md) prepara pasta paralela e gate.
 - [genexus-xpz-index-triage](../../../skills-in-preparation/genexus-xpz-index-triage/SKILL.md) consulta indice derivado depois do gate.
-- [genexus-xpz-msbuild-import-export](../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md) cobre import/export experimental controlado.
-- [genexus-xpz-daemon](../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md) descreve observacao recorrente e agendamento.
+- [genexus-xpz-msbuild-import-export](../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md) cobre plano auditado de import/export externo controlado.
+- [genexus-xpz-daemon](../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md) descreve plano auditado de observacao recorrente e agendamento externo.
 
 ## Capitulos
 
@@ -85,6 +88,7 @@ Para o indice SQLite derivado, a fonte normativa e o [KB Intelligence Local Play
 - [Preflight agentico da Knowledge Layer](10-agent-knowledge-preflight.md)
 - [Source sanity, pacotes e drift](11-source-sanity-package-and-drift-gates.md)
 - [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md)
+- [XPZ End-to-End Operational Playbook](../../guides/xpz-end-to-end-operational-playbook.md)
 
 ## Preflight obrigatorio
 
@@ -93,6 +97,8 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 ```
 
 Use a resposta para escolher skills, cards, guardrails, riscos e validacoes antes de executar qualquer acao operacional.
+
+Quando a acao atravessar mais de uma fase XPZ, use tambem o playbook ponta a ponta para manter a ordem dos gates e deixar claro o que ainda depende de validacao externa no GeneXus.
 
 Quando a resposta pedir KB Intelligence, consulte tambem:
 

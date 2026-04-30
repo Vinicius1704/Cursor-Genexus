@@ -28,7 +28,7 @@ tags:
 
 # Source Sanity, Pacotes E Drift
 
-Esta pagina registra a atualizacao incremental assimilada do remoto `GeneXus-XPZ-Skills` no commit `46b8bcb3e3c65e86941a29aaac4f79bbd8e92d9a`. Ela complementa a trilha XPZ com quatro gates operacionais que reduzem falso positivo antes de empacotar, consultar indice ou ampliar escopo de edicao.
+Esta pagina registra a atualizacao incremental assimilada do remoto `GeneXus-XPZ-Skills` ate o commit `1701a40b91a372613d7035a46dd095a9735f8a94`. Ela complementa a trilha XPZ com gates operacionais que reduzem falso positivo antes de empacotar, consultar indice, auditar setup ou ampliar escopo de edicao.
 
 ## Source sanity
 
@@ -54,6 +54,18 @@ Exemplos de blocos:
 
 Antes de gravar `NomeCurto_GUID_YYYYMMDD_nn.import_file.xml`, verifique se ja existe pacote com o mesmo prefixo `NomeCurto_GUID_YYYYMMDD` e o mesmo `nn`. Em caso de colisao, aborte a gravacao, retorne erro explicito e sugira o proximo `nn` livre sem autoincrementar nem escrever automaticamente.
 
+Quando a pasta paralela tiver wrapper local, a verificacao deve ser deterministica: `Test-*KbPackageCollision.ps1` delega ao motor compartilhado `Test-XpzPackageCollision.ps1`. O resultado esperado e `COLLISION_OK` ou `BLOCK: _nn ja existe... proximo livre: _mm`. Um `BLOCK` encerra a tentativa antes de qualquer escrita.
+
+## Procedure de relatorio
+
+Para `Procedure` de relatorio, a camada `Rules` deve conter assinatura e regras, enquanto `Source` deve conter fluxo procedural como `Output_file(...)`, `Header`, `Footer`, `For each` e `print printBlock...`. Antes do empacotamento:
+
+- carregar `05b-procedure-relatorio-familias-e-templates.md` quando usar molde pronto;
+- tratar entidades XML escapadas dentro de `CDATA` literal de Source, como `&amp;`, `&quot;`, `&gt;` e `&lt;`, como erro de materializacao;
+- validar coerencia entre cada `print printBlock...` no `Source` e o layout, incluindo `PrintBlock` materializado e `RPT_INTERNAL_NAME` coerente.
+
+Ausencia de correspondencia `Source <-> layout` bloqueia o pacote mesmo quando o XML estiver bem-formado.
+
 ## Drift de metadados
 
 Quando uma pasta paralela adotar `KbIntelligence`, compare `kb-source-metadata.md`, `index-metadata` e notas locais de `AGENTS.md` ou `README.md`. Se `last_xpz_materialization_run_at` estiver ausente, se o indice estiver sem timestamp valido ou se a documentacao local declarar frescor contraditorio, trate como setup defasado. O gate bloqueado permite diagnostico minimo, nao busca ampla nem geracao.
@@ -75,6 +87,16 @@ Comparacao minima:
 
 O guia detalhado deste gate fica em [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md).
 
+## Metadata wrapper e setup audit
+
+Pastas paralelas que adotam `KbIntelligence` podem publicar wrappers locais para leitura e validacao de metadata:
+
+- `Get-*KbMetadata.ps1`: expoe `last_xpz_materialization_run_at`, `kb_name` e `source_guid`.
+- `Test-*KbMetadataWrapper.ps1`: delega a `Test-XpzKbMetadataWrapper.ps1` e valida o contrato funcional do wrapper.
+- `Test-*KbSetupAudit.ps1`: delega a `Test-XpzSetupAudit.ps1` e consolida `sync/materializacao`, `indice/gate`, `metadata wrapper`, `empacotamento local` e `estado_operacional_sugerido`.
+
+O audit agregado nao substitui os gates especificos. Ele serve para handoff curto e diagnostico de setup. Se o wrapper local retornar `(ausente)` para campos que existem em formato documentado no `kb-source-metadata.md`, a correcao preferida e atualizar o wrapper local e rerodar o gate, sem alterar a metadata real.
+
 ## Limite
 
-Estes gates nao substituem validacao real no GeneXus. Eles apenas impedem que a trilha local confunda XML valido, pacote escrito, indice existente ou documentacao local com garantia de importacao, especificacao, build ou comportamento runtime.
+Estes gates nao substituem validacao real no GeneXus. Eles apenas impedem que a trilha local confunda XML valido, pacote escrito, wrapper presente, indice existente ou documentacao local com garantia de importacao, especificacao, build ou comportamento runtime.

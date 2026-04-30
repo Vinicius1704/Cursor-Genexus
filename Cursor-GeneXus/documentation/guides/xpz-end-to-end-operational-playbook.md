@@ -1,0 +1,141 @@
+# XPZ End-to-End Operational Playbook
+
+## Objetivo
+
+Definir o fluxo operacional completo para uma frente XPZ segura: preflight, pasta paralela, materializacao, indice, triagem, geracao local, gates de empacotamento e handoff para validacao externa real no GeneXus.
+
+Este playbook promove o fluxo local auditavel sem transformar GeneXus IDE, MSBuild, importacao, especificacao, build ou runtime em garantias automaticas.
+
+## Escopo
+
+Use este guia quando a tarefa envolver uma frente XPZ que pode passar por varias etapas:
+
+- receber ou materializar XML/XPZ em pasta paralela;
+- reconstruir ou consultar `KbIntelligence`;
+- gerar XML candidato para importacao manual;
+- empacotar `import_file.xml`;
+- preparar handoff para validacao externa real no GeneXus.
+
+Nao use este guia para tocar diretamente uma KB real, apagar pasta paralela com historico, rodar importacao real sem aprovacao explicita ou transformar template PowerShell em comando oficial sem revisao local.
+
+## Fase 1: Preflight
+
+Antes de qualquer acao GeneXus/XPZ, execute:
+
+```bash
+python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --json
+```
+
+Leia `required_cards`, `guardrails`, `agent_actions`, `risks` e `validation_commands`. Se o preflight indicar SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, drift ou WorkWithPlus, trate esses cards como gates da frente.
+
+## Fase 2: Pasta paralela e setup audit
+
+Para uma pasta paralela existente, classifique a intencao operacional:
+
+- `auditar_setup`: diagnosticar aderencia e pendencias sem corrigir tudo na mesma rodada;
+- `corrigir_wrapper_local`: corrigir wrapper quebrado ou defasado e rerodar o gate afetado;
+- `atualizar_bootstrap_local`: incorporar wrappers ou secoes documentais faltantes.
+
+Quando disponivel, rode `Test-*KbSetupAudit.ps1`. Ele deve consolidar `sync/materializacao`, `indice/gate`, `metadata wrapper`, `empacotamento local` e `estado_operacional_sugerido`.
+
+O setup audit nao substitui gates especificos. Use tambem:
+
+- `Test-*KbGate.ps1` para estrutura/frescor;
+- `Test-*KbMetadataWrapper.ps1` para contrato de metadata;
+- `Test-*KbSourceSanity.ps1` quando houver XML local candidato;
+- `Test-*KbPackageCollision.ps1` antes de qualquer escrita de pacote.
+
+Se `Test-*KbMetadataWrapper.ps1` mostrar que `Get-*KbMetadata.ps1` retorna `(ausente)` para valores presentes em `kb-source-metadata.md`, corrija o wrapper local. Nao altere metadata real para mascarar defeito de wrapper.
+
+## Fase 3: Sync e materializacao
+
+Use `genexus-xpz-sync` quando o fluxo receber XPZ exportado, XML oficial ou uma pasta operacional que precisa ser atualizada.
+
+Regras:
+
+- preservar o artefato oficial;
+- materializar somente a copia operacional definida;
+- registrar origem, escopo e timestamp explicito quando houver;
+- atualizar `last_xpz_materialization_run_at` apenas quando a materializacao real for conhecida;
+- nao inferir frescor por data de arquivo.
+
+Depois da materializacao, qualquer memoria local em `AGENTS.md` ou `README.md` da pasta paralela deve continuar coerente com `kb-source-metadata.md`.
+
+## Fase 4: Indice KbIntelligence
+
+Reconstrua o indice derivado com o motor local:
+
+```bash
+python utilities/genexus_kb_intelligence.py build --input ParallelRoot/ObjetosDaKbEmXml --input-kind source-root --output-path ParallelRoot/KbIntelligence/kb-intelligence.sqlite --source-metadata-path ParallelRoot/kb-source-metadata.md
+```
+
+Antes de triagem ampla, consulte:
+
+```bash
+python utilities/genexus_kb_intelligence.py query --index-path ParallelRoot/KbIntelligence/kb-intelligence.sqlite --query index-metadata --format text
+```
+
+O `index-metadata` deve sustentar `schema_version`, `input_kind`, `last_index_build_run_at` e, quando aplicavel, `last_xpz_materialization_run_at`. Ausencia no indice nao prova inexistencia; prova apenas ausencia de evidencia indexada.
+
+## Fase 5: Triagem
+
+Use `genexus-xpz-index-triage` para localizar objetos, chamadas, dependencias, impactos e evidencias sem abrir XML bruto fora de gate.
+
+Consultas esperadas:
+
+- `search-objects`;
+- `object-info`;
+- `who-uses`;
+- `what-uses`;
+- `show-evidence`;
+- `impact-basic`;
+- `functional-trace-basic`.
+
+Se a triagem virar autoria ou empacotamento, volte ao preflight da frente e carregue os cards de SourceSanity, colisao, bloco funcional e risco da familia de objeto.
+
+## Fase 6: Geracao e empacotamento
+
+Para XML local candidato, aplique os gates antes de gerar `import_file.xml`:
+
+- `Test-*KbSourceSanity.ps1`: separa XML bem-formado de Source provavelmente importavel;
+- `Test-*KbPackageCollision.ps1`: bloqueia colisao de `NomeCurto_GUID_YYYYMMDD_nn`;
+- revisao por bloco funcional: abre bloco adjacente apenas quando ha dependencia explicita;
+- gate de `Procedure` de relatorio: preserva `CDATA` literal, separa `Rules` de `Source` e exige coerencia `printBlock`/`RPT_INTERNAL_NAME`.
+
+Para relatorio `Procedure`, se o `Source` chama `print printBlockX`, o layout deve materializar o `PrintBlock` correspondente com `RPT_INTERNAL_NAME` coerente. Falha nesse par bloqueia o pacote.
+
+## Fase 7: Documentacao derivada
+
+Use `genexus-xpz-doc-builder` apenas para documentacao sanitizada. Ela pode registrar estrutura, riscos, evidencias e lacunas, mas nao deve versionar inventario real, paths privados, GUIDs de terceiros ou dados de negocio.
+
+Quando um aprendizado so fizer sentido por causa de uma KB externa especifica, ele deve ficar em `artifacts/temporary`, nao em `documentation`.
+
+## Fase 8: Handoff
+
+O fechamento da frente deve declarar:
+
+- o que foi validado localmente;
+- quais gates passaram ou bloquearam;
+- se `index-metadata` sustenta triagem ampla;
+- se pacote foi gerado ou bloqueado;
+- quais validacoes externas ainda faltam.
+
+Nunca apresente XML valido, pacote escrito, indice existente, wrapper presente ou documento gerado como prova de importacao, especificacao, build ou runtime. A etapa final continua sendo validacao externa real no GeneXus.
+
+## Maturidade
+
+Este playbook, junto com `utilities/workspace_contracts.py`, sustenta maturidade `audited` estrutural para:
+
+- `genexus-xpz-workflow`;
+- `genexus-xpz-reader`;
+- `genexus-xpz-builder`;
+- `genexus-xpz-kb-parallel-setup`;
+- `genexus-xpz-sync`;
+- `genexus-xpz-index-triage`;
+- `genexus-xpz-doc-builder`;
+- `genexus-xpz-msbuild-import-export`;
+- `genexus-xpz-daemon`.
+
+Para MSBuild/headless e daemon, `audited` significa que o workspace consegue gerar plano seguro por `utilities/xpz_external_automation.py`, exigir `approval`, declarar `will_execute: false` ou `will_register_task: false`, conferir templates sanitizados e exportar o status no catalogo. A execucao real continua fora do workspace.
+
+O auditor confere a existencia deste playbook, os gates essenciais, os templates PowerShell sanitizados, a maturidade declarada das skills e o consumo pelo catalogo exportado. A palavra `audited` aqui significa auditoria estrutural local do workspace, nao prova de importacao, especificacao, build, runtime, registro de tarefa ou execucao externa.

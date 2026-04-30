@@ -11,6 +11,7 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/kb-intelligence-local-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
@@ -40,15 +41,50 @@ Responder perguntas de triagem usando indice derivado de XPZ/XML somente depois 
 ## Primary references
 
 - [Trilha XPZ v10](../../documentation/genexus-portal/v10-xpz-platform-track/README.md)
+- [KB Intelligence Local Playbook](../../documentation/guides/kb-intelligence-local-playbook.md)
 - [Analise curatorial XPZ](../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md)
 
 ## Workflow
 
 1. Confirme que `genexus-xpz-kb-parallel-setup` executou o gate e liberou consulta.
-2. Consulte o indice derivado em vez de ler SQLite ou XML bruto diretamente.
-3. Diferencie resultado encontrado, resultado ausente e indice possivelmente desatualizado.
-4. Aponte quando e necessario rebuild de indice ou novo sync.
-5. Documente a consulta em termos genericos, sem fixar nomes de KB de terceiros.
+2. Confirme que o indice foi gerado por `utilities/genexus_kb_intelligence.py`, nao por script externo sem contrato local.
+3. Consulte `index-metadata` antes de qualquer busca ampla.
+4. Compare `schema_version`, `input_kind`, `last_index_build_run_at` e metadata explicita de materializacao quando houver.
+5. Consulte o indice derivado em vez de ler SQLite ou XML bruto diretamente.
+6. Diferencie resultado encontrado, resultado ausente e indice possivelmente desatualizado.
+7. Aponte quando e necessario rebuild de indice ou novo sync.
+8. Documente a consulta em termos genericos, sem fixar nomes de KB de terceiros.
+
+## CLI contract
+
+Build:
+
+```bash
+python utilities/genexus_kb_intelligence.py build --input PATH --input-kind auto --output-path PATH
+```
+
+Query:
+
+```bash
+python utilities/genexus_kb_intelligence.py query --index-path PATH --query QUERY --format json
+```
+
+Validation:
+
+```bash
+python utilities/genexus_kb_intelligence.py validate-queries --index-path PATH --validation-cases-path PATH
+```
+
+Supported query names:
+
+- `index-metadata`
+- `search-objects`
+- `object-info`
+- `who-uses`
+- `what-uses`
+- `show-evidence`
+- `impact-basic`
+- `functional-trace-basic`
 
 ## Guardrails
 
@@ -56,15 +92,19 @@ Responder perguntas de triagem usando indice derivado de XPZ/XML somente depois 
 - Nao tratar ausencia no indice como prova de inexistencia sem verificar frescor do indice.
 - Nao divulgar paths locais, nomes reais de KB ou dados privados.
 - Nao usar esta skill para editar XPZ.
+- Nao aceitar schema ausente ou incompativel; exigir rebuild.
+- Nao usar casos de validacao derivados de KB real em arquivos versionados.
 
 ## Outputs
 
 - Resultado de triagem com nivel de confianca
 - Lista de evidencias consultadas no indice
 - Recomendacao de rebuild, sync ou leitura estrutural quando necessario
+- Separacao entre evidencia direta, inferencia e pendencia quando a consulta for funcional
 
 ## Handoff
 
 - Se o gate nao existir ou falhar, volte para `genexus-xpz-kb-parallel-setup`.
 - Se a pergunta exigir leitura estrutural do pacote, use `genexus-xpz-reader`.
 - Se a triagem pedir alteracao de objeto, use `genexus-xpz-builder`.
+- Se o indice estiver defasado, volte para `genexus-xpz-sync` ou rode rebuild autorizado.

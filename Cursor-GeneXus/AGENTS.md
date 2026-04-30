@@ -60,6 +60,7 @@ Cursor-GeneXus/
 | `genexus_platform.py` | Full pipeline: snapshot, catalog, plan, apply, validate |
 | `workspace_contracts.py` | Validate skills, portal pages, references, and core editorial rules |
 | `genexus_knowledge.py` | Search/preflight local GeneXus XPZ knowledge cards before agent action |
+| `genexus_kb_intelligence.py` | Build/query a derived KB Intelligence SQLite index from XML folders, XPZ, or exported XML |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -76,8 +77,25 @@ Cursor-GeneXus/
 2. Run `python utilities/genexus_knowledge.py preflight --task "<task>" --json` and follow the returned cards, skills, guardrails, and risks
 3. Use `inspect_genexus_kb.py`, `search_nav_objects.py`, or `inspect_xpz.py` to understand the content
 4. Use `genexus_platform.py` for structured analysis (snapshot, catalog, plan, apply, validate)
-5. All derived outputs go to `artifacts/temporary/`
-6. After work is complete, discard ephemeral data
+5. When the task needs KB Intelligence, read `documentation/guides/kb-intelligence-local-playbook.md` before building or querying the SQLite index
+6. All derived outputs go to `artifacts/temporary/`
+7. After work is complete, discard ephemeral data
+
+## KB Intelligence Local Workflow
+
+Use `utilities/genexus_kb_intelligence.py` only as a derived index over XML/XPZ input. The source of truth remains the GeneXus export or materialized XML.
+
+1. Confirm the input kind: `source-root`, `xpz`, `xml`, or explicit `auto`.
+2. Confirm the parallel-folder gate when operating over real materialized KB data.
+3. Build the index with `build --input PATH --input-kind KIND --output-path PATH`.
+4. Include `--source-metadata-path PATH` only when metadata is explicit and sanitized.
+5. Query `index-metadata` before any broad triage.
+6. Compare `last_index_build_run_at` with `last_xpz_materialization_run_at` when freshness matters.
+7. Use `search-objects`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, or `functional-trace-basic` according to the question.
+8. Treat missing results as absence of indexed evidence, never as proof of nonexistence.
+9. Validate synthetic cases with `validate-queries` when the index supports an automated gate or handoff.
+
+Do not commit SQLite files, real XML materializations, real validation cases, local KB paths, GUID inventories, or reports derived from a third-party KB.
 
 ## Mandatory GeneXus Knowledge Preflight
 
@@ -92,9 +110,11 @@ Cursor-GeneXus/
 - Start with `genexus-xpz-workflow` when the exact XPZ action is unclear.
 - Use `documentation/genexus-portal/v10-xpz-platform-track/README.md` as the human-facing map.
 - Use `documentation/genexus-knowledge/README.md` and `utilities/genexus_knowledge.py` as the agent-facing map.
+- Use `documentation/guides/kb-intelligence-local-playbook.md` as the normative contract for the local SQLite KB Intelligence motor.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.
 - Separate well-formed XML from probably importable GeneXus Source before presenting an XPZ package as ready for external validation.
+- Treat `genexus_kb_intelligence.py` indexes as derived and regenerable; check explicit metadata freshness before broad triage.
 
 ## Documentation Hygiene
 

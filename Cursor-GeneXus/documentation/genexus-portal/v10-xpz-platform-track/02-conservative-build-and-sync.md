@@ -14,6 +14,7 @@ relacionados:
   - ../../../skills-in-preparation/genexus-xpz-sync/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-doc-builder/SKILL.md
   - ../../../templates/README.md
+  - ../../guides/kb-intelligence-local-playbook.md
 tags:
   - portal
   - generic
@@ -33,6 +34,16 @@ O fluxo conservador usa um XPZ de referencia para preservar header estrutural e 
 ## Sync
 
 Sync e a ponte entre um XPZ exportado pelo IDE e uma copia operacional. A fonte oficial deve ser declarada em cada execucao, e a copia operacional deve ficar fora da memoria permanente do repositorio quando representar KB real.
+
+Quando o sync alimentar KB Intelligence, o fluxo minimo e:
+
+- materializar XML em pasta paralela, normalmente `ObjetosDaKbEmXml`
+- registrar metadata explicita, especialmente `last_xpz_materialization_run_at`
+- reconstruir `KbIntelligence/kb-intelligence.sqlite` com `utilities/genexus_kb_intelligence.py build`
+- consultar `index-metadata` antes de busca ampla
+- validar casos sinteticos quando o indice fizer parte de gate automatizado
+
+O contrato detalhado fica em [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md).
 
 ## Documentacao derivada
 

@@ -1,0 +1,57 @@
+<#
+Sanitized template for planning a real GeneXus XPZ import through MSBuild.
+This is not an official workspace command and does not execute MSBuild.
+#>
+
+param(
+    [Parameter(Mandatory = $true)]
+    [string] $KbPath,
+
+    [Parameter(Mandatory = $true)]
+    [string] $XpzPath,
+
+    [Parameter(Mandatory = $true)]
+    [string] $WorkingDirectory,
+
+    [string] $GeneXusDir,
+
+    [string] $MsBuildPath,
+
+    [string] $UpdateFilePath,
+
+    [switch] $AutomaticBackup,
+
+    [switch] $Execute
+)
+
+$kb = Resolve-Path -LiteralPath $KbPath -ErrorAction SilentlyContinue
+if (-not $kb) {
+    throw "KbPath not found."
+}
+
+$xpz = Resolve-Path -LiteralPath $XpzPath -ErrorAction SilentlyContinue
+if (-not $xpz) {
+    throw "XpzPath not found."
+}
+
+$work = Resolve-Path -LiteralPath $WorkingDirectory -ErrorAction SilentlyContinue
+if (-not $work) {
+    throw "WorkingDirectory not found."
+}
+
+if ($work.Path.StartsWith("C:\Program Files (x86)", [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "WorkingDirectory must not be under Program Files (x86)."
+}
+
+Write-Output "PREVIEW_ONLY"
+Write-Output "Would open KB: $($kb.Path)"
+Write-Output "Would import XPZ: $($xpz.Path)"
+Write-Output "Would use WorkingDirectory: $($work.Path)"
+Write-Output "Would use GeneXusDir: $GeneXusDir"
+Write-Output "Would use MsBuildPath: $MsBuildPath"
+Write-Output "Would request UpdateFilePath: $UpdateFilePath"
+Write-Output "Would request AutomaticBackup: $([bool]$AutomaticBackup)"
+
+if ($Execute) {
+    throw "Template guard: real import requires explicit user approval, verified external backup, JSON logs, and task support checks."
+}

@@ -423,11 +423,13 @@
       ],
       "guardrails": [
         "nao usar pasta real da KB",
-        "bloquear indice se gate falhar"
+        "bloquear indice se gate falhar",
+        "bloquear consulta ampla ate existir estrutura minima e metadata coerente"
       ],
       "agent_actions": [
         "validar estrutura minima",
-        "liberar ou bloquear proximas acoes"
+        "liberar ou bloquear proximas acoes",
+        "encaminhar build/query para genexus_kb_intelligence.py somente depois do gate"
       ],
       "portal_refs": [
         "documentation/genexus-portal/v10-xpz-platform-track/03-parallel-folder-index-and-automation.md"
@@ -443,7 +445,7 @@
     {
       "card_id": "xpz-kb-intelligence-index",
       "title": "XPZ KB Intelligence Index",
-      "summary": "Query derived KB Intelligence indexes only after the parallel-folder gate has passed and freshness is understood.",
+      "summary": "Build, query and validate derived KB Intelligence indexes only after the parallel-folder gate has passed and freshness is understood.",
       "topics": [
         "kb-intelligence",
         "index",
@@ -453,7 +455,8 @@
         "xpz-index-triage/SKILL.md",
         "17-kb-intelligence-fase-6-contrato.md",
         "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
-        "29-kb-intelligence-estudo-update-incremental.md"
+        "29-kb-intelligence-estudo-update-incremental.md",
+        "documentation/guides/kb-intelligence-local-playbook.md"
       ],
       "skills": [
         "genexus-xpz-index-triage",
@@ -468,10 +471,15 @@
       ],
       "guardrails": [
         "ausencia no indice nao prova inexistencia",
-        "nao consultar SQLite fora de gate"
+        "nao consultar SQLite fora de gate",
+        "nao inferir frescor por data de arquivo",
+        "tratar schema_version incompativel como rebuild obrigatorio"
       ],
       "agent_actions": [
+        "gerar indice com utilities/genexus_kb_intelligence.py build",
+        "consultar index-metadata antes de triagem ampla",
         "consultar indice derivado",
+        "validar casos sinteticos com validate-queries quando o indice virar gate",
         "decidir rebuild ou sync"
       ],
       "portal_refs": [
@@ -4404,7 +4412,8 @@
       "source_paths": [
         "README.md",
         "08-guia-para-agente-gpt.md",
-        "xpz-kb-parallel-setup/SKILL.md"
+        "xpz-kb-parallel-setup/SKILL.md",
+        "documentation/guides/kb-intelligence-local-playbook.md"
       ],
       "skills": [
         "genexus-xpz-kb-parallel-setup",
@@ -4420,12 +4429,14 @@
       "guardrails": [
         "nao inferir frescor por data de arquivo",
         "drift documental local tambem e pendencia de setup",
-        "gate bloqueado permite apenas diagnostico minimo"
+        "gate bloqueado permite apenas diagnostico minimo",
+        "schema ausente ou incompativel exige rebuild"
       ],
       "agent_actions": [
         "comparar metadados efetivos",
         "bloquear triagem ampla se indice estiver defasado",
-        "oferecer regeneracao ou validacao"
+        "oferecer regeneracao ou validacao",
+        "comparar last_index_build_run_at com last_xpz_materialization_run_at"
       ],
       "portal_refs": [
         "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md"

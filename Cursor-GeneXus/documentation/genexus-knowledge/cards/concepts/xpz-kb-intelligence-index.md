@@ -15,12 +15,13 @@ source_paths:
   - 17-kb-intelligence-fase-6-contrato.md
   - 22-kb-intelligence-fase-6-contrato-functional-trace-basic.md
   - 29-kb-intelligence-estudo-update-incremental.md
+  - documentation/guides/kb-intelligence-local-playbook.md
 ---
 # XPZ KB Intelligence Index
 
 ## Summary
 
-Query derived KB Intelligence indexes only after the parallel-folder gate has passed and freshness is understood.
+Build, query and validate derived KB Intelligence indexes only after the parallel-folder gate has passed and freshness is understood.
 
 ## Agent use
 
@@ -32,11 +33,34 @@ Query derived KB Intelligence indexes only after the parallel-folder gate has pa
 
 - ausencia no indice nao prova inexistencia
 - nao consultar SQLite fora de gate
+- nao inferir frescor por data de arquivo
+- tratar schema_version incompativel como rebuild obrigatorio
+- tratar XML/XPZ como fonte normativa e SQLite como derivado regeneravel
+- versionar apenas fixtures e casos sinteticos
+
+## Local contract
+
+- Engine: `utilities/genexus_kb_intelligence.py`
+- Normative guide: `documentation/guides/kb-intelligence-local-playbook.md`
+- Inputs: `source-root`, `xpz`, `xml` or explicit `auto`
+- Tables: `metadata`, `objects`, `evidence`, `relations`
+- Schema gate: `schema_version`
+- Freshness fields: `last_index_build_run_at` and explicit `last_xpz_materialization_run_at`
+- Core queries: `index-metadata`, `search-objects`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, `functional-trace-basic`
 
 ## Agent actions
 
+- gerar indice com `utilities/genexus_kb_intelligence.py build`
+- consultar `index-metadata` antes de triagem ampla
 - consultar indice derivado
+- usar `impact-basic` antes de alterar objeto coberto pelo indice
+- usar `functional-trace-basic` apenas como triagem inicial
+- validar casos sinteticos com `validate-queries` quando o indice virar gate
 - decidir rebuild ou sync
+
+## Response rule
+
+Para respostas funcionais, separar evidencia direta, leitura adicional, inferencia forte e hipotese. Relacao tecnica direta nao e prova completa de comportamento runtime.
 
 ## Source paths
 
@@ -44,3 +68,4 @@ Query derived KB Intelligence indexes only after the parallel-folder gate has pa
 - `17-kb-intelligence-fase-6-contrato.md`
 - `22-kb-intelligence-fase-6-contrato-functional-trace-basic.md`
 - `29-kb-intelligence-estudo-update-incremental.md`
+- `documentation/guides/kb-intelligence-local-playbook.md`

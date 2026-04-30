@@ -13,6 +13,7 @@ relacionados:
   - ../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md
   - ../../../templates/README.md
+  - ../../guides/kb-intelligence-local-playbook.md
 tags:
   - portal
   - generic
@@ -29,6 +30,8 @@ Este capitulo consolida a base operacional remota sobre MSBuild/headless e a ide
 
 Antes de import/export real, o agente deve executar apenas probe de ambiente: localizar ferramenta, versao, parametros esperados e caminho de log. A importacao real exige aprovacao explicita, backup externo e log completo.
 
+Os templates locais cobrem o desenho de probe, export e import sem executar acao real. Ao adaptar fora do repositorio, mantenha parametros explicitos, working directory fora de `Program Files (x86)`, logs JSON e uma etapa de bloqueio antes de qualquer importacao real.
+
 ## Daemon
 
 Daemon ou Task Scheduler so deve observar pasta operacional declarada, preferencialmente pasta paralela. O fluxo manual precisa passar primeiro; automacao vem depois, com comandos de status, stop e rollback documentados.
@@ -37,8 +40,13 @@ Daemon ou Task Scheduler so deve observar pasta operacional declarada, preferenc
 
 Os exemplos em `templates/powershell/xpz-platform/` sao guardrails de partida. Eles fazem preview ou falham antes de uma acao real, justamente para evitar que um template seja confundido com comando pronto.
 
+Para sync, o caminho recomendado continua sendo: XPZ exportado pela IDE, materializacao em pasta paralela, atualizacao de metadata explicita, rebuild do indice local e validacao de consultas. O motor Python `genexus_kb_intelligence.py` cobre somente o indice derivado; ele nao abre a IDE, nao importa XPZ e nao prova runtime.
+
+O contrato do indice fica em [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md). Um export headless bem-sucedido nao libera triagem ampla sozinho; ainda e necessario gate de pasta paralela, metadata explicita, build do SQLite e consulta de `index-metadata`.
+
 ## Uso local
 
 - use `genexus-xpz-msbuild-import-export` para probe e plano controlado
 - use `genexus-xpz-daemon` para rotina supervisionada
 - use `genexus-xpz-sync` antes de automatizar sync recorrente
+- use `genexus_kb_intelligence.py` para indice local, nao PowerShell/MSBuild

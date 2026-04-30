@@ -11,6 +11,7 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/kb-intelligence-local-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-reader/SKILL.md
@@ -47,6 +48,7 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 ## Primary references
 
 - [Trilha XPZ v10](../../documentation/genexus-portal/v10-xpz-platform-track/README.md)
+- [KB Intelligence Local Playbook](../../documentation/guides/kb-intelligence-local-playbook.md)
 - [Analise curatorial XPZ](../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md)
 - [Contratos do workspace](../../documentation/guides/plataforma-de-contratos-do-workspace.md)
 
@@ -59,7 +61,7 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 5. Encaminhe alinhamento entre XPZ exportado e arquivo XML oficial para `genexus-xpz-sync`.
 6. Encaminhe materializacao de documentacao derivada para `genexus-xpz-doc-builder`.
 7. Encaminhe ambiente paralelo e gate operacional para `genexus-xpz-kb-parallel-setup`.
-8. Encaminhe consultas em indice derivado para `genexus-xpz-index-triage`.
+8. Encaminhe consultas em indice derivado para `genexus-xpz-index-triage` e use o playbook local de KB Intelligence como contrato.
 9. Encaminhe import/export headless controlado para `genexus-xpz-msbuild-import-export`.
 10. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
 11. Se o preflight retornar cards de SourceSanity, colisao de pacote, revisao por blocos, drift de metadados ou WorkWithPlus, trate-os como gates antes de executar a etapa roteada.
@@ -73,6 +75,8 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 - Preferir caminhos relativos do workspace em skills, docs e templates versionados.
 - Tratar guardrails retornados pelo preflight da Knowledge Layer como restricoes da tarefa.
 - Separar XML bem-formado de Source provavelmente importavel em tarefas de empacotamento.
+- Tratar SQLite de KB Intelligence como derivado, regeneravel e bloqueavel por metadata.
+- Nao tratar ausencia no indice como prova de inexistencia.
 
 ## Outputs
 

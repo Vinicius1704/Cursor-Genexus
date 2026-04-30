@@ -59,6 +59,24 @@ A resposta indica:
 - `risks`: riscos de validacao externa
 - `validation_commands`: comandos esperados de validacao local
 
+## KB Intelligence local
+
+O card `xpz-kb-intelligence-index` aponta para o motor real `utilities/genexus_kb_intelligence.py`. Ele cobre build, query e validacao de um SQLite derivado de pasta XML paralela, `.xpz` ou `.xml` exportado.
+
+A fonte detalhada para esse fluxo e [../guides/kb-intelligence-local-playbook.md](../guides/kb-intelligence-local-playbook.md). Use o guia quando a tarefa envolver:
+
+- `index-metadata`
+- `search-objects`
+- `object-info`
+- `who-uses`
+- `what-uses`
+- `show-evidence`
+- `impact-basic`
+- `functional-trace-basic`
+- frescor por `last_index_build_run_at` ou `last_xpz_materialization_run_at`
+
+Os cards continuam pequenos de proposito. Eles lembram o agente do gate, dos riscos e do handoff; o playbook concentra os comandos completos e o contrato de schema.
+
 ## Limites
 
 O preflight orienta o agente, mas nao substitui validacao real de XPZ, importacao, especificacao ou build no GeneXus. Qualquer resultado derivado de KB ou XPZ externo continua efemero e deve ficar em `artifacts/temporary`, salvo quando virar regra generica sanitizada.

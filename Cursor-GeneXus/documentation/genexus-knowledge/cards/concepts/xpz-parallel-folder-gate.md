@@ -29,11 +29,16 @@ Prepare a parallel folder and pass a gate before sync, index rebuild, triage or 
 
 - nao usar pasta real da KB
 - bloquear indice se gate falhar
+- bloquear consulta ampla de KB Intelligence ate existir estrutura minima e metadata coerente
+- manter XML materializado, SQLite e relatorios reais fora do versionamento
 
 ## Agent actions
 
 - validar estrutura minima
 - liberar ou bloquear proximas acoes
+- confirmar subpastas esperadas, como `ObjetosDaKbEmXml`, `KbIntelligence` e logs locais quando o fluxo exigir
+- encaminhar build/query para `genexus_kb_intelligence.py` somente depois do gate
+- registrar motivo de bloqueio sem revelar path privado
 
 ## Source paths
 

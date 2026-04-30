@@ -22,6 +22,7 @@ relacionados:
   - 09-history-and-traceability.md
   - 10-agent-knowledge-preflight.md
   - 11-source-sanity-package-and-drift-gates.md
+  - ../../guides/kb-intelligence-local-playbook.md
   - ../../../skills-in-preparation/genexus-xpz-workflow/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-reader/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-builder/SKILL.md
@@ -45,12 +46,15 @@ Este volume organiza a plataforma XPZ local como uma trilha completa do `Cursor-
 
 Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../../genexus-knowledge/README.md). Ela transforma esta trilha em cards consultaveis e em preflight obrigatorio antes de acoes GeneXus/XPZ.
 
+Para o indice SQLite derivado, a fonte normativa e o [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md). Este volume explica o contexto da trilha; o guia define comandos, schema, frescor, validacao e bloqueios.
+
 ## Escopo
 
 - leitura estrutural de XPZ e XML exportado pelo GeneXus
 - autoria e clonagem conservadora com header e GUIDs reais de referencia
 - sincronizacao entre XPZ exportado, XML operacional e documentacao derivada
 - pasta paralela, gate, indice derivado e triagem por `KbIntelligence`
+- motor local Python para build/query/validate de KB Intelligence derivado
 - uso experimental e controlado de MSBuild/headless
 - automacao recorrente apenas depois de gate e aprovacao explicita
 - Source sanity, colisao de pacote, revisao por blocos e drift de metadados antes de empacotar ou consultar indice amplo
@@ -80,6 +84,7 @@ Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../.
 - [Historico e rastreabilidade](09-history-and-traceability.md)
 - [Preflight agentico da Knowledge Layer](10-agent-knowledge-preflight.md)
 - [Source sanity, pacotes e drift](11-source-sanity-package-and-drift-gates.md)
+- [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md)
 
 ## Preflight obrigatorio
 
@@ -89,6 +94,14 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 
 Use a resposta para escolher skills, cards, guardrails, riscos e validacoes antes de executar qualquer acao operacional.
 
+Quando a resposta pedir KB Intelligence, consulte tambem:
+
+```bash
+python utilities/genexus_kb_intelligence.py query --index-path caminho --query index-metadata --format text
+```
+
+Essa consulta nao libera o trabalho sozinha. Ela apenas revela o estado do indice; a liberacao depende do gate de pasta paralela e do frescor explicito de metadata.
+
 ## Limites
 
-Esta trilha nao transforma templates em comandos oficiais e nao substitui importacao, especificacao ou build reais no GeneXus. Quando um fluxo tocar KB real, XPZ real ou automacao persistente, o trabalho deve ter caminho explicito, backup externo e evidencias de validacao.
+Esta trilha nao transforma templates em comandos oficiais e nao substitui importacao, especificacao ou build reais no GeneXus. Quando um fluxo tocar KB real, XPZ real ou automacao persistente, o trabalho deve ter caminho explicito, backup externo e evidencias de validacao. A existencia de um indice nao prova que a KB esta atualizada, nem que um objeto ausente inexiste.

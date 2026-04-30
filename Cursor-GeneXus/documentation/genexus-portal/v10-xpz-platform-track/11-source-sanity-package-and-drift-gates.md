@@ -17,6 +17,7 @@ relacionados:
   - 03-parallel-folder-index-and-automation.md
   - 07-kb-intelligence-track.md
   - 10-agent-knowledge-preflight.md
+  - ../../guides/kb-intelligence-local-playbook.md
 tags:
   - portal
   - generic
@@ -56,6 +57,23 @@ Antes de gravar `NomeCurto_GUID_YYYYMMDD_nn.import_file.xml`, verifique se ja ex
 ## Drift de metadados
 
 Quando uma pasta paralela adotar `KbIntelligence`, compare `kb-source-metadata.md`, `index-metadata` e notas locais de `AGENTS.md` ou `README.md`. Se `last_xpz_materialization_run_at` estiver ausente, se o indice estiver sem timestamp valido ou se a documentacao local declarar frescor contraditorio, trate como setup defasado. O gate bloqueado permite diagnostico minimo, nao busca ampla nem geracao.
+
+Campos normativos:
+
+- `last_index_build_run_at`: gerado pelo build do SQLite; indica quando o indice foi criado.
+- `last_xpz_materialization_run_at`: aceito somente se vier explicitamente de metadata fornecida; indica quando a pasta XML paralela foi materializada a partir do XPZ/XML oficial.
+- `input_kind`: indica se o indice veio de `source-root`, `xpz` ou `xml`.
+- `source_root` ou `source_xpz`: registra a origem operacional da rodada, com cuidado para nao versionar path privado.
+
+Comparacao minima:
+
+- se `last_index_build_run_at` falta, o indice nao pode sustentar triagem.
+- se `last_xpz_materialization_run_at` falta quando a entrada real depende de pasta paralela, o setup esta incompleto.
+- se `last_index_build_run_at` e anterior a `last_xpz_materialization_run_at`, reconstrua o indice.
+- se docs locais afirmam frescor que a metadata nao sustenta, trate como drift documental.
+- se `schema_version` estiver ausente ou incompativel, o unico caminho correto e rebuild com o motor atual.
+
+O guia detalhado deste gate fica em [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md).
 
 ## Limite
 

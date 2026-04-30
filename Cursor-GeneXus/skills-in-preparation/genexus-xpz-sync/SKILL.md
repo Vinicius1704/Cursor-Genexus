@@ -11,6 +11,7 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/kb-intelligence-local-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
@@ -41,6 +42,7 @@ Orientar a sincronizacao entre XPZ exportado pelo GeneXus IDE e uma copia XML op
 ## Primary references
 
 - [Trilha XPZ v10](../../documentation/genexus-portal/v10-xpz-platform-track/README.md)
+- [KB Intelligence Local Playbook](../../documentation/guides/kb-intelligence-local-playbook.md)
 - [Analise curatorial XPZ](../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md)
 - [Templates PowerShell XPZ](../../templates/README.md)
 
@@ -51,6 +53,19 @@ Orientar a sincronizacao entre XPZ exportado pelo GeneXus IDE e uma copia XML op
 3. Atualize somente a copia operacional definida pelo fluxo local; mantenha o original intacto.
 4. Registre origem, data, commit ou hash disponivel e escopo da atualizacao.
 5. Acione documentacao ou indice apenas depois de materializar o XML esperado.
+6. Quando o sync alimentar KB Intelligence, atualize metadata explicita antes do rebuild.
+7. Reconstrua o indice local com `genexus_kb_intelligence.py build` e consulte `index-metadata`.
+
+## KB Intelligence handoff
+
+Depois de materializar `ObjetosDaKbEmXml`, o fluxo esperado e:
+
+```bash
+python utilities/genexus_kb_intelligence.py build --input ParallelRoot/ObjetosDaKbEmXml --input-kind source-root --output-path ParallelRoot/KbIntelligence/kb-intelligence.sqlite --source-metadata-path ParallelRoot/kb-source-metadata.md
+python utilities/genexus_kb_intelligence.py query --index-path ParallelRoot/KbIntelligence/kb-intelligence.sqlite --query index-metadata --format text
+```
+
+Se `last_xpz_materialization_run_at` nao puder ser declarado de forma explicita, entregue o indice como diagnostico limitado, nao como base para triagem ampla.
 
 ## Guardrails
 
@@ -58,12 +73,15 @@ Orientar a sincronizacao entre XPZ exportado pelo GeneXus IDE e uma copia XML op
 - Nao tratar template PowerShell como comando oficial sem revisao posterior.
 - Nao misturar snapshot antigo com XPZ novo sem registrar origem e risco.
 - Nao versionar XML real de KB externa.
+- Nao inferir metadata de sync por timestamp de arquivo.
+- Nao declarar indice fresco antes de `index-metadata` confirmar build recente.
 
 ## Outputs
 
 - Plano de sync com origem, destino e evidencia
 - XML operacional atualizado quando o gate permitir
 - Lista de documentos ou indices que precisam ser reconstruidos
+- Metadata de materializacao ou bloqueio documentado quando ela nao existir
 
 ## Handoff
 

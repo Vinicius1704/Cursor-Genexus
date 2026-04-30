@@ -47,16 +47,28 @@ Isso evita montar um XPZ com header parcial ou metadados incompativeis com a KB 
 
 ## Templates PowerShell XPZ
 
-Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao comandos oficiais do workspace nesta fase.
+Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao comandos oficiais do workspace nesta fase e nao promovem scripts remotos a automacao pronta.
+
+Papel esperado:
+
+- mostrar quais parametros um wrapper seguro deveria exigir
+- favorecer `-Preview` antes de qualquer import/export real
+- manter logs e caminhos explicitos fora do repositorio
+- delegar indice local para `utilities/genexus_kb_intelligence.py`
+- lembrar que PowerShell/MSBuild nao substitui importacao, especificacao, build ou validacao real no GeneXus
 
 | Template | Uso esperado |
 |----------|--------------|
 | `Test-KbGate.example.ps1` | Conferir estrutura minima de pasta paralela |
-| `Update-KbFromXpz.example.ps1` | Esbocar sync de XPZ exportado para XML operacional |
 | `Test-GeneXusMsBuildSetup.example.ps1` | Sondar caminhos MSBuild/headless informados explicitamente |
+| `Invoke-GeneXusXpzExport.example.ps1` | Esbocar export XPZ via MSBuild em modo preview bloqueado |
+| `Invoke-GeneXusXpzImport.example.ps1` | Esbocar import XPZ via MSBuild em modo preview bloqueado |
 | `Register-XpzWatchTask.example.ps1` | Planejar automacao local antes de registrar tarefa |
 | `Test-GeneXusSourceSanity.example.ps1` | Exemplo de gate leve para XML bem-formado e Source sanity |
 | `Test-KbSourceSanity.example.ps1` | Wrapper local sanitizado para aplicar Source sanity em frente de pasta paralela |
+| `Update-KbFromXpz.example.ps1` | Esbocar sync XPZ -> pasta paralela -> rebuild do indice local |
+
+O contrato completo do indice citado por esses exemplos esta em [documentation/guides/kb-intelligence-local-playbook.md](../documentation/guides/kb-intelligence-local-playbook.md).
 
 ## GUIDs obrigatorios
 
@@ -77,3 +89,5 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 - diferenciar XML bem-formado de Source provavelmente importavel antes de gerar `import_file.xml`
 - abortar colisao de `NomeCurto_GUID_YYYYMMDD_nn` em vez de sobrescrever rodada existente
 - tratar templates PowerShell como exemplos revisaveis, nao como automacao pronta
+- reconstruir KB Intelligence pelo motor Python local, nao por adaptacao opaca de script remoto
+- nunca versionar logs, XMLs, SQLite ou metadata real gerados por esses exemplos

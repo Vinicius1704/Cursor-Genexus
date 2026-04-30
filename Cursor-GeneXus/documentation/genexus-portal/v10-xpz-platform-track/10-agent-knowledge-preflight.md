@@ -17,6 +17,7 @@ relacionados:
   - ../../genexus-knowledge/cards/concepts/xpz-msbuild-headless.md
   - ../../genexus-knowledge/cards/concepts/xpz-source-sanity-gate.md
   - ../../genexus-knowledge/cards/concepts/xpz-package-round-collision.md
+  - ../../guides/kb-intelligence-local-playbook.md
 tags:
   - portal
   - generic
@@ -43,6 +44,18 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 - `guardrails` registra limites que nao podem ser ignorados.
 - `risks` separa riscos remanescentes de validacao externa.
 - cards de SourceSanity, colisao de pacote, revisao por blocos ou drift de metadados funcionam como gates antes de empacotar, consultar indice amplo ou ampliar escopo de edicao.
+- quando `required_cards` incluir KB Intelligence, leia tambem [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md) antes de executar `build`, `query` ou `validate-queries`.
+- se o preflight apontar drift de metadata, a unica consulta aceita antes da correcao e diagnostico minimo como `index-metadata`.
+
+## Sequencia para KB Intelligence
+
+1. Rodar preflight com a tarefa real.
+2. Ler `xpz-parallel-folder-gate`, `xpz-metadata-drift-gate` e `xpz-kb-intelligence-index` quando retornados.
+3. Confirmar gate de pasta paralela e origem da entrada.
+4. Executar `genexus_kb_intelligence.py build` quando o indice precisar ser gerado ou reconstruido.
+5. Consultar `index-metadata` e comparar timestamps explicitos.
+6. Executar consultas de triagem somente depois de liberar o frescor.
+7. Registrar limites: ausencia no indice nao prova inexistencia, e `functional-trace-basic` nao substitui leitura semantica do XML.
 
 ## Limite
 

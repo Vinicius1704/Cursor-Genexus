@@ -11,6 +11,7 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/kb-intelligence-local-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
@@ -40,6 +41,7 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 ## Primary references
 
 - [Trilha XPZ v10](../../documentation/genexus-portal/v10-xpz-platform-track/README.md)
+- [KB Intelligence Local Playbook](../../documentation/guides/kb-intelligence-local-playbook.md)
 - [Analise curatorial XPZ](../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md)
 - [Templates PowerShell XPZ](../../templates/README.md)
 
@@ -53,6 +55,27 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 6. Quando a pasta paralela tambem gerar XML local para importacao, prever wrapper consultivo de SourceSanity antes do empacotamento.
 7. So habilite rebuild de indice, consulta ampla ou automacao quando o gate retornar estado valido e sem drift operacional relevante.
 
+## Suggested local shape
+
+```
+ParallelRoot/
+  xpz/
+  xml/
+  ObjetosDaKbEmXml/
+  KbIntelligence/
+    kb-intelligence.sqlite
+  logs/
+  kb-source-metadata.md
+```
+
+`kb-source-metadata.md` deve declarar `last_xpz_materialization_run_at` somente quando houver materializacao real e conhecida. Nao preencher por aproximacao.
+
+`KbIntelligence/kb-intelligence.sqlite` deve ser produzido por:
+
+```bash
+python utilities/genexus_kb_intelligence.py build --input ParallelRoot/ObjetosDaKbEmXml --input-kind source-root --output-path ParallelRoot/KbIntelligence/kb-intelligence.sqlite --source-metadata-path ParallelRoot/kb-source-metadata.md
+```
+
 ## Guardrails
 
 - Nao apagar ou recriar uma pasta existente sem aprovacao explicita.
@@ -61,12 +84,15 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 - Nao versionar arquivos de uma KB real nessa trilha.
 - Nao inferir frescor de indice por data de arquivo.
 - Nao declarar setup concluido se metadados efetivos e documentacao local divergirem.
+- Nao commitar conteudo da pasta paralela quando ele vier de KB externa.
+- Nao usar templates PowerShell como scripts oficiais sem revisao e aprovacao explicita.
 
 ## Outputs
 
 - Estrutura de pasta paralela definida
 - Resultado de gate operacional
 - Lista de proximas acoes permitidas ou bloqueadas
+- Estado de metadata para rebuild/query do KB Intelligence local
 
 ## Handoff
 

@@ -1,6 +1,6 @@
 <#
 Sanitized template for syncing an exported XPZ into a parallel XML area.
-This is not an official workspace command yet. Review and adapt locally before use.
+This is not an official workspace command. Review and adapt locally before use.
 #>
 
 param(
@@ -10,8 +10,11 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $ParallelRoot,
 
-    [Parameter(Mandatory = $true)]
-    [string] $OutputXmlPath,
+    [string] $ObjectsRoot,
+
+    [string] $KbSourceMetadataPath,
+
+    [string] $IndexPath,
 
     [switch] $Apply
 )
@@ -26,11 +29,18 @@ if (-not $root) {
     throw "Parallel root not found."
 }
 
+$resolvedObjectsRoot = if ($ObjectsRoot) { $ObjectsRoot } else { Join-Path -Path $root.Path -ChildPath "ObjetosDaKbEmXml" }
+$resolvedMetadataPath = if ($KbSourceMetadataPath) { $KbSourceMetadataPath } else { Join-Path -Path $root.Path -ChildPath "kb-source-metadata.md" }
+$resolvedIndexPath = if ($IndexPath) { $IndexPath } else { Join-Path -Path $root.Path -ChildPath "KbIntelligence\kb-intelligence.sqlite" }
+
 if (-not $Apply) {
     Write-Output "PREVIEW_ONLY"
     Write-Output "Would read XPZ: $($xpz.Path)"
-    Write-Output "Would write XML: $OutputXmlPath"
+    Write-Output "Would materialize XML objects under: $resolvedObjectsRoot"
+    Write-Output "Would update explicit source metadata: $resolvedMetadataPath"
+    Write-Output "Would rebuild derived index with:"
+    Write-Output "python utilities/genexus_kb_intelligence.py build --input `"$resolvedObjectsRoot`" --input-kind source-root --output-path `"$resolvedIndexPath`" --source-metadata-path `"$resolvedMetadataPath`""
     return
 }
 
-throw "Template guard: implement the local extraction/sync step before enabling Apply."
+throw "Template guard: implement and review the local XPZ materialization step before enabling Apply."

@@ -11,6 +11,7 @@ frameworks:
 fontes_principais:
   - ../../documentation/genexus-portal/v10-xpz-platform-track/README.md
   - ../../documentation/genexus-knowledge/README.md
+  - ../../documentation/guides/kb-intelligence-local-playbook.md
   - ../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md
 relacionados:
   - ../genexus-xpz-workflow/SKILL.md
@@ -41,6 +42,7 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo exp
 ## Primary references
 
 - [Trilha XPZ v10](../../documentation/genexus-portal/v10-xpz-platform-track/README.md)
+- [KB Intelligence Local Playbook](../../documentation/guides/kb-intelligence-local-playbook.md)
 - [Analise curatorial XPZ](../../documentation/analyses/2026-04-29-gxbrasil-xpz-platform-curation.md)
 - [Templates PowerShell XPZ](../../templates/README.md)
 
@@ -52,6 +54,18 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo exp
 4. Capture logs completos e separe erro de ferramenta, erro de XPZ e erro da KB.
 5. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
 6. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
+7. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
+
+## Relationship with local KB Intelligence
+
+Os templates PowerShell podem demonstrar probe, export, import e sync, mas nao definem o contrato do SQLite. O contrato local e Python:
+
+```bash
+python utilities/genexus_kb_intelligence.py build --input PATH --input-kind auto --output-path PATH
+python utilities/genexus_kb_intelligence.py query --index-path PATH --query index-metadata --format text
+```
+
+Use logs MSBuild como evidencia de ferramenta. Use `index-metadata` como evidencia do indice. Nao misture os dois estados.
 
 ## Guardrails
 
@@ -61,6 +75,8 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo exp
 - Nao afirmar sucesso se ha apenas log de comando iniciado; confirme resultado final.
 - Nao misturar estrutura base WorkWithPlus com instancia de pattern no mesmo raciocinio de importacao.
 - Planejar build e classificacao de erros apos cada fase WorkWithPlus.
+- Nao promover script oficial remoto ou template local a comando operacional sem revisao propria.
+- Nao inferir que export headless bem-sucedido libera triagem ampla; ainda falta gate, metadata e build do indice.
 
 ## Outputs
 

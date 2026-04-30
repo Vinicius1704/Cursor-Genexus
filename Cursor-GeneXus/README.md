@@ -13,7 +13,7 @@ Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em c
 
 ```
 Cursor-GeneXus/
-  utilities/              # 33 ferramentas Python (inspect, search, compose, validate, platform, contracts, knowledge)
+  utilities/              # ferramentas Python (inspect, search, compose, validate, platform, contracts, knowledge, kb intelligence)
   tests/                  # Testes unitarios e contratuais com fixtures sinteticos
   documentation/          # Portal generico GeneXus (10 volumes) + knowledge layer + guias + referencias
   skills-in-preparation/  # 18 skills com conhecimento de dominio real
@@ -60,6 +60,7 @@ Cursor-GeneXus/
 | `genexus_platform.py` | Pipeline completo: snapshot, catalog, plan, apply, validate |
 | `workspace_contracts.py` | Validar contratos de skills, portal, referencias e linguagem editorial |
 | `genexus_knowledge.py` | Preflight e busca local de cards GeneXus/XPZ para agentes |
+| `genexus_kb_intelligence.py` | Gerar e consultar indice SQLite derivado de pasta XML, XPZ ou XML exportado |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -79,6 +80,7 @@ Cursor-GeneXus/
 - [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
 - [Trilha XPZ](documentation/genexus-portal/v10-xpz-platform-track/README.md) -- plataforma local XPZ baseada em skills
 - [GeneXus Knowledge Layer](documentation/genexus-knowledge/README.md) -- cards e preflight agentico para tarefas GeneXus/XPZ
+- [KB Intelligence Local Playbook](documentation/guides/kb-intelligence-local-playbook.md) -- contrato completo do indice SQLite derivado
 - [Templates](templates/README.md) -- templates XML de objetos e PowerShell XPZ sanitizado
 
 ## Preflight GeneXus para agentes
@@ -93,6 +95,27 @@ O preflight retorna skills, cards, guardrails, riscos e validacoes esperadas. El
 
 Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao de pacote `import_file`, revisao por blocos funcionais, drift de metadados e ordem de importacao WorkWithPlus controlada.
 
+## KB Intelligence local
+
+O utilitario `utilities/genexus_kb_intelligence.py` materializa um indice SQLite derivado para triagem tecnica e funcional inicial. Ele aceita pasta XML paralela, `.xpz` ou `.xml` exportado, e expoe consultas compativeis com a trilha remota curada: `index-metadata`, `search-objects`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic` e `functional-trace-basic`.
+
+Esse indice nunca substitui XML/XPZ como fonte normativa. Antes de consulta ampla em acervo real, valide gate de pasta paralela e frescor explicito de metadata. A documentacao detalhada fica em [documentation/guides/kb-intelligence-local-playbook.md](documentation/guides/kb-intelligence-local-playbook.md).
+
+Fluxo minimo:
+
+```bash
+python utilities/genexus_kb_intelligence.py build --input caminho --input-kind auto --output-path artifacts/temporary/kb-intelligence.sqlite
+python utilities/genexus_kb_intelligence.py query --index-path artifacts/temporary/kb-intelligence.sqlite --query index-metadata --format text
+python utilities/genexus_kb_intelligence.py validate-queries --index-path artifacts/temporary/kb-intelligence.sqlite --validation-cases-path cases.json
+```
+
+Regras essenciais:
+
+- `metadata`, `objects`, `evidence`, `relations` e `schema_version` formam o contrato do SQLite.
+- `last_index_build_run_at` e gravado pelo build; `last_xpz_materialization_run_at` so entra quando fornecido explicitamente por metadata.
+- ausencia no indice nao prova inexistencia; prova apenas que o extrator nao encontrou evidencia dentro do escopo indexado.
+- fixtures, validacoes e exemplos versionados devem ser sinteticos.
+
 ## Convencoes de saida
 
 - `artifacts/exports/` guarda bundles de mutacao e validacao gerados por `genexus_platform.py apply`
@@ -106,6 +129,7 @@ Execute a partir da raiz interna `Cursor-GeneXus/` quando alterar documentacao, 
 
 ```bash
 python utilities/workspace_contracts.py
+python -m unittest discover -s tests -p test_genexus_kb_intelligence.py
 python -m unittest discover -s tests -p test_genexus_knowledge.py
 python -m unittest discover -s tests -p test_dual_authoring_tools.py
 python -m unittest discover -s tests -p test_compose_and_validate_xpz.py

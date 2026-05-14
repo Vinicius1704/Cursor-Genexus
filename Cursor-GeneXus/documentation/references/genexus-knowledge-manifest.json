@@ -655,7 +655,7 @@
     {
       "card_id": "xpz-msbuild-build",
       "title": "XPZ MSBuild Build Handoff",
-      "summary": "Plan post-import specify, generate and build as an audited external handoff with watcher logs, explicit reorg gate and runtime evidence.",
+      "summary": "Plan or run post-import specify, generate and build as audited gated automation with dry-run default, watcher logs, explicit backup/reorg gates and runtime evidence.",
       "topics": [
         "xpz",
         "msbuild",
@@ -689,7 +689,7 @@
         "capturar watcher e logs antes de declarar build pos-import"
       ],
       "agent_actions": [
-        "gerar plano externo com will_execute false",
+        "gerar plano/dry-run com will_execute false",
         "separar specify, generate, build e runtime",
         "registrar handoff e pendencias de GeneXus real"
       ],
@@ -707,7 +707,7 @@
     {
       "card_id": "xpz-msbuild-headless",
       "title": "XPZ MSBuild Headless",
-      "summary": "Treat MSBuild/headless import and export as experimental, controlled, logged and never as default production flow.",
+      "summary": "Treat MSBuild/headless import and export as controlled automation with dry-run default, explicit approval token for real execution and JSON logs.",
       "topics": [
         "xpz",
         "msbuild",
@@ -1009,7 +1009,7 @@
         "last build"
       ],
       "guardrails": [
-        "runtime freshness e diagnostico e nao executa GeneXus",
+        "runtime freshness e diagnostico; GeneXus/MSBuild real so por msbuild-run gated",
         "nao inferir frescor por data solta de arquivo",
         "frescor de runtime nao prova importacao correta"
       ],
@@ -2039,7 +2039,7 @@
         "XML bem-formado"
       ],
       "guardrails": [
-        "runtime freshness e diagnostico e nao executa GeneXus",
+        "runtime freshness e diagnostico; GeneXus/MSBuild real so por msbuild-run gated",
         "nao inferir frescor por data solta de arquivo",
         "XML bem-formado nao prova importacao",
         "sourceSanityStatus=fail bloqueia empacotamento"
@@ -2589,7 +2589,7 @@
       "agent_actions": [
         "sondar ambiente",
         "preparar parametros explicitos",
-        "gerar plano externo com will_execute false",
+        "gerar plano/dry-run com will_execute false",
         "separar specify, generate, build e runtime"
       ],
       "portal_refs": [
@@ -5325,13 +5325,13 @@
       "guardrails": [
         "reorg exige aprovacao explicita e nao pode ser efeito colateral",
         "exitCode 0 nao prova sucesso funcional",
-        "runtime freshness e diagnostico e nao executa GeneXus",
+        "runtime freshness e diagnostico; GeneXus/MSBuild real so por msbuild-run gated",
         "nao inferir frescor por data solta de arquivo",
         "modo Fix altera KB e exige aprovacao explicita",
         "diagnostico nao substitui build nem runtime"
       ],
       "agent_actions": [
-        "gerar plano externo com will_execute false",
+        "gerar plano/dry-run com will_execute false",
         "separar specify, generate, build e runtime",
         "comparar evidencias explicitas de build e runtime",
         "marcar lacunas antes de handoff",

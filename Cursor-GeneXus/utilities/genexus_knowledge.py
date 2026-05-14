@@ -433,14 +433,14 @@ PROFILE_RULES = {
         "tokens": {"buildall", "specify", "specifyall", "generate", "generateonly", "pos-import", "reorg", "watcher", "runtime", "freshness"},
         "required_cards": ["xpz-msbuild-build", "xpz-runtime-freshness-gate", "xpz-kb-consistency-check"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-build", "genexus-validation-and-gxtest"],
-        "risks": ["Build/specify/generate pos-import e fluxo externo controlado; reorg, watcher real e Fix exigem aprovacao explicita."],
+        "risks": ["Build/specify/generate pos-import e fluxo gated; execucao real exige token, paths, log JSON, backup e reorg/Fix aprovados."],
         "confidence": "controlled_external",
     },
     "msbuild": {
         "tokens": {"msbuild", "headless", "importar", "exportar"},
         "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-wwp-import-order"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-import-export", "genexus-validation-and-gxtest"],
-        "risks": ["MSBuild/headless e fluxo externo controlado; exige plano local, approval, backup externo e logs completos."],
+        "risks": ["MSBuild/headless e fluxo externo gated; dry-run e padrao, execucao real exige approval token, backup quando aplicavel e logs JSON completos."],
         "confidence": "controlled_external",
     },
     "daemon": {

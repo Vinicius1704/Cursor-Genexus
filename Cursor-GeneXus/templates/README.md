@@ -47,7 +47,7 @@ Isso evita montar um XPZ com header parcial ou metadados incompativeis com a KB 
 
 ## Templates PowerShell XPZ
 
-Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao comandos oficiais do workspace nesta fase e nao promovem scripts remotos a automacao pronta.
+Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao comandos oficiais do workspace e nao promovem scripts remotos a automacao pronta; a superficie operacional local para MSBuild/GeneXus e `utilities/xpz_external_automation.py`, com dry-run padrao e execucao real apenas por gate aprovado.
 
 Papel esperado:
 
@@ -55,9 +55,9 @@ Papel esperado:
 - favorecer `-Preview` antes de qualquer import/export real
 - manter logs e caminhos explicitos fora do repositorio
 - delegar indice local para `utilities/genexus_kb_intelligence.py`
-- delegar plano MSBuild/headless ou daemon para `utilities/xpz_external_automation.py`
+- delegar plano, dry-run ou execucao gated MSBuild/headless para `utilities/xpz_external_automation.py`
 - lembrar que PowerShell/MSBuild nao substitui importacao, especificacao, build ou validacao real no GeneXus
-- modelar build/specify/generate pos-import como handoff externo, sempre com `will_execute: false` por padrao
+- modelar build/specify/generate pos-import com `will_execute: false` por padrao e execucao real apenas com token, paths, logs JSON, backup e reorg gates
 - manter runtime freshness, KB consistency, transaction coherence, import envelope e wrapper inventory como diagnosticos revisaveis
 
 | Template | Uso esperado |

@@ -20,17 +20,20 @@ source_paths:
 
 # XPZ MSBuild Build Handoff
 
-Plan post-import specify, generate and build as an audited external handoff with watcher logs, explicit reorg gate and runtime evidence.
+Plan or run post-import specify, generate and build as audited gated automation with dry-run default, watcher logs, explicit backup/reorg gates and runtime evidence.
 
 ## Agent use
 
-- gerar plano externo com will_execute false
+- gerar plano/dry-run com `will_execute: false`
+- executar somente com `msbuild-run --execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`
 - separar specify, generate, build e runtime
 - registrar handoff e pendencias de GeneXus real
 
 ## Guardrails
 
 - reorg exige aprovacao explicita e nao pode ser efeito colateral
+- build-all/import exigem backup confirmado antes de execucao real
+- consistency com `--fix` exige backup confirmado
 - exitCode 0 nao prova sucesso funcional
 - capturar watcher e logs antes de declarar build pos-import
 

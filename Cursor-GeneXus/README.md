@@ -62,7 +62,7 @@ Cursor-GeneXus/
 | `workspace_contracts.py` | Validar contratos de skills, portal, referencias, linguagem editorial e auditoria XPZ |
 | `genexus_knowledge.py` | Preflight e busca local de cards GeneXus/XPZ para agentes |
 | `genexus_kb_intelligence.py` | Gerar e consultar indice SQLite derivado de pasta XML, XPZ ou XML exportado |
-| `xpz_external_automation.py` | Gerar planos seguros para MSBuild/headless e daemon sem executar acao externa |
+| `xpz_external_automation.py` | Gerar planos MSBuild/headless e executar operacoes GeneXus reais somente com dry-run padrao, token, paths, logs JSON e gates aprovados |
 
 ## Cursor Rules (.cursor/rules/)
 

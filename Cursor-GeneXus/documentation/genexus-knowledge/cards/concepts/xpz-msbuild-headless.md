@@ -18,7 +18,7 @@ source_paths:
 
 ## Summary
 
-Treat MSBuild/headless import and export as external controlled automation: plan locally, require approval, log everything, and never execute from the workspace.
+Treat MSBuild/headless import and export as controlled automation: plan locally, dry-run by default, require explicit approval token for real execution, and log every run.
 
 ## Agent use
 
@@ -28,16 +28,19 @@ Treat MSBuild/headless import and export as external controlled automation: plan
 
 ## Guardrails
 
-- fluxo externo controlado e auditado
-- executar probe antes de importacao
-- gerar plano com `xpz_external_automation.py`
+- fluxo controlado e auditado
+- executar probe/dry-run antes de importacao
+- gerar plano ou dry-run com `xpz_external_automation.py`
+- execucao real exige `msbuild-run --execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`
+- paths, working directory seguro e log JSON sao obrigatorios
 - backup externo obrigatorio para KB real
 
 ## Agent actions
 
 - sondar ambiente
 - preparar parametros explicitos
-- confirmar `will_execute: false`
+- confirmar `will_execute: false` no plano ou dry-run
+- registrar bloqueio ou execucao aprovada
 - capturar logs
 
 ## Source paths

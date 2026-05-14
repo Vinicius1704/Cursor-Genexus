@@ -33,6 +33,15 @@ Definir os contratos editoriais e tecnicos que mantem o repositorio generico, va
 - `tests/test_dual_authoring_tools.py`: protege a estrutura generica do portal, skills e contratos
 - `tests/test_compose_and_validate_xpz.py`: protege utilitarios e templates usados no fluxo XPZ
 
+## Contrato XPZ Executavel Com Gates
+
+- `documentation/references/genexus-xpz-scripts-manifest.json` deve cobrir os 41 scripts remotos do snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`.
+- Cada script remoto precisa ter um modo de absorcao: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation` ou `synthetic_fixture_only`.
+- `utilities/xpz_external_automation.py msbuild-plan` continua sem execucao e sempre declara `will_execute: false`.
+- `utilities/xpz_external_automation.py msbuild-run` e dry-run por padrao; execucao real exige `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, paths explicitos, working directory seguro e log JSON.
+- `import`, `build-all`, `consistency --fix` e qualquer reorg exigem backup/aprovacao adicionais.
+- Logs, reports e saidas reais dentro do repo devem ficar sob `artifacts/temporary`; dados reais de KB externa nao entram em fixtures versionadas.
+
 ## Regra de versionamento para artifacts
 
 As pastas `artifacts/exports`, `artifacts/reports` e `artifacts/temporary` existem como raizes operacionais do workspace, mas apenas `.gitkeep` deve permanecer rastreado por padrao. Bundles, relatorios e derivados reais sao saida local.

@@ -112,15 +112,16 @@ Quando a frente exigir envelope de importacao, use `Build-*ImportFileEnvelope.ps
 
 ## Fase 7: Build pos-import externo controlado
 
-Depois de importacao real fora do workspace, a etapa de especificacao, geracao e build continua sendo handoff externo. Use `genexus-xpz-msbuild-build` para planejar:
+Depois de importacao real ou import-preview aprovado por gate, a etapa de especificacao, geracao e build continua sendo controlada por `genexus-xpz-msbuild-build`. A primeira acao e sempre dry-run local por `utilities/xpz_external_automation.py msbuild-run`; execucao real so ocorre com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, paths explicitos, working directory seguro, log JSON e gates aprovados.
 
-- `Invoke-*KbBuildAll` com log explicito, watcher e `will_execute: false` por padrao;
-- `Invoke-*KbSpecifyGenerate` quando a frente separar `SpecifyAll`, `GenerateOnly` ou `SpecifyAndGenerate`;
-- `Watch-*MsBuildLog` para acompanhar log externo sem iniciar MSBuild pelo workspace;
+- `msbuild-run --operation build-all` com log explicito, watcher e `will_execute: false` por padrao;
+- `msbuild-run --operation specify-generate` quando a frente separar `SpecifyAll`, `GenerateOnly` ou `SpecifyAndGenerate`;
+- `msbuild-run --operation watch-log` para acompanhar log externo ou registrar o dry-run do watcher;
+- `Invoke-*KbBuildAll`, `Invoke-*KbSpecifyGenerate` e `Watch-*MsBuildLog` permanecem nomes de templates PowerShell sanitizados para revisao, nao comandos oficiais por default;
 - `Test-*KbConsistency` como diagnostico, bloqueando `Fix` sem aprovacao especifica;
 - `Test-*RuntimeFreshness` para comparar evidencias de runtime sem inferir frescor por data solta.
 
-Reorg e gate explicito: se o build, specify ou consistency check indicar reorg, o fluxo para. Reorg real exige aprovacao humana, backup externo e declaracao no handoff. `exitCode 0`, log iniciado ou watcher sem erro nao provam sucesso funcional; a conclusao depende de logs completos e validacao real no GeneXus.
+Reorg e gate explicito: se o build, specify ou consistency check indicar reorg, o fluxo para. Reorg real exige aprovacao humana, `--backup-confirmed`, `--allow-reorg --confirm-reorg` e declaracao no handoff. `exitCode 0`, log iniciado ou watcher sem erro nao provam sucesso funcional; a conclusao depende de logs completos e validacao real no GeneXus.
 
 ## Fase 8: Documentacao derivada
 
@@ -136,7 +137,7 @@ O fechamento da frente deve declarar:
 - quais gates passaram ou bloquearam;
 - se `index-metadata` sustenta triagem ampla;
 - se pacote foi gerado ou bloqueado;
-- se build pos-import foi apenas planejado, bloqueado ou executado externamente com logs;
+- se build pos-import foi apenas planejado, bloqueado, executado em dry-run ou executado por gate com logs;
 - se reorg, KB consistency ou runtime freshness continuam pendentes;
 - quais validacoes externas ainda faltam.
 
@@ -157,6 +158,6 @@ Este playbook, junto com `utilities/workspace_contracts.py`, sustenta maturidade
 - `genexus-xpz-msbuild-build`;
 - `genexus-xpz-daemon`.
 
-Para MSBuild/headless, build pos-import e daemon, `audited` significa que o workspace consegue gerar plano seguro por `utilities/xpz_external_automation.py`, exigir `approval`, declarar `will_execute: false` ou `will_register_task: false`, conferir templates sanitizados e exportar o status no catalogo. A execucao real continua fora do workspace.
+Para MSBuild/headless, build pos-import e daemon, `audited` significa que o workspace consegue gerar plano seguro por `utilities/xpz_external_automation.py`, executar dry-run com `will_execute: false`, exigir `approval`, conferir templates sanitizados, registrar logs JSON em `artifacts/temporary` quando dentro do repo e exportar o status no catalogo. Execucao real de GeneXus/MSBuild existe apenas por `msbuild-run --execute` com token, paths explicitos, backup/reorg quando aplicavel e revisao humana; daemon continua sem registro real por default.
 
-O auditor confere a existencia deste playbook, os gates essenciais, os templates PowerShell sanitizados, a maturidade declarada das skills e o consumo pelo catalogo exportado. A palavra `audited` aqui significa auditoria estrutural local do workspace, nao prova de importacao, especificacao, build, runtime, registro de tarefa ou execucao externa.
+O auditor confere a existencia deste playbook, os gates essenciais, os templates PowerShell sanitizados, a maturidade declarada das skills e o consumo pelo catalogo exportado. A palavra `audited` aqui significa auditoria estrutural local do workspace, nao prova funcional de importacao, especificacao, build, runtime ou registro de tarefa.

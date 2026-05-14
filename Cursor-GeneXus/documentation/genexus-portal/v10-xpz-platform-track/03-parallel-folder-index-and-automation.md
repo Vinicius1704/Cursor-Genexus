@@ -62,7 +62,7 @@ Se o schema estiver ausente/incompativel ou os timestamps explicitos indicarem d
 
 ## MSBuild e daemon
 
-MSBuild/headless e daemon sao adaptadores externos auditados localmente. O workspace gera plano por `xpz_external_automation.py`, exige approval e mantem `will_execute: false` ou `will_register_task: false`; execucao MSBuild e registro no Task Scheduler so entram depois que o fluxo manual foi validado e o usuario aprovou a automacao externa.
+MSBuild/headless e daemon sao adaptadores externos auditados localmente. O workspace gera plano por `xpz_external_automation.py`; `msbuild-run` opera em dry-run por padrao com `will_execute: false`, e execucao MSBuild real so entra quando o usuario aprova `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, paths explicitos, working directory seguro, log JSON e gates de backup/reorg. Registro no Task Scheduler segue apenas planejado com `will_register_task: false` ate aprovacao externa separada.
 
 ## Skills principais
 

@@ -24,7 +24,7 @@ Curated traceability card for remote Markdown `10-base-operacional-msbuild-headl
 
 - sondar ambiente
 - preparar parametros explicitos
-- gerar plano externo com will_execute false
+- gerar plano/dry-run com will_execute false
 - separar specify, generate, build e runtime
 
 ## Guardrails

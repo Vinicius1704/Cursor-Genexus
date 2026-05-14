@@ -29,8 +29,10 @@ CDATA_RE = re.compile(r"^\s*<!\[CDATA\[(?P<body>.*)\]\]>\s*$", re.DOTALL)
 PROCEDURE_DOT_CALL_RE = re.compile(r"\b(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\.\s*Call\s*\(", re.IGNORECASE)
 WEBPANEL_DOT_LINK_RE = re.compile(r"\b(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\.\s*Link\s*\(", re.IGNORECASE)
 OBJECT_TYPE_GUID_RE = re.compile(r'<Object\b[^>]*\btype="([^"]+)"', re.IGNORECASE)
-ATTRIBUTE_ROOT_RE = re.compile(r"<Attribute\b", re.IGNORECASE)
+ATTRIBUTE_ROOT_RE = re.compile(r"^\s*<Attribute\b", re.IGNORECASE)
 FRONT_MATTER_TIMESTAMP_RE = re.compile(r"^last_xpz_materialization_run_at:\s*(?P<value>\S+)\s*$", re.MULTILINE)
+FOR_EACH_TABLE_RE = re.compile(r"\bfor\s+each\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\b", re.IGNORECASE)
+BC_LOAD_RE = re.compile(r"(?P<receiver>&?[A-Za-z_][A-Za-z0-9_]*)\s*\.\s*Load\s*\(", re.IGNORECASE)
 
 
 GX_TYPE_BY_GUID: dict[str, str] = {
@@ -137,6 +139,7 @@ class ObjectInfo:
     last_update: str | None
     file_hash: str
     source_blocks: tuple[SourceBlock, ...] = field(default_factory=tuple)
+    xml_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -153,6 +156,14 @@ class Evidence:
     evidence_role: str
     extractor_rule: str
     confidence: str = "direct"
+
+
+@dataclass(frozen=True)
+class XmlFinding:
+    value: str
+    snippet: str
+    line: int
+    column: int
 
 
 def now_utc() -> str:
@@ -176,6 +187,21 @@ def compact_snippet(text: str, limit: int = 220) -> str:
     if len(snippet) <= limit:
         return snippet
     return snippet[: limit - 3].rstrip() + "..."
+
+
+def local_tag_name(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def line_column_for_needle(text: str, needle: str) -> tuple[int, int]:
+    if not text:
+        return (1, 1)
+    index = text.lower().find(needle.lower()) if needle else -1
+    if index < 0:
+        return (1, 1)
+    line = line_number_at(text, index)
+    previous_line = text.rfind("\n", 0, index)
+    return (line, index - previous_line)
 
 
 def normalize_type_label(value: str | None) -> str | None:
@@ -216,6 +242,15 @@ def parse_xml_text(xml_text: str, source_label: str) -> ET.Element:
         return ET.fromstring(xml_text.lstrip())
     except ET.ParseError as exc:
         raise ValueError(f"Invalid XML in {source_label}: {exc}") from exc
+
+
+def parse_optional_xml_text(xml_text: str) -> ET.Element | None:
+    if not xml_text.strip():
+        return None
+    try:
+        return ET.fromstring(xml_text.lstrip())
+    except ET.ParseError:
+        return None
 
 
 def active_line(line: str) -> str:
@@ -261,6 +296,7 @@ def collect_source_root_objects(source_root: Path) -> list[ObjectInfo]:
                     last_update=root.attrib.get("lastUpdate"),
                     file_hash=sha256_text(xml_text),
                     source_blocks=source_blocks_from_xml_text(xml_text),
+                    xml_text=xml_text,
                 )
             )
     validate_case_unique(objects)
@@ -311,6 +347,7 @@ def collect_export_xml_objects(xml_text: str, source_label: str) -> list[ObjectI
                 last_update=root.attrib.get("lastUpdate"),
                 file_hash=sha256_text(xml_text),
                 source_blocks=source_blocks_from_xml_text(xml_text),
+                xml_text=xml_text,
             )
         ]
 
@@ -329,6 +366,7 @@ def collect_export_xml_objects(xml_text: str, source_label: str) -> list[ObjectI
                 last_update=node.attrib.get("lastUpdate"),
                 file_hash=sha256_text(xml_fragment),
                 source_blocks=source_blocks_from_xml_text(xml_fragment),
+                xml_text=xml_fragment,
             )
         )
 
@@ -346,6 +384,7 @@ def collect_export_xml_objects(xml_text: str, source_label: str) -> list[ObjectI
                     last_update=node.attrib.get("lastUpdate"),
                     file_hash=sha256_text(xml_fragment),
                     source_blocks=source_blocks_from_xml_text(xml_fragment),
+                    xml_text=xml_fragment,
                 )
             )
 
@@ -424,6 +463,7 @@ def add_evidence(
     snippet: str,
     extractor_rule: str,
     evidence_role: str = "Source efetivo",
+    confidence: str = "direct",
 ) -> None:
     evidences.append(
         Evidence(
@@ -438,8 +478,123 @@ def add_evidence(
             snippet=compact_snippet(snippet),
             evidence_role=evidence_role,
             extractor_rule=extractor_rule,
+            confidence=confidence,
         )
     )
+
+
+def add_structural_evidence(
+    evidences: list[Evidence],
+    *,
+    source: ObjectInfo,
+    target_type: str,
+    target_name: str,
+    relation_kind: str,
+    finding: XmlFinding,
+    extractor_rule: str,
+    evidence_role: str = "XML estrutural",
+    confidence: str = "direct",
+) -> None:
+    evidences.append(
+        Evidence(
+            source_type=source.object_type,
+            source_name=source.name,
+            target_type=target_type,
+            target_name=target_name,
+            relation_kind=relation_kind,
+            source_file=source.file_path,
+            line=finding.line,
+            column=finding.column,
+            snippet=compact_snippet(finding.snippet),
+            evidence_role=evidence_role,
+            extractor_rule=extractor_rule,
+            confidence=confidence,
+        )
+    )
+
+
+def dedupe_evidences(evidences: Iterable[Evidence]) -> list[Evidence]:
+    unique: dict[tuple[str, str, str, str, str, int, str, str], Evidence] = {}
+    for evidence in evidences:
+        key = (
+            evidence.source_type,
+            evidence.source_name,
+            evidence.target_type,
+            evidence.target_name,
+            evidence.relation_kind,
+            evidence.line,
+            evidence.extractor_rule,
+            evidence.snippet,
+        )
+        unique[key] = evidence
+    return list(unique.values())
+
+
+def xml_attribute_findings(
+    source: ObjectInfo,
+    attr_names: Iterable[str],
+    tag_names: Iterable[str] | None = None,
+) -> list[XmlFinding]:
+    root = parse_optional_xml_text(source.xml_text)
+    if root is None:
+        return []
+    attrs = {name.lower() for name in attr_names}
+    tags = {name.lower() for name in tag_names} if tag_names is not None else None
+    findings: list[XmlFinding] = []
+    for node in root.iter():
+        tag = local_tag_name(node.tag)
+        if tags is not None and tag not in tags:
+            continue
+        for attr_name, raw_value in node.attrib.items():
+            value = html.unescape(raw_value).strip()
+            if attr_name.lower() in attrs and value:
+                line, column = line_column_for_needle(source.xml_text, raw_value)
+                findings.append(XmlFinding(value=value, snippet=f"<{tag} {attr_name}=\"{raw_value}\">", line=line, column=column))
+    return findings
+
+
+def xml_tag_findings(source: ObjectInfo, tag_names: Iterable[str]) -> list[XmlFinding]:
+    root = parse_optional_xml_text(source.xml_text)
+    if root is None:
+        return []
+    tags = {name.lower() for name in tag_names}
+    findings: list[XmlFinding] = []
+    for node in root.iter():
+        tag = local_tag_name(node.tag)
+        if tag not in tags:
+            continue
+        value = html.unescape("".join(node.itertext())).strip()
+        if not value:
+            continue
+        line, column = line_column_for_needle(source.xml_text, value)
+        findings.append(XmlFinding(value=value, snippet=f"<{tag}>{value}</{tag}>", line=line, column=column))
+    return findings
+
+
+def xml_property_findings(source: ObjectInfo, property_names: Iterable[str]) -> list[XmlFinding]:
+    root = parse_optional_xml_text(source.xml_text)
+    if root is None:
+        return []
+    expected = {name.lower() for name in property_names}
+    findings: list[XmlFinding] = []
+    for node in root.iter():
+        attr_name = node.attrib.get("name") or node.attrib.get("Name")
+        attr_value = node.attrib.get("value") or node.attrib.get("Value")
+        if attr_name and attr_value and attr_name.strip().lower() in expected:
+            value = html.unescape(attr_value).strip()
+            if value:
+                line, column = line_column_for_needle(source.xml_text, attr_value)
+                findings.append(XmlFinding(value=value, snippet=f"{attr_name}={attr_value}", line=line, column=column))
+
+        children = {local_tag_name(child.tag): "".join(child.itertext()).strip() for child in list(node)}
+        child_name = children.get("name")
+        child_value = children.get("value")
+        if child_name and child_value and child_name.strip().lower() in expected:
+            value = html.unescape(child_value).strip()
+            if value:
+                line, column = line_column_for_needle(source.xml_text, child_value)
+                findings.append(XmlFinding(value=value, snippet=f"{child_name}={child_value}", line=line, column=column))
+    return findings
 
 
 def extract_source_relations(objects: list[ObjectInfo]) -> list[Evidence]:
@@ -522,18 +677,229 @@ def extract_source_relations(objects: list[ObjectInfo]) -> list[Evidence]:
                                 extractor_rule="dataprovider_direct_call",
                             )
 
-    unique: dict[tuple[str, str, str, str, int, str], Evidence] = {}
-    for evidence in evidences:
-        key = (
-            evidence.source_type,
-            evidence.source_name,
-            evidence.target_type,
-            evidence.target_name,
-            evidence.line,
-            evidence.extractor_rule,
-        )
-        unique[key] = evidence
-    return list(unique.values())
+    return dedupe_evidences(evidences)
+
+
+def target_from_lookup(lookup: dict[str, str], raw_name: str) -> str | None:
+    return lookup.get(raw_name.strip().lower())
+
+
+def first_existing_target(
+    lookups: dict[str, dict[str, str]],
+    target_types: Iterable[str],
+    raw_name: str,
+) -> tuple[str, str] | None:
+    for target_type in target_types:
+        target_name = target_from_lookup(lookups.get(target_type, {}), raw_name)
+        if target_name:
+            return (target_type, target_name)
+    return None
+
+
+def typed_reference_targets(
+    lookups: dict[str, dict[str, str]],
+    raw_value: str,
+    fallback_types: Iterable[str],
+) -> list[tuple[str, str, str]]:
+    value = raw_value.strip()
+    if not value:
+        return []
+    candidates: list[tuple[str | None, str, str]] = []
+    if ":" in value:
+        prefix, name = value.split(":", 1)
+        normalized_prefix = "Transaction" if prefix.strip().lower() == "bc" else normalize_type_label(prefix)
+        candidates.append((normalized_prefix, name.strip(), value))
+    else:
+        candidates.append((None, value, value))
+
+    targets: list[tuple[str, str, str]] = []
+    for explicit_type, name, label in candidates:
+        if explicit_type:
+            target_name = target_from_lookup(lookups.get(explicit_type, {}), name)
+            if target_name:
+                targets.append((explicit_type, target_name, label))
+            continue
+        found = first_existing_target(lookups, fallback_types, name)
+        if found:
+            targets.append((found[0], found[1], label))
+    return targets
+
+
+def relation_kind_for_custom_type(target_type: str) -> str:
+    if target_type == "Transaction":
+        return "uses_business_component"
+    if target_type == "Domain":
+        return "uses_domain"
+    return "uses_custom_type"
+
+
+def extract_advanced_relations(objects: list[ObjectInfo]) -> list[Evidence]:
+    evidences: list[Evidence] = []
+    lookups = {
+        object_type: case_insensitive_lookup(objects, object_type)
+        for object_type in ("Procedure", "WebPanel", "DataProvider", "Transaction", "Table", "Attribute", "SDT", "Domain")
+    }
+
+    for source in objects:
+        if source.object_type in INDEXED_SOURCE_TYPES:
+            for block in source.source_blocks:
+                for offset, line in enumerate(block.text.splitlines()):
+                    cleaned = active_line(line)
+                    if not cleaned.strip():
+                        continue
+                    line_no = block.start_line + offset
+
+                    for match in FOR_EACH_TABLE_RE.finditer(cleaned):
+                        target_name = target_from_lookup(lookups["Table"], match.group("name"))
+                        if target_name:
+                            add_evidence(
+                                evidences,
+                                source=source,
+                                target_type="Table",
+                                target_name=target_name,
+                                relation_kind="reads_table",
+                                line=line_no,
+                                column=match.start("name") + 1,
+                                snippet=cleaned,
+                                extractor_rule="source_for_each_table",
+                            )
+
+                    for match in BC_LOAD_RE.finditer(cleaned):
+                        receiver = match.group("receiver").lstrip("&")
+                        target_name = target_from_lookup(lookups["Transaction"], receiver)
+                        confidence = "direct"
+                        if not target_name and len(lookups["Transaction"]) == 1:
+                            target_name = next(iter(lookups["Transaction"].values()))
+                            confidence = "inferred"
+                        if target_name:
+                            add_evidence(
+                                evidences,
+                                source=source,
+                                target_type="Transaction",
+                                target_name=target_name,
+                                relation_kind="uses_business_component",
+                                line=line_no,
+                                column=match.start("receiver") + 1,
+                                snippet=cleaned,
+                                extractor_rule="source_business_component_load",
+                                confidence=confidence,
+                            )
+
+        if source.object_type == "WorkWithForWeb":
+            transaction_findings = xml_attribute_findings(source, {"transaction"}) + xml_tag_findings(source, {"transaction"})
+            for finding in transaction_findings:
+                target_name = target_from_lookup(lookups["Transaction"], finding.value)
+                if target_name:
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type="Transaction",
+                        target_name=target_name,
+                        relation_kind="extends_transaction",
+                        finding=finding,
+                        extractor_rule="workwith_transaction_reference",
+                    )
+
+            webpanel_findings = xml_attribute_findings(source, {"webpanel"}, {"link", "control", "item"})
+            for finding in webpanel_findings:
+                target_name = target_from_lookup(lookups["WebPanel"], finding.value)
+                if target_name:
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type="WebPanel",
+                        target_name=target_name,
+                        relation_kind="calls_webpanel",
+                        finding=finding,
+                        extractor_rule="workwith_webpanel_link",
+                    )
+
+            action_findings = xml_attribute_findings(source, {"object"}, {"action", "event"}) + xml_tag_findings(source, {"object"})
+            for finding in action_findings:
+                target = first_existing_target(lookups, ("Procedure", "WebPanel", "DataProvider"), finding.value)
+                if target:
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type=target[0],
+                        target_name=target[1],
+                        relation_kind="invokes_action_object",
+                        finding=finding,
+                        extractor_rule="workwith_action_object",
+                    )
+
+        if source.object_type == "SDT":
+            custom_type_findings = (
+                xml_property_findings(source, {"attcustomtype", "customtype", "itemtype", "collectionitemtype"})
+                + xml_tag_findings(source, {"attcustomtype", "customtype", "itemtype", "collectionitemtype"})
+                + xml_attribute_findings(source, {"attcustomtype", "customtype", "itemtype", "collectionitemtype"})
+            )
+            for finding in custom_type_findings:
+                for target_type, target_name, _ in typed_reference_targets(
+                    lookups,
+                    finding.value,
+                    ("Transaction", "SDT", "Domain", "Table", "Attribute"),
+                ):
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type=target_type,
+                        target_name=target_name,
+                        relation_kind=relation_kind_for_custom_type(target_type),
+                        finding=finding,
+                        extractor_rule="sdt_custom_type_reference",
+                    )
+
+        if source.object_type == "Attribute":
+            domain_findings = (
+                xml_property_findings(source, {"basedon", "domain"})
+                + xml_tag_findings(source, {"basedon", "domain"})
+                + xml_attribute_findings(source, {"basedon", "domain"})
+            )
+            for finding in domain_findings:
+                target_name = target_from_lookup(lookups["Domain"], finding.value)
+                if target_name:
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type="Domain",
+                        target_name=target_name,
+                        relation_kind="based_on_domain",
+                        finding=finding,
+                        extractor_rule="attribute_domain_reference",
+                    )
+
+        if source.object_type == "Transaction":
+            for finding in xml_tag_findings(source, {"table"}):
+                target_name = target_from_lookup(lookups["Table"], finding.value)
+                if target_name:
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type="Table",
+                        target_name=target_name,
+                        relation_kind="persists_table",
+                        finding=finding,
+                        extractor_rule="transaction_table_reference",
+                    )
+            for finding in xml_tag_findings(source, {"attribute"}):
+                target_name = target_from_lookup(lookups["Attribute"], finding.value)
+                if target_name:
+                    add_structural_evidence(
+                        evidences,
+                        source=source,
+                        target_type="Attribute",
+                        target_name=target_name,
+                        relation_kind="uses_attribute",
+                        finding=finding,
+                        extractor_rule="transaction_attribute_reference",
+                    )
+
+    return dedupe_evidences(evidences)
+
+
+def extract_all_relations(objects: list[ObjectInfo]) -> list[Evidence]:
+    return dedupe_evidences([*extract_source_relations(objects), *extract_advanced_relations(objects)])
 
 
 def create_schema(conn: sqlite3.Connection) -> None:
@@ -769,6 +1135,26 @@ def search_objects(conn: sqlite3.Connection, object_name: str, object_type: str 
     return {
         "query": "search-objects",
         "pattern": object_name,
+        "object_type": object_type,
+        "total": len(rows),
+        "shown": len(limit_rows(rows, limit)),
+        "results": limit_rows(rows, limit),
+    }
+
+
+def list_by_type(conn: sqlite3.Connection, object_type: str, limit: int | None) -> dict[str, Any]:
+    rows = fetch_all(
+        conn,
+        """
+        SELECT type, name, guid, file_path, last_update
+        FROM objects
+        WHERE type = ?
+        ORDER BY LOWER(name), name
+        """,
+        (object_type,),
+    )
+    return {
+        "query": "list-by-type",
         "object_type": object_type,
         "total": len(rows),
         "shown": len(limit_rows(rows, limit)),
@@ -1035,6 +1421,10 @@ def execute_query(
         if not object_name:
             raise ValueError("search-objects requires --object-name.")
         return search_objects(conn, object_name, object_type, limit)
+    if query == "list-by-type":
+        if not object_type:
+            raise ValueError("list-by-type requires --object-type.")
+        return list_by_type(conn, object_type, limit)
     if query in {"object-info", "who-uses", "what-uses", "impact-basic", "functional-trace-basic"}:
         if not object_type or not object_name:
             raise ValueError(f"{query} requires --object-type and --object-name.")
@@ -1221,6 +1611,8 @@ def format_text(result: dict[str, Any]) -> str:
             lines.append(f"file: {obj.get('file_path')}")
     elif query == "search-objects":
         lines.append(f"search-objects: {result.get('pattern')}")
+    elif query == "list-by-type":
+        lines.append(f"list-by-type: {result.get('object_type')}")
     else:
         lines.append(str(query))
 
@@ -1229,10 +1621,10 @@ def format_text(result: dict[str, Any]) -> str:
         lines.append(f"outgoing_relations: {result.get('outgoing_relations', 0)}")
         return "\n".join(lines)
 
-    if query in {"who-uses", "what-uses", "show-evidence", "search-objects"}:
+    if query in {"who-uses", "what-uses", "show-evidence", "search-objects", "list-by-type"}:
         lines.append(f"results: {result.get('shown', 0)}/{result.get('total', 0)}")
         for row in result.get("results", []):
-            if query == "search-objects":
+            if query in {"search-objects", "list-by-type"}:
                 lines.append(f"- {row.get('type')}:{row.get('name')} {row.get('file_path')}")
             else:
                 lines.append(
@@ -1288,7 +1680,7 @@ def command_build(args: argparse.Namespace) -> int:
     input_path = args.input.resolve()
     input_kind = detect_input_kind(input_path, args.input_kind)
     objects = collect_objects(input_path, input_kind)
-    evidences = extract_source_relations(objects)
+    evidences = extract_all_relations(objects)
     index_build_run_at = now_utc()
     last_materialization = read_materialization_timestamp(args.source_metadata_path)
     output_path = args.output_path.resolve()
@@ -1386,6 +1778,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[
             "index-metadata",
             "search-objects",
+            "list-by-type",
             "object-info",
             "who-uses",
             "what-uses",

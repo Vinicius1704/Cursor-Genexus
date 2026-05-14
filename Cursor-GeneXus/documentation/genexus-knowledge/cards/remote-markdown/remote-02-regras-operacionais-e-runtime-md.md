@@ -30,7 +30,7 @@ Curated traceability card for remote Markdown `02-regras-operacionais-e-runtime.
 
 ## Guardrails
 
-- runtime freshness e diagnostico e nao executa GeneXus
+- runtime freshness e diagnostico; GeneXus/MSBuild real so por msbuild-run gated
 - nao inferir frescor por data solta de arquivo
 - XML bem-formado nao prova importacao
 - sourceSanityStatus=fail bloqueia empacotamento

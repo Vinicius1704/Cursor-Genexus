@@ -61,7 +61,7 @@ A trilha XPZ agora esta em estado auditado local:
 - `genexus-xpz-msbuild-build`
 - `genexus-xpz-daemon`
 
-A auditoria XPZ confirma playbook, templates sanitizados, planos externos, maturidade declarada e consumo pelo catalogo. Ela nao substitui importacao, especificacao, reorg, build, runtime, MSBuild real, watcher real ou registro real de Task Scheduler.
+A auditoria XPZ confirma playbook, templates sanitizados, manifesto dos 41 scripts, planos/dry-runs gated, maturidade declarada e consumo pelo catalogo. Ela nao substitui sucesso funcional de importacao, especificacao, reorg, build, runtime, watcher real ou registro real de Task Scheduler; execucao MSBuild/GeneXus so e permitida por `msbuild-run --execute` com token, paths, log JSON e gates de backup/reorg.
 
 ## Observacao sobre artifacts
 

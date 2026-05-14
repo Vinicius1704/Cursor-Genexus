@@ -204,6 +204,7 @@ python utilities/genexus_kb_intelligence.py validate-queries \
 |---|---|---|---|
 | `index-metadata` | `--index-path` | metadata operacional e `last_index_build_run_at` | Nao valida sozinho o frescor da pasta paralela |
 | `search-objects` | `--object-name`, opcional `--object-type` | objetos por nome/padrao | Busca por nome nao prova relevancia funcional |
+| `list-by-type` | `--object-type` | objetos daquele tipo, ordenados por nome | Inventario por tipo nao prova uso funcional |
 | `object-info` | tipo e nome | objeto, arquivo, contagem de entradas/saidas | Contagens dependem do escopo extraido |
 | `who-uses` | tipo e nome | origens que apontam para o alvo | Mostra relacao tecnica direta |
 | `what-uses` | tipo e nome | destinos usados pela origem | Mostra relacao tecnica direta |
@@ -226,11 +227,11 @@ Se o XML oficial ainda nao foi lido, declare isso como limite. Se o indice nao e
 
 ## Escopo atual de extracao
 
-O motor local indexa inventario de objetos e relacoes diretas observadas em `Source` efetivo para tipos suportados. O escopo implementado cobre chamadas diretas e chamadas por `.Call()` para `Procedure`, links por `.Link()` para `WebPanel` e chamadas diretas para `DataProvider`, quando os destinos existem no inventario local.
+O motor local indexa inventario de objetos e relacoes diretas observadas em `Source` efetivo e em XML estrutural suportado. O escopo implementado cobre chamadas diretas e chamadas por `.Call()` para `Procedure`, links por `.Link()` para `WebPanel`, chamadas diretas para `DataProvider`, leituras `For each` contra `Table`, pistas de Business Component por `.Load()`, vinculos `Transaction -> Table/Attribute`, `Attribute -> Domain`, `SDT -> Transaction/SDT/Domain/Table/Attribute` por `ATTCUSTOMTYPE`/custom type, e referencias `WorkWithForWeb -> Transaction/WebPanel/Procedure` quando os destinos existem no inventario local.
 
-Esse escopo e deliberadamente conservador. Expansoes para `WorkWithForWeb`, `Transaction`, `Table`, `SDT`, `Domain`, `Business Component` e relacoes semanticas mais profundas devem entrar por testes sinteticos e contrato documentado antes de uso operacional.
+Esse escopo e deliberadamente conservador. Relacoes semanticas mais profundas, regras de runtime, inferencia de WorkWithPlus, impacto de reorg e navegacao funcional ainda exigem leitura do XML oficial e validacao GeneXus real. Novas expansoes devem entrar por testes sinteticos e contrato documentado antes de uso operacional.
 
-Enquanto essas expansoes nao virarem contrato automatizado, use cards da Knowledge Layer para orientar leitura manual: WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e runtime freshness sao gates de leitura e handoff, nao tabelas novas do SQLite por si so.
+Mesmo com essas expansoes, use cards da Knowledge Layer para orientar leitura manual: WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e runtime freshness sao gates de leitura e handoff, nao provas finais do SQLite por si so.
 
 ## Validacao com casos sinteticos
 

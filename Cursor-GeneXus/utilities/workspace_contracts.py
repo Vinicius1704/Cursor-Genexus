@@ -91,6 +91,25 @@ XPZ_EXTERNAL_EXECUTION_SKILL_IDS = [
     "genexus-xpz-daemon",
 ]
 XPZ_EXTERNAL_AUTOMATION_UTILITY = WORKSPACE_ROOT / "utilities" / "xpz_external_automation.py"
+XPZ_SCRIPTS_MANIFEST = WORKSPACE_ROOT / "documentation" / "references" / "genexus-xpz-scripts-manifest.json"
+XPZ_SCRIPTS_MANIFEST_COMMIT = "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b"
+XPZ_REMOTE_SCRIPT_COUNT = 41
+XPZ_SCRIPT_ABSORPTION_MODES = {
+    "python_engine",
+    "local_xml_gate",
+    "real_msbuild_gate",
+    "doc_generation",
+    "synthetic_fixture_only",
+}
+XPZ_EXTERNAL_AUTOMATION_REQUIRED_PHRASES = [
+    "msbuild-run",
+    "I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION",
+    "BACKUP_REQUIRED_OPERATIONS",
+    "ensure_working_directory",
+    "ensure_log_path_allowed",
+    "KNOWN_GENEXUS_DIRS",
+    "KNOWN_MSBUILD_PATHS",
+]
 XPZ_AUDIT_PLAYBOOK_PHRASES = [
     "genexus_knowledge.py preflight",
     "Test-*KbSetupAudit.ps1",
@@ -99,7 +118,7 @@ XPZ_AUDIT_PLAYBOOK_PHRASES = [
     "index-metadata",
     "Test-*KbSourceSanity.ps1",
     "Test-*KbPackageCollision.ps1",
-    "Invoke-*KbBuildAll",
+    "msbuild-run --operation build-all",
     "Test-*RuntimeFreshness",
     "Test-*KbConsistency",
     "RPT_INTERNAL_NAME",
@@ -557,6 +576,11 @@ def audit_xpz_operational_surface() -> dict[str, Any]:
                 add_error(errors, XPZ_OPERATIONAL_PLAYBOOK, f"XPZ operational playbook is missing required phrase '{phrase}'.")
     if not XPZ_EXTERNAL_AUTOMATION_UTILITY.exists():
         add_error(errors, XPZ_EXTERNAL_AUTOMATION_UTILITY, "XPZ external automation planning utility is missing.")
+    else:
+        utility_body = read_text_file(XPZ_EXTERNAL_AUTOMATION_UTILITY)
+        for phrase in XPZ_EXTERNAL_AUTOMATION_REQUIRED_PHRASES:
+            if phrase not in utility_body:
+                add_error(errors, XPZ_EXTERNAL_AUTOMATION_UTILITY, f"XPZ external automation utility is missing required gate phrase '{phrase}'.")
 
     template_root = WORKSPACE_ROOT / "templates" / "powershell" / "xpz-platform"
     for template_name in XPZ_AUDIT_TEMPLATE_FILES:
@@ -614,6 +638,8 @@ def audit_xpz_operational_surface() -> dict[str, Any]:
                     add_error(errors, skill_path, "External XPZ skill must require explicit approval.")
                 if "will_execute" not in body and "will_register_task" not in body:
                     add_error(errors, skill_path, "External XPZ skill must expose non-execution plan flags.")
+                if skill_id != "genexus-xpz-daemon" and "I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION" not in body:
+                    add_error(errors, skill_path, "Executable MSBuild XPZ skill must document the explicit approval token.")
         else:
             if maturity != "seed":
                 add_error(errors, skill_path, "Experimental XPZ skill must remain maturidade 'seed'.")
@@ -639,6 +665,84 @@ def audit_xpz_operational_surface() -> dict[str, Any]:
         "external_execution_skill_ids": list(XPZ_EXTERNAL_EXECUTION_SKILL_IDS),
         "skills": skills,
         "templates": template_records,
+    }
+
+
+def validate_xpz_scripts_manifest() -> dict[str, Any]:
+    errors: list[dict[str, str]] = []
+    if not XPZ_SCRIPTS_MANIFEST.exists():
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, "XPZ scripts absorption manifest is missing.")
+        return {
+            "path": relative_workspace_path(XPZ_SCRIPTS_MANIFEST),
+            "error_count": len(errors),
+            "errors": errors,
+            "script_count": 0,
+            "absorption_modes": {},
+        }
+
+    try:
+        payload = json.loads(read_text_file(XPZ_SCRIPTS_MANIFEST))
+    except json.JSONDecodeError as exc:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest is invalid JSON: {exc}.")
+        return {
+            "path": relative_workspace_path(XPZ_SCRIPTS_MANIFEST),
+            "error_count": len(errors),
+            "errors": errors,
+            "script_count": 0,
+            "absorption_modes": {},
+        }
+
+    snapshot = payload.get("source_snapshot", {})
+    if snapshot.get("commit") != XPZ_SCRIPTS_MANIFEST_COMMIT:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, "XPZ scripts absorption manifest commit does not match the curated snapshot.")
+    if snapshot.get("remote_script_count") != XPZ_REMOTE_SCRIPT_COUNT:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, "XPZ scripts absorption manifest remote_script_count is not 41.")
+
+    scripts = payload.get("scripts")
+    if not isinstance(scripts, list):
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, "XPZ scripts absorption manifest field 'scripts' must be a list.")
+        scripts = []
+
+    seen_paths: set[str] = set()
+    mode_counts: dict[str, int] = {}
+    for index, record in enumerate(scripts, start=1):
+        if not isinstance(record, dict):
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption record #{index} must be an object.")
+            continue
+        remote_path = str(record.get("remote_path", "")).strip()
+        mode = str(record.get("absorption_mode", "")).strip()
+        status = str(record.get("status", "")).strip()
+        local_surface = str(record.get("local_surface", "")).strip()
+        tests = record.get("tests")
+        if not remote_path.startswith("scripts/"):
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script absorption record #{index} has invalid remote_path '{remote_path}'.")
+        if remote_path in seen_paths:
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Duplicate script absorption remote_path '{remote_path}'.")
+        seen_paths.add(remote_path)
+        if mode not in XPZ_SCRIPT_ABSORPTION_MODES:
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script '{remote_path}' has invalid absorption_mode '{mode}'.")
+        mode_counts[mode] = mode_counts.get(mode, 0) + 1
+        if status != "absorbed":
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script '{remote_path}' must have status 'absorbed'.")
+        if not local_surface:
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script '{remote_path}' must declare local_surface.")
+        if not isinstance(tests, list) or not tests:
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script '{remote_path}' must declare tests.")
+        if "kbexemplo" in remote_path.lower() and mode != "synthetic_fixture_only":
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script '{remote_path}' must remain synthetic_fixture_only.")
+
+    if len(seen_paths) != XPZ_REMOTE_SCRIPT_COUNT:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest must cover {XPZ_REMOTE_SCRIPT_COUNT} scripts, got {len(seen_paths)}.")
+    for required_mode in XPZ_SCRIPT_ABSORPTION_MODES:
+        if mode_counts.get(required_mode, 0) == 0:
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest has no '{required_mode}' record.")
+
+    return {
+        "path": relative_workspace_path(XPZ_SCRIPTS_MANIFEST),
+        "error_count": len(errors),
+        "errors": errors,
+        "script_count": len(seen_paths),
+        "absorption_modes": mode_counts,
     }
 
 
@@ -737,6 +841,8 @@ def validate_workspace_contracts_with_docs(
                 )
     xpz_operational_audit = audit_xpz_operational_surface()
     errors.extend(xpz_operational_audit["errors"])
+    xpz_scripts_manifest = validate_xpz_scripts_manifest()
+    errors.extend(xpz_scripts_manifest["errors"])
 
     return {
         "error_count": len(errors),
@@ -783,6 +889,7 @@ def validate_workspace_contracts_with_docs(
             "external_execution_skill_ids": xpz_operational_audit["external_execution_skill_ids"],
             "templates": xpz_operational_audit["templates"],
         },
+        "xpz_scripts_manifest": xpz_scripts_manifest,
     }
 
 
@@ -940,6 +1047,10 @@ def render_validation_text(payload: dict[str, Any]) -> str:
     if xpz_operational_audit:
         lines.append(f"- XPZ audit errors: {xpz_operational_audit['error_count']}")
         lines.append(f"- XPZ audited skills: {len(xpz_operational_audit['audited_skill_ids'])}")
+    xpz_scripts_manifest = payload.get("xpz_scripts_manifest")
+    if xpz_scripts_manifest:
+        lines.append(f"- XPZ scripts: {xpz_scripts_manifest['script_count']}")
+        lines.append(f"- XPZ script manifest errors: {xpz_scripts_manifest['error_count']}")
     if payload["errors"]:
         lines.append("")
         lines.append("Erros:")

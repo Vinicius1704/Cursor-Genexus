@@ -1,13 +1,30 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = sys.executable
+WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+@contextmanager
+def make_workspace_tempdir():
+    WORKSPACE_TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+    temp_dir = WORKSPACE_TEMP_ROOT / f"teste-xpz-external-{uuid4().hex}"
+    temp_dir.mkdir(parents=True, exist_ok=False)
+    try:
+        yield temp_dir
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 class XpzExternalAutomationPlanTests(unittest.TestCase):
@@ -91,6 +108,120 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertEqual(payload["operation"], "probe")
         self.assertFalse(payload["will_execute"])
+
+    def test_msbuild_run_dry_run_covers_all_operations_without_runner(self) -> None:
+        from utilities.xpz_external_automation import MSBUILD_OPERATIONS, build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            for operation in sorted(MSBUILD_OPERATIONS):
+                payload = build_msbuild_run(
+                    operation=operation,
+                    kb_path=Path(r"C:\ExternalKb"),
+                    working_directory=temp_dir,
+                    log_path=temp_dir / f"{operation}.json",
+                    xpz_path=Path(r"C:\Packages\candidate.xpz"),
+                )
+                self.assertEqual(operation, payload["operation"])
+                self.assertFalse(payload["will_execute"])
+                self.assertEqual("dry-run", payload["execution_mode"])
+                self.assertIn("command_preview", payload)
+
+    def test_msbuild_run_blocks_execute_without_token(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            with self.assertRaisesRegex(ValueError, "approval token"):
+                build_msbuild_run(
+                    operation="probe",
+                    kb_path=temp_dir / "Kb",
+                    working_directory=temp_dir,
+                    log_path=temp_dir / "probe.json",
+                    execute=True,
+                )
+
+    def test_msbuild_run_blocks_import_without_backup_confirmation(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            xpz_path = temp_dir / "candidate.xpz"
+            xpz_path.write_text("synthetic", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "backup"):
+                build_msbuild_run(
+                    operation="import",
+                    kb_path=temp_dir / "Kb",
+                    xpz_path=xpz_path,
+                    working_directory=temp_dir,
+                    log_path=temp_dir / "import.json",
+                    execute=True,
+                    approval_token=APPROVAL_TOKEN,
+                    msbuild_path=Path(sys.executable),
+                    genexus_dir=temp_dir,
+                )
+
+    def test_msbuild_run_execute_uses_runner_and_writes_json_log(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        calls: list[list[str]] = []
+
+        def fake_runner(command: list[str], timeout_seconds: int) -> subprocess.CompletedProcess[str]:
+            calls.append(command)
+            return subprocess.CompletedProcess(command, 0, stdout="ok from fake msbuild", stderr="")
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_path = temp_dir / "Kb"
+            kb_path.mkdir()
+            (temp_dir / "Genexus.Tasks.targets").write_text(
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>',
+                encoding="utf-8",
+            )
+            log_path = temp_dir / "probe.json"
+            payload = build_msbuild_run(
+                operation="probe",
+                kb_path=kb_path,
+                working_directory=temp_dir,
+                log_path=log_path,
+                execute=True,
+                approval_token=APPROVAL_TOKEN,
+                msbuild_path=Path(sys.executable),
+                genexus_dir=temp_dir,
+                runner=fake_runner,
+            )
+
+            self.assertTrue(payload["will_execute"])
+            self.assertEqual("executed", payload["execution_mode"])
+            self.assertEqual(0, payload["exit_code"])
+            self.assertEqual(1, len(calls))
+            self.assertTrue(log_path.exists())
+            log_payload = json.loads(log_path.read_text(encoding="utf-8"))
+            self.assertEqual("probe", log_payload["operation"])
+            self.assertEqual("ok from fake msbuild", log_payload["stdout"])
+
+    def test_generated_msbuild_projects_contain_operation_tasks(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_project_text
+
+        gene_xus_dir = Path(r"C:\Program Files (x86)\GeneXus\GeneXus18")
+        cases = {
+            "open": "OpenKnowledgeBase",
+            "kb-property": "GetKnowledgeBaseProperty",
+            "import-preview": 'PreviewMode="true"',
+            "import": 'PreviewMode="false"',
+            "export": "<Export",
+            "specify-generate": "SpecifyAll",
+            "build-all": "BuildAll",
+            "consistency": "CheckKnowledgeBase",
+        }
+        for operation, expected in cases.items():
+            project = build_msbuild_project_text(
+                operation=operation,
+                kb_path=Path(r"C:\ExternalKb"),
+                geneXus_dir=gene_xus_dir,
+                xpz_path=Path(r"C:\Packages\candidate.xpz"),
+                fix=False,
+                allow_reorg=False,
+                property_name="Name",
+            )
+            self.assertIn(expected, project, msg=operation)
+            self.assertIn("CloseKnowledgeBase", project, msg=operation)
 
 
 if __name__ == "__main__":

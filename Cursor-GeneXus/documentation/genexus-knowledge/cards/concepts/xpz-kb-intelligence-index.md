@@ -46,7 +46,8 @@ Build, query and validate derived KB Intelligence indexes only after the paralle
 - Tables: `metadata`, `objects`, `evidence`, `relations`
 - Schema gate: `schema_version`
 - Freshness fields: `last_index_build_run_at` and explicit `last_xpz_materialization_run_at`
-- Core queries: `index-metadata`, `search-objects`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, `functional-trace-basic`
+- Core queries: `index-metadata`, `search-objects`, `list-by-type`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, `functional-trace-basic`
+- Advanced extraction: Source calls, For each table reads, Business Component load hints, Transaction/Table/Attribute links, SDT custom type references, Domain references and WorkWithForWeb transaction/action/link references
 
 ## Agent actions
 

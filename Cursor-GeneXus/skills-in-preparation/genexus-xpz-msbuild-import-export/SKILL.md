@@ -1,6 +1,6 @@
 ---
 name: genexus-xpz-msbuild-import-export
-description: Fluxo controlado e auditado para planejar import/export XPZ via MSBuild ou headless, com probe, approval, logs e handoff externo.
+description: Fluxo controlado e auditado para planejar ou executar com gates import/export XPZ via MSBuild ou headless, com dry-run, approval token, paths, logs e bloqueios.
 id: genexus-xpz-msbuild-import-export
 titulo: GeneXus XPZ MSBuild Import Export
 stack_profile: generic
@@ -32,13 +32,14 @@ tags:
 
 ## Purpose
 
-Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo controlado, auditado e externo ao workspace. A skill usa `utilities/xpz_external_automation.py` para gerar plano com `will_execute: false`, approval explicito, parametros, logs e handoff para execucao manual em ambiente GeneXus real.
+Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo controlado e auditado. A skill usa `utilities/xpz_external_automation.py` em dois modos: `msbuild-plan` para plano sem execucao e `msbuild-run` para dry-run padrao ou execucao real somente com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, parametros explicitos, working directory seguro, log JSON e gates de backup/aprovacao.
 
 ## When to use
 
 - Ao validar disponibilidade de MSBuild GeneXus no ambiente local
 - Ao preparar import/export controlado para uma KB explicitamente informada
 - Ao gerar plano revisavel antes de qualquer execucao externa real
+- Ao executar localmente uma operacao real apenas quando o usuario aprovou o gate e forneceu caminhos/logs explicitos
 
 ## Primary references
 
@@ -50,14 +51,15 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo con
 
 ## Workflow
 
-1. Rode somente o probe de ambiente para localizar ferramentas e versoes.
-2. Gere plano local com `python utilities/xpz_external_automation.py msbuild-plan --operation probe|import|export ...`.
-3. Exija parametros explicitos para KB, XPZ, log e approval token antes de handoff externo.
-4. Confirme que o plano retorna `will_execute: false`; o workspace nunca executa MSBuild automaticamente.
-5. Capture logs completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
-6. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
-7. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
-8. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
+1. Rode probe/dry-run para localizar ferramentas e validar comando sem abrir ou alterar KB.
+2. Gere plano local com `python utilities/xpz_external_automation.py msbuild-plan --operation probe|import-preview|import|export ...`.
+3. Para dry-run executavel, use `python utilities/xpz_external_automation.py msbuild-run --operation OP --kb-path PATH --working-directory PATH --log-path PATH ...` sem `--execute`; o resultado deve manter `will_execute: false`.
+4. Para execucao real, exigir `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--kb-path`, `--working-directory`, `--log-path`, `--xpz-path` quando aplicavel e log sob `artifacts/temporary` quando estiver dentro do repo.
+5. Em `import`, exigir `--backup-confirmed`; em qualquer fix/reorg, exigir a flag especifica e evidencia de backup.
+6. Capture logs JSON completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
+7. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
+8. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
+9. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
 
 ## Relationship with local KB Intelligence
 
@@ -72,7 +74,8 @@ Use logs MSBuild como evidencia de ferramenta. Use `index-metadata` como evidenc
 
 ## Guardrails
 
-- O workspace gera plano auditado; a execucao real continua externa.
+- O workspace nunca executa por default; dry-run e o estado normal.
+- Execucao real dentro do ambiente local so passa por `msbuild-run --execute` com token, paths explicitos, working directory seguro, log JSON e gates aplicaveis.
 - Nao executar importacao real sem approval explicito, backup externo e revisao humana.
 - Nao embutir caminhos privados em scripts versionados.
 - Nao afirmar sucesso se ha apenas log de comando iniciado; confirme resultado final.
@@ -85,6 +88,7 @@ Use logs MSBuild como evidencia de ferramenta. Use `index-metadata` como evidenc
 
 - Diagnostico de ambiente MSBuild/headless
 - Plano JSON de import/export com `approval`, `will_execute: false` e parametros explicitos
+- Log JSON de `msbuild-run` em dry-run ou execucao real aprovada
 - Logs e resumo de resultado ou bloqueio
 
 ## Handoff

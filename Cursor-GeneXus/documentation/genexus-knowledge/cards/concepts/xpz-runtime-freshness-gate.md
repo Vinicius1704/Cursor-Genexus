@@ -26,7 +26,7 @@ Treat runtime freshness as a read-only diagnostic comparing generated artifacts,
 
 ## Guardrails
 
-- runtime freshness e diagnostico e nao executa GeneXus
+- runtime freshness e diagnostico; quando depender de GeneXus/MSBuild real, usar apenas `msbuild-run` gated com dry-run padrao
 - nao inferir frescor por data solta de arquivo
 - frescor de runtime nao prova importacao correta
 

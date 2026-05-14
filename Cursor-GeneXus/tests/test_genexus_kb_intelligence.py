@@ -23,6 +23,12 @@ WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
 PROCEDURE_GUID = "84a12160-f59b-4ad7-a683-ea4481ac23e9"
 WEBPANEL_GUID = "c9584656-94b6-4ccd-890f-332d11fc2c25"
 DATAPROVIDER_GUID = "2a9e9aba-d2de-4801-ae7f-5e3819222daf"
+TRANSACTION_GUID = "1db606f2-af09-4cf9-a3b5-b481519d28f6"
+SDT_GUID = "447527b5-9210-4523-898b-5dccb17be60a"
+DOMAIN_GUID = "00972a17-9975-449e-aab1-d26165d51393"
+TABLE_GUID = "857ca50e-7905-0000-0007-c5d9ff2975ec"
+ATTRIBUTE_GUID = "00000000-0000-0000-0000-000000000000"
+WORKWITH_GUID = "78cecefe-be7d-4980-86ce-8d6e91fba04b"
 
 
 @contextmanager
@@ -70,6 +76,12 @@ def write_object_xml(root: Path, folder: str, name: str, type_guid: str, source:
         ),
         encoding="utf-8",
     )
+
+
+def write_raw_xml(root: Path, folder: str, name: str, xml_text: str) -> None:
+    folder_path = root / folder
+    folder_path.mkdir(parents=True, exist_ok=True)
+    (folder_path / f"{name}.xml").write_text(textwrap.dedent(xml_text), encoding="utf-8")
 
 
 def write_source_root(path: Path) -> None:
@@ -331,6 +343,120 @@ class GeneXusKbIntelligenceTests(unittest.TestCase):
             ).stdout
             self.assertIn("impact-basic: Procedure:procPackageTarget", impact_text)
             self.assertIn("Procedure:procPackageCaller -> Procedure:procPackageTarget", impact_text)
+
+    def test_indexes_advanced_relations_and_lists_by_type(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            source_root = temp_dir / "ObjetosDaKbEmXml"
+            write_raw_xml(
+                source_root,
+                "Transaction",
+                "trnCustomer",
+                f"""
+                <Object name="trnCustomer" guid="trn-guid" type="{TRANSACTION_GUID}">
+                  <Structure>
+                    <Level name="trnCustomer">
+                      <Table>Customer</Table>
+                      <Attribute>CustomerId</Attribute>
+                    </Level>
+                  </Structure>
+                </Object>
+                """,
+            )
+            write_raw_xml(
+                source_root,
+                "Attribute",
+                "CustomerId",
+                """
+                <Attribute name="CustomerId">
+                  <Properties>
+                    <Property><Name>BasedOn</Name><Value>CustomerIdDomain</Value></Property>
+                  </Properties>
+                </Attribute>
+                """,
+            )
+            write_object_xml(source_root, "Domain", "CustomerIdDomain", DOMAIN_GUID)
+            write_object_xml(source_root, "Table", "Customer", TABLE_GUID)
+            write_raw_xml(
+                source_root,
+                "SDT",
+                "CustomerSummary",
+                f"""
+                <Object name="CustomerSummary" guid="sdt-guid" type="{SDT_GUID}">
+                  <Item name="Customer">
+                    <Properties>
+                      <Property><Name>ATTCUSTOMTYPE</Name><Value>BC:trnCustomer</Value></Property>
+                    </Properties>
+                  </Item>
+                </Object>
+                """,
+            )
+            write_object_xml(
+                source_root,
+                "Procedure",
+                "procCustomer",
+                PROCEDURE_GUID,
+                "For each Customer\n  &customer.Load(CustomerId)\nEndFor",
+            )
+            write_raw_xml(
+                source_root,
+                "WorkWithForWeb",
+                "wwCustomer",
+                f"""
+                <Object name="wwCustomer" guid="ww-guid" type="{WORKWITH_GUID}">
+                  <patterns>
+                    <transaction transaction="trnCustomer" />
+                    <link webpanel="wpHome" />
+                    <action name="callProc" object="procCustomer" />
+                  </patterns>
+                </Object>
+                """,
+            )
+            write_object_xml(source_root, "WebPanel", "wpHome", WEBPANEL_GUID)
+            index_path = temp_dir / "advanced.sqlite"
+
+            build = json.loads(
+                run_engine(
+                    "build",
+                    "--input",
+                    str(source_root),
+                    "--output-path",
+                    str(index_path),
+                ).stdout
+            )
+            self.assertGreaterEqual(build["relations_written"], 7)
+
+            listed = json.loads(
+                run_engine(
+                    "query",
+                    "--index-path",
+                    str(index_path),
+                    "--query",
+                    "list-by-type",
+                    "--object-type",
+                    "Transaction",
+                ).stdout
+            )
+            self.assertEqual(["trnCustomer"], [row["name"] for row in listed["results"]])
+
+            impact = json.loads(
+                run_engine(
+                    "query",
+                    "--index-path",
+                    str(index_path),
+                    "--query",
+                    "impact-basic",
+                    "--object-type",
+                    "Transaction",
+                    "--object-name",
+                    "trnCustomer",
+                    "--limit",
+                    "20",
+                ).stdout
+            )
+            dependents = {f"{row['source_type']}:{row['source_name']}" for row in impact["dependents"]}
+            self.assertIn("Procedure:procCustomer", dependents)
+            self.assertIn("SDT:CustomerSummary", dependents)
+            self.assertIn("WorkWithForWeb:wwCustomer", dependents)
 
     def test_blocks_unknown_guid_in_source_root(self) -> None:
         with make_workspace_tempdir() as temp_dir:

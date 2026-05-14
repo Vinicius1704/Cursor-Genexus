@@ -25,7 +25,7 @@ Curated traceability card for remote Markdown `xpz-msbuild-build/SKILL.md` from 
 
 ## Agent use
 
-- gerar plano externo com will_execute false
+- gerar plano/dry-run com will_execute false
 - separar specify, generate, build e runtime
 - comparar evidencias explicitas de build e runtime
 - marcar lacunas antes de handoff
@@ -36,7 +36,7 @@ Curated traceability card for remote Markdown `xpz-msbuild-build/SKILL.md` from 
 
 - reorg exige aprovacao explicita e nao pode ser efeito colateral
 - exitCode 0 nao prova sucesso funcional
-- runtime freshness e diagnostico e nao executa GeneXus
+- runtime freshness e diagnostico; GeneXus/MSBuild real so por msbuild-run gated
 - nao inferir frescor por data solta de arquivo
 - modo Fix altera KB e exige aprovacao explicita
 - diagnostico nao substitui build nem runtime

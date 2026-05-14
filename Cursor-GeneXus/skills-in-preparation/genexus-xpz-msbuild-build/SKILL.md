@@ -1,6 +1,6 @@
 ---
 name: genexus-xpz-msbuild-build
-description: Planejamento auditado de specify/generate/build pos-import via MSBuild GeneXus, com watcher, runtime freshness, KB consistency e gate explicito de reorg.
+description: Planejamento ou execucao gated de specify/generate/build pos-import via MSBuild GeneXus, com dry-run, watcher, runtime freshness, KB consistency, backup e gate explicito de reorg.
 id: genexus-xpz-msbuild-build
 titulo: GeneXus XPZ MSBuild Build
 stack_profile: generic
@@ -30,7 +30,7 @@ tags:
 
 ## Purpose
 
-Planejar specify, generate e BuildAll pos-import como handoff externo controlado. Esta skill nao executa GeneXus: ela exige `approval`, usa `utilities/xpz_external_automation.py` como modelo de plano e declara `will_execute: false` ate que uma pessoa leve o plano para um ambiente GeneXus real.
+Planejar specify, generate e BuildAll pos-import como fluxo controlado. Esta skill usa `utilities/xpz_external_automation.py msbuild-run` com dry-run padrao (`will_execute: false`) e permite execucao real apenas quando o usuario fornecer `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON, backup confirmado e gate de reorg quando aplicavel.
 
 ## When to use
 
@@ -49,16 +49,18 @@ Planejar specify, generate e BuildAll pos-import como handoff externo controlado
 
 1. Rode `python utilities/genexus_knowledge.py preflight --task "<tarefa>" --json` e confirme os cards `xpz-msbuild-build`, `xpz-runtime-freshness-gate` e, quando aplicavel, `xpz-kb-consistency-check`.
 2. Confirme que importacao, backup externo, KB alvo, logs e responsavel humano foram informados fora do workspace.
-3. Monte plano por template seguro: `Invoke-GeneXusKbBuildAll.example.ps1`, `Invoke-GeneXusKbSpecifyGenerate.example.ps1` e `Watch-GeneXusMsBuildLog.example.ps1`.
-4. Declare explicitamente se reorg e permitido. Sem aprovacao de reorg, o handoff fica bloqueado.
-5. Trate `pmm00xx`, Update Modules, warnings de versao e prompts de consistencia como sinais de log, nao como sucesso funcional.
-6. Use `Test-GeneXusKbConsistency.example.ps1` apenas como diagnostico; `Fix` e mutacao de KB exigem aprovacao humana separada.
-7. Use `Test-GeneXusRuntimeFreshness.example.ps1` para registrar frescor de artefatos gerados sem inferir runtime completo.
-8. Feche o handoff com estado: planejado, bloqueado, executado externamente com logs ou pendente de validacao GeneXus real.
+3. Monte primeiro o dry-run local: `python utilities/xpz_external_automation.py msbuild-run --operation specify-generate|build-all|consistency|watch-log --kb-path PATH --working-directory PATH --log-path PATH`.
+4. Use os templates seguros `Invoke-GeneXusKbBuildAll.example.ps1`, `Invoke-GeneXusKbSpecifyGenerate.example.ps1` e `Watch-GeneXusMsBuildLog.example.ps1` apenas como exemplos revisaveis.
+5. Declare explicitamente se reorg e permitido. Sem `--allow-reorg --confirm-reorg` e backup confirmado, `build-all` com reorg fica bloqueado.
+6. Trate `pmm00xx`, Update Modules, warnings de versao e prompts de consistencia como sinais de log, nao como sucesso funcional.
+7. Use `Test-GeneXusKbConsistency.example.ps1` apenas como diagnostico; `--fix` exige `--backup-confirmed` e aprovacao humana separada.
+8. Use `Test-GeneXusRuntimeFreshness.example.ps1` para registrar frescor de artefatos gerados sem inferir runtime completo.
+9. Feche o handoff com estado: planejado, bloqueado, executado com logs ou pendente de validacao GeneXus real.
 
 ## Guardrails
 
-- Nao executar MSBuild, GeneXus, reorg, specify, generate, build ou watcher real dentro do workspace.
+- Nao executar MSBuild, GeneXus, reorg, specify, generate, build ou watcher real por default.
+- Execucao real exige `msbuild-run --execute`, token, paths explicitos, log JSON, backup quando destrutivo e confirmacao de reorg quando houver risco de reorg.
 - Nao transformar templates `.example.ps1` em comandos oficiais sem revisao local e aprovacao explicita.
 - Nao aceitar `exitCode 0` como prova de sucesso funcional; leia logs, watcher e validacoes externas.
 - Nao rodar reorg sem aprovacao explicita e registrada no handoff.
@@ -67,7 +69,8 @@ Planejar specify, generate e BuildAll pos-import como handoff externo controlado
 
 ## Outputs
 
-- Plano de build pos-import com `approval`, `will_execute: false`, paths explicitos e logs esperados.
+- Plano ou dry-run de build pos-import com `approval`, `will_execute: false`, paths explicitos e logs esperados.
+- Log JSON de execucao real aprovada quando `msbuild-run --execute` for usado.
 - Lista de gates: reorg, watcher, KB consistency, runtime freshness e validacao externa.
 - Handoff para execucao humana em ambiente GeneXus real.
 

@@ -38,7 +38,7 @@ A documentacao versionada descreve o workspace; ela nao substitui as saidas oper
 - a trilha XPZ fica em [v10-xpz-platform-track](./genexus-portal/v10-xpz-platform-track/README.md)
 - o fluxo operacional XPZ completo fica em [xpz-end-to-end-operational-playbook](./guides/xpz-end-to-end-operational-playbook.md)
 - o contrato detalhado do indice local fica em [kb-intelligence-local-playbook](./guides/kb-intelligence-local-playbook.md)
-- a maturidade `audited` da trilha XPZ e auditoria estrutural do workspace consumida por `workspace_contracts.py` e pelo catalogo; MSBuild/headless e daemon geram plano por `xpz_external_automation.py`, sem executar acao externa
+- a maturidade `audited` da trilha XPZ e auditoria estrutural do workspace consumida por `workspace_contracts.py` e pelo catalogo; MSBuild/headless gera plano ou dry-run por `xpz_external_automation.py`, e execucao real so ocorre com token, paths explicitos, logs JSON e gates aprovados
 - tarefas GeneXus/XPZ devem consultar `python utilities/genexus_knowledge.py preflight --task "..." --json` antes de acao operacional
 - tarefas de empacotamento XPZ devem separar XML bem-formado de Source provavelmente importavel e respeitar os gates de SourceSanity, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper/setup audit e revisao por blocos
 - tarefas de KB Intelligence devem tratar o SQLite como derivado, regeneravel e bloqueavel por drift de metadata

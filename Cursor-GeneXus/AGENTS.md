@@ -62,7 +62,7 @@ Cursor-GeneXus/
 | `workspace_contracts.py` | Validate skills, portal pages, references, core editorial rules, and the XPZ structural audit |
 | `genexus_knowledge.py` | Search/preflight local GeneXus XPZ knowledge cards before agent action |
 | `genexus_kb_intelligence.py` | Build/query a derived KB Intelligence SQLite index from XML folders, XPZ, or exported XML |
-| `xpz_external_automation.py` | Generate safe MSBuild/headless and daemon plans without executing external actions |
+| `xpz_external_automation.py` | Generate MSBuild/headless plans and run real GeneXus operations only with default dry-run, approval token, explicit paths, JSON logs, and gates |
 
 ## Cursor Rules (.cursor/rules/)
 
@@ -116,7 +116,7 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Use `documentation/guides/xpz-end-to-end-operational-playbook.md` as the full XPZ operational flow from preflight to external GeneXus handoff.
 - Use `documentation/guides/kb-intelligence-local-playbook.md` as the normative contract for the local SQLite KB Intelligence motor.
 - Treat `maturidade: audited` on local XPZ skills as structural workspace audit only; it does not prove GeneXus import, specification, build, or runtime.
-- Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff; plans must keep `will_execute: false` or `will_register_task: false`.
+- Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff. `msbuild-plan` and dry-run `msbuild-run` keep `will_execute: false`; real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, explicit paths, JSON log path, safe working directory, and operation-specific backup/reorg gates.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
 - Treat build/specify/generate, reorg, runtime freshness, KB consistency, wrapper inventory, and global skill setup as audited handoffs unless explicitly proven otherwise by local contract and external approval.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.

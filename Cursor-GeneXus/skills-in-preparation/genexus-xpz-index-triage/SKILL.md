@@ -38,6 +38,7 @@ Responder perguntas de triagem usando indice derivado de XPZ/XML somente depois 
 - Ao buscar objetos, chamadas, Parts ou padroes em um indice derivado
 - Ao priorizar investigacao sem abrir diretamente XML ou SQLite fora de gate
 - Ao preparar resposta funcional baseada em evidencias de indice
+- Ao usar `functional-trace-basic` como roteiro de leitura antes de abrir XML oficial
 
 ## Primary references
 
@@ -54,7 +55,9 @@ Responder perguntas de triagem usando indice derivado de XPZ/XML somente depois 
 5. Consulte o indice derivado em vez de ler SQLite ou XML bruto diretamente.
 6. Diferencie resultado encontrado, resultado ausente e indice possivelmente desatualizado.
 7. Aponte quando e necessario rebuild de indice ou novo sync.
-8. Documente a consulta em termos genericos, sem fixar nomes de KB de terceiros.
+8. Use o indice para ordenar a leitura, mas feche semantica funcional no XML oficial.
+9. Rotule a resposta como evidencia direta, leitura adicional do XML, inferencia forte ou hipotese.
+10. Documente a consulta em termos genericos, sem fixar nomes de KB de terceiros.
 
 ## CLI contract
 
@@ -95,6 +98,7 @@ Supported query names:
 - Nao usar esta skill para editar XPZ.
 - Nao aceitar schema ausente ou incompativel; exigir rebuild.
 - Nao usar casos de validacao derivados de KB real em arquivos versionados.
+- Nao responder semantica funcional apenas com SQLite quando o XML oficial for necessario.
 
 ## Outputs
 

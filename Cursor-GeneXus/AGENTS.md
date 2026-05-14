@@ -17,7 +17,7 @@ Cursor-GeneXus/
   utilities/           # Python tools for KB inspection, XPZ handling, platform flows, and contracts
   tests/               # Unit and contract tests with fixtures
   documentation/       # Generic GeneXus portal, knowledge layer, guides, references, and superpowers
-  skills-in-preparation/  # 18 agent skills with domain knowledge
+  skills-in-preparation/  # 19 agent skills with domain knowledge
   templates/           # XML templates and sanitized XPZ PowerShell examples
   artifacts/           # Exports, reports, temporary outputs
   .cursor/rules/       # Cursor rules for AI guidance
@@ -38,6 +38,7 @@ Cursor-GeneXus/
 | genexus-xpz-kb-parallel-setup | Parallel folder, gate, and KbIntelligence setup |
 | genexus-xpz-index-triage | Triage through derived indexes |
 | genexus-xpz-msbuild-import-export | Experimental MSBuild/headless import-export |
+| genexus-xpz-msbuild-build | Audited post-import specify/generate/build planning |
 | genexus-xpz-daemon | Supervised local automation |
 | genexus-framework-triage | K2B vs WWP vs GAM detection |
 | genexus-validation-and-gxtest | Error catalog, pre-build validation |
@@ -105,7 +106,7 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Read the returned `required_cards` before implementing.
 - Treat `guardrails` and `risks` as hard constraints for the current task.
 - Preflight does not prove import, specification, build, or runtime success.
-- Packaging or setup tasks that mention `Source`, `import_file`, report `Procedure`, WorkWithPlus, metadata freshness, setup audit, wrappers, or broad KB Intelligence triage must honor the returned SourceSanity, package-collision, report-procedure, metadata-wrapper, setup-audit, metadata-drift, and WWP import-order cards before proceeding.
+- Packaging, setup, or post-import tasks that mention `Source`, `import_file`, report `Procedure`, WorkWithPlus, WorkWithWeb CDATA, UCW `gxControlType`, metadata freshness, setup audit, wrappers, broad KB Intelligence triage, runtime freshness, KB consistency, transaction coherence, BuildAll, reorg, or global skill setup must honor the returned cards before proceeding.
 
 ## XPZ Platform Track
 
@@ -117,6 +118,7 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Treat `maturidade: audited` on local XPZ skills as structural workspace audit only; it does not prove GeneXus import, specification, build, or runtime.
 - Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff; plans must keep `will_execute: false` or `will_register_task: false`.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
+- Treat build/specify/generate, reorg, runtime freshness, KB consistency, wrapper inventory, and global skill setup as audited handoffs unless explicitly proven otherwise by local contract and external approval.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.
 - Separate well-formed XML from probably importable GeneXus Source before presenting an XPZ package as ready for external validation.
 - Treat `genexus_kb_intelligence.py` indexes as derived and regenerable; check explicit metadata freshness before broad triage.

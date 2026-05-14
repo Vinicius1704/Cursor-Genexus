@@ -38,6 +38,7 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 - Ao criar um XPZ novo a partir de um XPZ de referencia
 - Ao substituir Source, Events, Rules, Layout ou Structure de um objeto conhecido
 - Ao empacotar templates XML do workspace para uma importacao manual posterior
+- Ao editar WorkWithForWeb CDATA ou UCW/FileUpload, desde que a ancora estrutural venha do XML oficial
 
 ## Primary references
 
@@ -52,12 +53,15 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 3. Escolha template ou objeto base compativel com a familia a ser criada.
 4. Declare o bloco primario da mudanca e abra blocos adjacentes apenas por dependencia funcional explicita.
 5. Declare variaveis usadas no Source e preserve CDATA.
-6. Antes de gerar `import_file.xml`, separe XML bem-formado de Source provavelmente importavel.
-7. Se houver XML local com Source materialmente alterado, use o gate sanitizado de SourceSanity quando disponivel e trate falha como bloqueio.
-8. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, execute gate deterministico de colisao quando houver wrapper local; em colisao, aborte e use apenas a sugestao de `nn` livre retornada pelo gate.
-9. Para `Procedure` de relatorio, carregue a referencia `05b`, mantenha `parm(...)` em `Rules`, fluxo procedural em `Source`, preserve `CDATA` literal e valide coerencia `printBlock`/`RPT_INTERNAL_NAME` no layout.
-10. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
-11. Documente o que foi validado: XML, SourceSanity, colisao de pacote, estrutura, diffs e riscos remanescentes.
+6. Em WorkWithForWeb, ancore `CDATA` por `selection`, `tab code` ou grid especifico; nao use busca generica por `<actions>`.
+7. Em UCW/FileUpload, confirme `gxControlType`, `FileUploadData`, `AttCollection=True` e eventos suportados pelo XML alvo.
+8. Antes de gerar `import_file.xml`, separe XML bem-formado de Source provavelmente importavel.
+9. Se houver XML local com Source materialmente alterado, use o gate sanitizado de SourceSanity quando disponivel e trate falha como bloqueio.
+10. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, execute gate deterministico de colisao quando houver wrapper local; em colisao, aborte e use apenas a sugestao de `nn` livre retornada pelo gate.
+11. Para `Transaction`, valide coerencia entre `Structure`, `Rules`, `Events` e sinais de Business Component.
+12. Para `Procedure` de relatorio, carregue a referencia `05b`, mantenha `parm(...)` em `Rules`, fluxo procedural em `Source`, preserve `CDATA` literal e valide coerencia `printBlock`/`RPT_INTERNAL_NAME` no layout.
+13. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
+14. Documente o que foi validado: XML, SourceSanity, colisao de pacote, envelope de importacao, estrutura, diffs e riscos remanescentes.
 
 ## Guardrails
 
@@ -70,6 +74,9 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 - Nao substituir `Test-*KbPackageCollision.ps1` por raciocinio manual quando o wrapper existir.
 - Nao empacotar `Procedure` de relatorio com `Source` e `Rules` misturados, `CDATA` escapado indevidamente ou layout sem `PrintBlock` correspondente.
 - Nao ampliar revisao para o objeto inteiro sem transicao de bloco justificada.
+- Nao editar WorkWithForWeb por regex ampla de `<actions>`; preserve a hierarquia real de CDATA.
+- Nao assumir que todo FileUpload usa o mesmo evento ou contrato UCW sem conferir `gxControlType` no XML oficial.
+- Nao tratar envelope `import_file.xml` como prova de importacao.
 
 ## Outputs
 

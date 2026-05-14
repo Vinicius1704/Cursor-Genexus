@@ -5,37 +5,36 @@ kb_scope: xpz
 confidence: confirmed
 topics:
   - xpz
-  - object-family
-  - risk
+  - runtime
+  - freshness
+  - source
+  - validation
 skills:
-  - genexus-xpz-workflow
+  - genexus-xpz-msbuild-build
   - genexus-xpz-builder
   - genexus-validation-and-gxtest
 source_paths:
   - 02-regras-operacionais-e-runtime.md
 ---
+
 # Remote Markdown: 02 Regras Operacionais E Runtime
 
-## Remote source
-
-`02-regras-operacionais-e-runtime.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `02-regras-operacionais-e-runtime.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-object-families-risk`.
+Curated traceability card for remote Markdown `02-regras-operacionais-e-runtime.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-object-families-risk`.
-- Recommended skills: genexus-xpz-workflow, genexus-xpz-builder, genexus-validation-and-gxtest
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- comparar evidencias explicitas de build e runtime
+- marcar lacunas antes de handoff
+- separar parse XML de Source sanity
+- rodar gate consultivo quando houver XML local
 
 ## Guardrails
 
-- nome e sinal, XML e evidencia
-- risco alto exige validacao externa
+- runtime freshness e diagnostico e nao executa GeneXus
+- nao inferir frescor por data solta de arquivo
+- XML bem-formado nao prova importacao
+- sourceSanityStatus=fail bloqueia empacotamento
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `02-regras-operacionais-e-runtime.md`

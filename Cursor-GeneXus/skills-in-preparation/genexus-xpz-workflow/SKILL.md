@@ -22,6 +22,7 @@ relacionados:
   - ../genexus-xpz-kb-parallel-setup/SKILL.md
   - ../genexus-xpz-index-triage/SKILL.md
   - ../genexus-xpz-msbuild-import-export/SKILL.md
+  - ../genexus-xpz-msbuild-build/SKILL.md
   - ../genexus-xpz-daemon/SKILL.md
   - ../genexus-authoring-foundations/SKILL.md
   - ../genexus-validation-and-gxtest/SKILL.md
@@ -64,8 +65,9 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 7. Encaminhe ambiente paralelo e gate operacional para `genexus-xpz-kb-parallel-setup`.
 8. Encaminhe consultas em indice derivado para `genexus-xpz-index-triage` e use o playbook local de KB Intelligence como contrato.
 9. Encaminhe import/export headless controlado para `genexus-xpz-msbuild-import-export`.
-10. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
-11. Se o preflight retornar cards de SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos, drift de metadados ou WorkWithPlus, trate-os como gates antes de executar a etapa roteada.
+10. Encaminhe specify/generate/build pos-import, watcher, runtime freshness, KB consistency e reorg controlado para `genexus-xpz-msbuild-build`.
+11. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
+12. Se o preflight retornar cards de SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos, drift de metadados, WorkWithPlus, WorkWithWeb CDATA, UCW `gxControlType`, runtime freshness, transaction coherence ou KB consistency, trate-os como gates antes de executar a etapa roteada.
 
 ## Guardrails
 
@@ -78,6 +80,7 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 - Separar XML bem-formado de Source provavelmente importavel em tarefas de empacotamento.
 - Tratar SQLite de KB Intelligence como derivado, regeneravel e bloqueavel por metadata.
 - Nao tratar ausencia no indice como prova de inexistencia.
+- Nao permitir reorg, Fix, build, watcher real ou setup global de skills sem aprovacao explicita e handoff externo.
 
 ## Outputs
 

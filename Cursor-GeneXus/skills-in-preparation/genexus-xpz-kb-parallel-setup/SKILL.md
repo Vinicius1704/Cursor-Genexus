@@ -56,7 +56,8 @@ Definir a preparacao de uma pasta paralela para operacoes XPZ, com gate antes de
 6. Quando a pasta paralela tambem gerar XML local para importacao, prever wrapper consultivo de SourceSanity antes do empacotamento.
 7. Quando houver wrappers de metadata, valide `Get-*KbMetadata.ps1` com `Test-*KbMetadataWrapper.ps1`; se campos documentados sairem ausentes, corrija o wrapper e rerode o gate sem alterar `kb-source-metadata.md`.
 8. Para auditoria curta de pasta existente, use `Test-*KbSetupAudit.ps1` quando disponivel e trate a saida como consolidacao, mantendo gates especificos como evidencia primaria.
-9. So habilite rebuild de indice, consulta ampla ou automacao quando o gate retornar estado valido e sem drift operacional relevante.
+9. Inventarie wrappers locais com `Test-*WrapperInventory.ps1` quando a frente depender de metadata, package collision, SourceSanity ou setup audit.
+10. So habilite rebuild de indice, consulta ampla ou automacao quando o gate retornar estado valido e sem drift operacional relevante.
 
 ## Suggested local shape
 
@@ -91,6 +92,7 @@ python utilities/genexus_kb_intelligence.py build --input ParallelRoot/ObjetosDa
 - Nao usar setup audit como substituto de `Test-*KbGate.ps1`, `Test-*KbMetadataWrapper.ps1`, SourceSanity ou colisao de pacote.
 - Nao commitar conteudo da pasta paralela quando ele vier de KB externa.
 - Nao usar templates PowerShell como scripts oficiais sem revisao e aprovacao explicita.
+- Nao corrigir, copiar, remover ou trocar wrappers em lote sem relatorio previo e aprovacao.
 
 ## Outputs
 

@@ -7,35 +7,32 @@ topics:
   - xpz
   - msbuild
   - headless
+  - workwithplus
 skills:
   - genexus-xpz-msbuild-import-export
   - genexus-validation-and-gxtest
 source_paths:
   - xpz-msbuild-import-export/SKILL.md
 ---
-# Remote Markdown: Skill
 
-## Remote source
+# Remote Markdown: Xpz Msbuild Import Export Skill
 
-`xpz-msbuild-import-export/SKILL.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `xpz-msbuild-import-export/SKILL.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-msbuild-headless`.
+Curated traceability card for remote Markdown `xpz-msbuild-import-export/SKILL.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-msbuild-headless`.
-- Recommended skills: genexus-xpz-msbuild-import-export, genexus-validation-and-gxtest
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- sondar ambiente
+- preparar parametros explicitos
+- separar fases de importacao
+- validar conflito por fase
 
 ## Guardrails
 
 - fluxo experimental e controlado
 - executar probe antes de importacao
-- backup externo obrigatorio para KB real
+- fluxo WorkWithPlus continua experimental e controlado
+- build apos cada fase de importacao
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `xpz-msbuild-import-export/SKILL.md`

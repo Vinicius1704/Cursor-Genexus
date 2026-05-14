@@ -35,6 +35,7 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 
 - Ao receber um XPZ para entender conteudo, escopo e riscos
 - Ao comparar objetos, Parts ou Dependencies antes de qualquer autoria
+- Ao identificar WorkWithForWeb CDATA, UCW `gxControlType`, FileUpload ou Transaction coherence antes de editar
 - Ao preparar evidencia para `genexus-xpz-builder`, `genexus-xpz-sync` ou validacao
 
 ## Primary references
@@ -49,8 +50,11 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 3. Classifique objetos por tipo, nome, GUID, Part e presenca de Source, Events, Rules, Layout ou Structure.
 4. Declare o bloco primario da analise quando o objeto for WebPanel, Transaction, Procedure, DataProvider ou API.
 5. Abra bloco adjacente apenas por dependencia funcional explicita e nomeie a transicao no handoff.
-6. Separe evidencia confirmada de inferencia: GUID presente e confirmado nao e igual a compatibilidade de importacao.
-7. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado ou escapado indevidamente, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
+6. Para WorkWithForWeb, mapeie a hierarquia de `CDATA` e a ancora exata antes de recomendar alteracao.
+7. Para UCW, catalogue `gxControlType`, SDT e propriedades confirmadas, sem extrapolar de outro controle.
+8. Para Transaction, leia `Structure`, `Rules`, `Events` e Business Component como conjunto de coerencia.
+9. Separe evidencia confirmada de inferencia: GUID presente e confirmado nao e igual a compatibilidade de importacao.
+10. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado ou escapado indevidamente, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
 
 ## Guardrails
 
@@ -61,6 +65,7 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 - Nao transformar warning de SourceSanity em aprovacao automatica.
 - Nao tratar `CDATA` com entidades XML escapadas como Source literal valido quando o conteudo deveria permanecer codigo GeneXus cru.
 - Nao concluir em escopo maior que o bloco funcional sustentado pela evidencia.
+- Nao tratar ausencia no indice ou no catalogo local como prova de inexistencia no XML oficial.
 
 ## Outputs
 

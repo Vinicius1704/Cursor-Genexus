@@ -13,28 +13,21 @@ skills:
 source_paths:
   - historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md
 ---
-# Remote Markdown: 13 Kb Intelligence Fase 2 Contrato
 
-## Remote source
+# Remote Markdown: Historico Kb Intelligence 13 Kb Intelligence Fase 2 Contrato
 
-`historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-kb-intelligence-index`.
+Curated traceability card for remote Markdown `historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-kb-intelligence-index`.
-- Recommended skills: genexus-xpz-index-triage, genexus-xpz-kb-parallel-setup
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- gerar indice com utilities/genexus_kb_intelligence.py build
+- consultar index-metadata antes de triagem ampla
 
 ## Guardrails
 
 - ausencia no indice nao prova inexistencia
 - nao consultar SQLite fora de gate
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md`

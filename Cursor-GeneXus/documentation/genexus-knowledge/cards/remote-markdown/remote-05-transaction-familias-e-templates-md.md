@@ -7,35 +7,35 @@ topics:
   - xpz
   - object-family
   - risk
+  - transaction
+  - coherence
 skills:
   - genexus-xpz-workflow
   - genexus-xpz-builder
   - genexus-validation-and-gxtest
+  - genexus-xpz-reader
 source_paths:
   - 05-transaction-familias-e-templates.md
 ---
+
 # Remote Markdown: 05 Transaction Familias E Templates
 
-## Remote source
-
-`05-transaction-familias-e-templates.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `05-transaction-familias-e-templates.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-object-families-risk`.
+Curated traceability card for remote Markdown `05-transaction-familias-e-templates.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-object-families-risk`.
-- Recommended skills: genexus-xpz-workflow, genexus-xpz-builder, genexus-validation-and-gxtest
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- classificar familia
+- escolher skill e template por risco
+- conferir Structure, Rules e Events em conjunto
+- registrar lacunas de Business Component
 
 ## Guardrails
 
 - nome e sinal, XML e evidencia
 - risco alto exige validacao externa
+- coerencia local nao prova build
+- validar XML oficial antes de concluir semantica
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `05-transaction-familias-e-templates.md`

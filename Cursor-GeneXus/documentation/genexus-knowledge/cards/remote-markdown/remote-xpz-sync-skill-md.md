@@ -13,28 +13,21 @@ skills:
 source_paths:
   - xpz-sync/SKILL.md
 ---
-# Remote Markdown: Skill
 
-## Remote source
+# Remote Markdown: Xpz Sync Skill
 
-`xpz-sync/SKILL.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `xpz-sync/SKILL.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-sync-operational-copy`.
+Curated traceability card for remote Markdown `xpz-sync/SKILL.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-sync-operational-copy`.
-- Recommended skills: genexus-xpz-sync, genexus-xpz-kb-parallel-setup
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- definir origem e destino
+- acionar doc ou indice depois do sync
 
 ## Guardrails
 
 - nao editar KB real sem gate
 - registrar origem do sync
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `xpz-sync/SKILL.md`

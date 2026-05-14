@@ -15,7 +15,7 @@ Esta pasta concentra o corpus oficial e as projecoes humanas das fontes tecnicas
 - `genexus-k2b-wwp-gam-fontes.md`: projecao humana principal do corpus oficial
 - `genexus-error-database.json`: base curada de erros GeneXus para skills e fluxos de validacao
 - `genexus-knowledge-manifest.json`: manifesto curado da Knowledge Layer XPZ, separado do corpus oficial
-- o manifesto XPZ aponta o commit remoto curatorial atual `1701a40b91a372613d7035a46dd095a9735f8a94`
+- o manifesto XPZ aponta o commit remoto curatorial atual `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`, com 88 Markdown cobertos
 - `documentation/genexus-portal/v06-references-and-appendices/01-catalogo-fontes.md`: projecao humana complementar dentro do portal
 
 ## Regra

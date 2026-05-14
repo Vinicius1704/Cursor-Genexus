@@ -73,3 +73,7 @@ Esses exemplos nao sao comandos oficiais. Eles servem como base para wrappers lo
 ## Limites
 
 SourceSanity, parse XML, colisao evitada, setup audit, metadata wrapper, indice fresco ou importacao WorkWithPlus faseada nao provam importacao, especificacao, build ou runtime. Eles reduzem falso positivo antes de uma validacao real no GeneXus.
+
+## Atualizacao posterior
+
+Esta analise registra a rodada de 2026-04-29. A cobertura normativa atual foi atualizada depois para o snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`, com 88 Markdown remotos. Essa rodada posterior adiciona os renames para `historico/kb-intelligence/...`, WorkWithWeb CDATA, UCW `gxControlType`, guia metodologico KB Intelligence, `xpz-msbuild-build`, `xpz-skills-setup` e os templates seguros de build/specify/generate, runtime freshness, KB consistency, transaction coherence, import envelope, wrapper inventory e watcher.

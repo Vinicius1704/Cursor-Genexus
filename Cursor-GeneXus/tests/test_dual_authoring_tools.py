@@ -29,6 +29,7 @@ XPZ_PLATFORM_SKILL_IDS = [
     "genexus-xpz-kb-parallel-setup",
     "genexus-xpz-index-triage",
     "genexus-xpz-msbuild-import-export",
+    "genexus-xpz-msbuild-build",
     "genexus-xpz-daemon",
 ]
 REMOTE_XPZ_MARKDOWN_PATHS = [
@@ -42,9 +43,11 @@ REMOTE_XPZ_MARKDOWN_PATHS = [
     "01f-moldes-sanitizados-dados-e-design.md",
     "01g-moldes-sanitizados-componentes-e-fisico.md",
     "01h-moldes-sanitizados-metadados-e-artefatos.md",
+    "01j-workwithweb-cdata-padroes.md",
     "02-regras-operacionais-e-runtime.md",
     "03-risco-e-decisao-por-tipo.md",
     "04-webpanel-familias-e-templates.md",
+    "04b-ucw-gxcontroltype-reference.md",
     "05-transaction-familias-e-templates.md",
     "05b-procedure-relatorio-familias-e-templates.md",
     "06-padroes-de-objeto-e-nomenclatura.md",
@@ -54,28 +57,32 @@ REMOTE_XPZ_MARKDOWN_PATHS = [
     "10-base-operacional-msbuild-headless.md",
     "10-matriz-part-types-por-tipo.md",
     "11-campos-estaveis-vs-variaveis.md",
-    "11-plano-kb-intelligence-incremental.md",
     "12-diffs-estruturais-por-tipo.md",
-    "14-kb-intelligence-fase-3-contrato.md",
-    "16-kb-intelligence-fase-5-contrato.md",
-    "17-kb-intelligence-fase-6-contrato.md",
-    "18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md",
-    "19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md",
-    "21-kb-intelligence-fase-6-checklist-operacional-agente.md",
-    "22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
-    "23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md",
-    "26-kb-intelligence-fase-6-verificacao-pos-filtro.md",
-    "27-kb-intelligence-fase-6-primeira-resposta-funcional.md",
-    "29-kb-intelligence-estudo-update-incremental.md",
+    "998-ideias-descartadas-e-porque.md",
     "999-ideias-pendentes.md",
     "AGENTS.md",
     "README.md",
     "historico/README.md",
     "historico/base-geral/2026-03-validacoes-e-reclassificacoes.md",
+    "historico/kb-intelligence/11-plano-kb-intelligence-incremental.md",
     "historico/kb-intelligence/12-kb-intelligence-fase-1-contrato.md",
     "historico/kb-intelligence/13-kb-intelligence-fase-2-contrato.md",
+    "historico/kb-intelligence/14-kb-intelligence-fase-3-contrato.md",
     "historico/kb-intelligence/15-kb-intelligence-fase-4-contrato.md",
+    "historico/kb-intelligence/16-kb-intelligence-fase-5-contrato.md",
+    "historico/kb-intelligence/17-kb-intelligence-fase-6-contrato.md",
+    "historico/kb-intelligence/18-kb-intelligence-fase-6-roteiro-investigacao-funcional.md",
+    "historico/kb-intelligence/19-kb-intelligence-fase-6-exemplos-investigacao-funcional.md",
     "historico/kb-intelligence/20-kb-intelligence-fase-6-piloto-investigacao-funcional.md",
+    "historico/kb-intelligence/21-kb-intelligence-fase-6-checklist-operacional-agente.md",
+    "historico/kb-intelligence/22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
+    "historico/kb-intelligence/23-kb-intelligence-fase-6-exemplos-functional-trace-basic.md",
+    "historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md",
+    "historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md",
+    "historico/kb-intelligence/26-kb-intelligence-fase-6-verificacao-pos-filtro.md",
+    "historico/kb-intelligence/27-kb-intelligence-fase-6-primeira-resposta-funcional.md",
+    "historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md",
+    "historico/kb-intelligence/29-kb-intelligence-estudo-update-incremental.md",
     "historico/kb-intelligence/2026-04-kb-intelligence-fase-1-validacao-kbexemplo.md",
     "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-dataprovider-validacao-kbexemplo.md",
     "historico/kb-intelligence/2026-04-kb-intelligence-fase-2-encerramento.md",
@@ -100,19 +107,19 @@ REMOTE_XPZ_MARKDOWN_PATHS = [
     "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-8.md",
     "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-incremento-9.md",
     "historico/kb-intelligence/2026-04-kb-intelligence-fase-5-triagem-pos-inc18.md",
-    "historico/kb-intelligence/24-kb-intelligence-fase-6-status-operacional.md",
-    "historico/kb-intelligence/25-kb-intelligence-fase-6-estabilizacao-curta.md",
-    "historico/kb-intelligence/28-kb-intelligence-fase-6-encerramento.md",
     "historico/kb-intelligence/PROMPT-retomada-kb-intelligence-fase-6.md",
     "historico/sugestoes-externas/2026-04-plano-genexus-kb-intelligence-v1-sugestao-externa.md",
+    "kb-intelligence-guia-metodologico-agente.md",
     "scripts/README-kb-intelligence.md",
     "xpz-builder/SKILL.md",
     "xpz-daemon/SKILL.md",
     "xpz-doc-builder/SKILL.md",
     "xpz-index-triage/SKILL.md",
     "xpz-kb-parallel-setup/SKILL.md",
+    "xpz-msbuild-build/SKILL.md",
     "xpz-msbuild-import-export/SKILL.md",
     "xpz-reader/SKILL.md",
+    "xpz-skills-setup/SKILL.md",
     "xpz-sync/SKILL.md",
 ]
 
@@ -274,6 +281,9 @@ class GenericAuthoringProfilesTests(unittest.TestCase):
             "Test-*KbSourceSanity.ps1",
             "Test-*KbPackageCollision.ps1",
             "RPT_INTERNAL_NAME",
+            "Invoke-*KbBuildAll",
+            "Test-*RuntimeFreshness",
+            "Test-*KbConsistency",
             "validacao externa real no GeneXus",
         ]:
             with self.subTest(required_phrase=required_phrase):
@@ -288,6 +298,7 @@ class GenericAuthoringProfilesTests(unittest.TestCase):
             "genexus-xpz-index-triage",
             "genexus-xpz-doc-builder",
             "genexus-xpz-msbuild-import-export",
+            "genexus-xpz-msbuild-build",
             "genexus-xpz-daemon",
         ]
         for skill_id in promoted_skills:
@@ -296,7 +307,7 @@ class GenericAuthoringProfilesTests(unittest.TestCase):
                 self.assertEqual(front_matter["maturidade"], "audited")
                 self.assertIn("../../documentation/guides/xpz-end-to-end-operational-playbook.md", front_matter["fontes_principais"])
 
-        for external_skill in ["genexus-xpz-msbuild-import-export", "genexus-xpz-daemon"]:
+        for external_skill in ["genexus-xpz-msbuild-import-export", "genexus-xpz-msbuild-build", "genexus-xpz-daemon"]:
             with self.subTest(external_skill=external_skill):
                 _, body = parse_front_matter_file(SKILLS_ROOT / external_skill / "SKILL.md")
                 self.assertIn("xpz_external_automation.py", body)
@@ -314,11 +325,13 @@ class GenericAuthoringProfilesTests(unittest.TestCase):
             "genexus-xpz-kb-parallel-setup",
             "genexus-xpz-index-triage",
             "genexus-xpz-msbuild-import-export",
+            "genexus-xpz-msbuild-build",
             "genexus-xpz-daemon",
         ]
         expected_seed_skills = []
         expected_external_execution_skills = [
             "genexus-xpz-msbuild-import-export",
+            "genexus-xpz-msbuild-build",
             "genexus-xpz-daemon",
         ]
 
@@ -533,6 +546,7 @@ class GenericDocumentationStructureTests(unittest.TestCase):
             "genexus-xpz-doc-builder": "../genexus-xpz-sync/SKILL.md",
             "genexus-xpz-index-triage": "../genexus-xpz-kb-parallel-setup/SKILL.md",
             "genexus-xpz-msbuild-import-export": "../genexus-validation-and-gxtest/SKILL.md",
+            "genexus-xpz-msbuild-build": "../genexus-xpz-msbuild-import-export/SKILL.md",
             "genexus-xpz-daemon": "../genexus-xpz-sync/SKILL.md",
         }
 
@@ -540,7 +554,7 @@ class GenericDocumentationStructureTests(unittest.TestCase):
             with self.subTest(skill_id=skill_id):
                 front_matter, body = parse_front_matter_file(SKILLS_ROOT / skill_id / "SKILL.md")
                 self.assertIn(expected_related_path, front_matter_list(front_matter, "relacionados"))
-                if skill_id in {"genexus-xpz-msbuild-import-export", "genexus-xpz-daemon"}:
+                if skill_id in {"genexus-xpz-msbuild-import-export", "genexus-xpz-msbuild-build", "genexus-xpz-daemon"}:
                     self.assertEqual(front_matter_scalar(front_matter, "maturidade"), "audited")
                     self.assertIn("xpz_external_automation.py", body)
 

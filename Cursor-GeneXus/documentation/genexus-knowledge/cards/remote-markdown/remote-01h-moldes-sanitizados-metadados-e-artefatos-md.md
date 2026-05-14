@@ -12,28 +12,21 @@ skills:
 source_paths:
   - 01h-moldes-sanitizados-metadados-e-artefatos.md
 ---
+
 # Remote Markdown: 01h Moldes Sanitizados Metadados E Artefatos
 
-## Remote source
-
-`01h-moldes-sanitizados-metadados-e-artefatos.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `01h-moldes-sanitizados-metadados-e-artefatos.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-sanitized-templates`.
+Curated traceability card for remote Markdown `01h-moldes-sanitizados-metadados-e-artefatos.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-sanitized-templates`.
-- Recommended skills: genexus-xpz-builder
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- escolher template por familia
+- validar placeholders antes de empacotar
 
 ## Guardrails
 
 - templates nao sao XPZ prontos
 - substituir placeholders com referencia real
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `01h-moldes-sanitizados-metadados-e-artefatos.md`

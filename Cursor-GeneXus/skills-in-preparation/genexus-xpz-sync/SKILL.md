@@ -56,6 +56,8 @@ Orientar a sincronizacao entre XPZ exportado pelo GeneXus IDE e uma copia XML op
 5. Acione documentacao ou indice apenas depois de materializar o XML esperado.
 6. Quando o sync alimentar KB Intelligence, atualize metadata explicita antes do rebuild.
 7. Reconstrua o indice local com `genexus_kb_intelligence.py build` e consulte `index-metadata`.
+8. Se o sync vier de fluxo MSBuild pos-import, mantenha logs externos como evidencia separada do indice Python local.
+9. Se runtime freshness for solicitado, entregue a frente para `genexus-xpz-msbuild-build` como diagnostico externo controlado.
 
 ## KB Intelligence handoff
 
@@ -76,6 +78,7 @@ Se `last_xpz_materialization_run_at` nao puder ser declarado de forma explicita,
 - Nao versionar XML real de KB externa.
 - Nao inferir metadata de sync por timestamp de arquivo.
 - Nao declarar indice fresco antes de `index-metadata` confirmar build recente.
+- Nao transformar log de MSBuild, watcher ou build externo em metadata de materializacao sem registro explicito.
 
 ## Outputs
 
@@ -89,3 +92,4 @@ Se `last_xpz_materialization_run_at` nao puder ser declarado de forma explicita,
 - Para preparar a pasta paralela e gate, use `genexus-xpz-kb-parallel-setup`.
 - Para gerar documentacao derivada apos sync, use `genexus-xpz-doc-builder`.
 - Para automacao recorrente, use `genexus-xpz-daemon`.
+- Para build/specify/generate pos-import ou runtime freshness, use `genexus-xpz-msbuild-build`.

@@ -46,6 +46,8 @@ A Fase 2 adiciona cobertura explicita para os Markdown remotos em `documentation
 
 Depois da curadoria inicial, o commit remoto `1701a40b91a372613d7035a46dd095a9735f8a94` foi assimilado sem alterar a contagem de 82 Markdown. A analise incremental fica em `documentation/analyses/2026-04-29-gxbrasil-xpz-skills-incremental-update.md` e adiciona SourceSanity, colisao deterministica de pacote, revisao por blocos, gate de `Procedure` de relatorio, metadata wrapper, setup audit, drift de metadados e ordem de importacao WorkWithPlus.
 
+Rodada posterior: o snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b` elevou a cobertura para 88 Markdown, moveu contratos KB Intelligence para `historico/kb-intelligence/...` e adicionou WorkWithWeb CDATA, UCW `gxControlType`, metodologia KB Intelligence, `xpz-msbuild-build`, `xpz-skills-setup`, runtime freshness, KB consistency, transaction coherence, import envelope e wrapper inventory. A cobertura atual fica no manifesto da Knowledge Layer e no capitulo `04-remote-markdown-coverage.md`.
+
 ## Limites
 
 Esta analise nao certifica comportamento runtime, importacao GeneXus ou build. Ela apenas registra a transformacao do material remoto em contratos locais reutilizaveis.

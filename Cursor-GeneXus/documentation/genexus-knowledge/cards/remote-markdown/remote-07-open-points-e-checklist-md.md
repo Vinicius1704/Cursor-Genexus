@@ -7,33 +7,42 @@ topics:
   - xpz
   - xml
   - header
+  - history
+  - traceability
+  - curation
+  - source
+  - validation
 skills:
   - genexus-xpz-reader
+  - genexus-xpz-doc-builder
+  - genexus-xpz-builder
+  - genexus-validation-and-gxtest
 source_paths:
   - 07-open-points-e-checklist.md
 ---
+
 # Remote Markdown: 07 Open Points E Checklist
 
-## Remote source
-
-`07-open-points-e-checklist.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `07-open-points-e-checklist.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-header-structure`.
+Curated traceability card for remote Markdown `07-open-points-e-checklist.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-header-structure`.
-- Recommended skills: genexus-xpz-reader
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- identificar blocos estruturais
+- separar evidencia confirmada de inferencia
+- usar historico como aprendizado
+- apontar mapa de cobertura
+- separar parse XML de Source sanity
+- rodar gate consultivo quando houver XML local
 
 ## Guardrails
 
 - nao inventar GUIDs
 - nao afirmar importacao sem evidencia externa
+- historico remoto nao vira memoria fixa
+- registrar commit de origem
+- XML bem-formado nao prova importacao
+- sourceSanityStatus=fail bloqueia empacotamento
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `07-open-points-e-checklist.md`

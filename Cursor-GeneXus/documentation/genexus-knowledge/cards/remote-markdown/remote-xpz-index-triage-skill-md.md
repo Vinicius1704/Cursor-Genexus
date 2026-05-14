@@ -7,34 +7,33 @@ topics:
   - kb-intelligence
   - index
   - triage
+  - methodology
+  - evidence
 skills:
   - genexus-xpz-index-triage
   - genexus-xpz-kb-parallel-setup
 source_paths:
   - xpz-index-triage/SKILL.md
 ---
-# Remote Markdown: Skill
 
-## Remote source
+# Remote Markdown: Xpz Index Triage Skill
 
-`xpz-index-triage/SKILL.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `xpz-index-triage/SKILL.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-kb-intelligence-index`.
+Curated traceability card for remote Markdown `xpz-index-triage/SKILL.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-kb-intelligence-index`.
-- Recommended skills: genexus-xpz-index-triage, genexus-xpz-kb-parallel-setup
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- gerar indice com utilities/genexus_kb_intelligence.py build
+- consultar index-metadata antes de triagem ampla
+- consultar indice para priorizar objetos
+- abrir XML oficial para concluir semantica
 
 ## Guardrails
 
 - ausencia no indice nao prova inexistencia
 - nao consultar SQLite fora de gate
+- indice orienta leitura mas XML oficial fecha semantica
+- nao misturar evidencia direta com inferencia
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `xpz-index-triage/SKILL.md`

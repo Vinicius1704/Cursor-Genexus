@@ -7,33 +7,34 @@ topics:
   - agent
   - preflight
   - xpz
+  - history
+  - traceability
+  - curation
 skills:
   - genexus-xpz-workflow
+  - genexus-xpz-doc-builder
 source_paths:
   - AGENTS.md
 ---
-# Remote Markdown: Agents
 
-## Remote source
+# Remote Markdown: AGENTS
 
-`AGENTS.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `AGENTS.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-agent-preflight`.
+Curated traceability card for remote Markdown `AGENTS.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-agent-preflight`.
-- Recommended skills: genexus-xpz-workflow
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- rodar preflight
+- seguir skills recomendadas
+- usar historico como aprendizado
+- apontar mapa de cobertura
 
 ## Guardrails
 
 - consultar Knowledge Layer antes de agir
 - documentar riscos e validacoes
+- historico remoto nao vira memoria fixa
+- registrar commit de origem
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `AGENTS.md`

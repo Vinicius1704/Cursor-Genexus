@@ -2,13 +2,13 @@
 
 Esta camada transforma a curadoria dos Markdown do `GeneXus-XPZ-Skills` em conhecimento local, rastreavel e acionavel por agentes. Ela fica separada do corpus oficial para nao misturar documentacao oficial com pratica curada de XPZ.
 
-Snapshot curatorial atual: `1701a40b91a372613d7035a46dd095a9735f8a94`. A atualizacao incremental deste snapshot manteve a cobertura dos 82 Markdown e adicionou cards para SourceSanity, colisao deterministica de pacote, revisao por blocos, `Procedure` de relatorio, metadata wrapper, setup audit, drift de metadados e importacao WorkWithPlus faseada.
+Snapshot curatorial atual: `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`, com `previous_commit = 1701a40b91a372613d7035a46dd095a9735f8a94`. A cobertura local acompanha 88 Markdown remotos e adiciona cards para WorkWithWeb CDATA, UCW `gxControlType`, metodologia KB Intelligence, build/specify/generate pos-import, runtime freshness, KB consistency, transaction coherence, wrapper inventory e setup global de skills.
 
 ## Objetivo
 
 - orientar agentes antes de tarefas GeneXus/XPZ
 - reduzir leitura manual de arquivos longos
-- preservar rastreabilidade dos 82 Markdown remotos
+- preservar rastreabilidade dos 88 Markdown remotos
 - expor guardrails, skills e riscos em formato consultavel
 - manter o workspace livre de inventario real de KB ou XPZ de terceiros
 
@@ -39,6 +39,12 @@ Os cards incrementais de maior risco sao:
 - `xpz-functional-block-review`: obriga declarar bloco primario e limitar blocos adjacentes.
 - `xpz-metadata-drift-gate`: bloqueia triagem ampla quando metadados e indice divergem.
 - `xpz-wwp-import-order`: orienta importacao WorkWithPlus em fases controladas.
+- `xpz-workwithweb-cdata-anchor`: ancora edicoes WorkWithForWeb por hierarquia CDATA real.
+- `xpz-ucw-gxcontroltype-reference`: orienta leitura de UCW/FileUpload por `gxControlType`.
+- `xpz-kb-intelligence-methodology`: separa evidencia direta, leitura XML, inferencia e hipotese.
+- `xpz-msbuild-build`: planeja build/specify/generate pos-import como handoff externo.
+- `xpz-runtime-freshness-gate`: diagnostica frescor de runtime sem inferir por timestamp solto.
+- `xpz-kb-consistency-check`: trata CheckKnowledgeBase/Fix como gate externo controlado.
 
 `remote_markdown` representa uma ficha curta de rastreabilidade para um arquivo `.md` remoto. Ela aponta para o card conceitual relacionado e evita copiar o documento bruto.
 
@@ -63,6 +69,8 @@ A resposta indica:
 
 O card `xpz-kb-intelligence-index` aponta para o motor real `utilities/genexus_kb_intelligence.py`. Ele cobre build, query e validacao de um SQLite derivado de pasta XML paralela, `.xpz` ou `.xml` exportado.
 
+O card `xpz-kb-intelligence-methodology` reforca a regra de leitura: o indice orienta a ordem da investigacao, mas o XML oficial fecha a semantica. Ausencia no indice nao prova inexistencia.
+
 A fonte detalhada para esse fluxo e [../guides/kb-intelligence-local-playbook.md](../guides/kb-intelligence-local-playbook.md). Use o guia quando a tarefa envolver:
 
 - `index-metadata`
@@ -79,4 +87,4 @@ Os cards continuam pequenos de proposito. Eles lembram o agente do gate, dos ris
 
 ## Limites
 
-O preflight orienta o agente, mas nao substitui validacao real de XPZ, importacao, especificacao ou build no GeneXus. Qualquer resultado derivado de KB ou XPZ externo continua efemero e deve ficar em `artifacts/temporary`, salvo quando virar regra generica sanitizada.
+O preflight orienta o agente, mas nao substitui validacao real de XPZ, importacao, especificacao, reorg, build ou runtime no GeneXus. Qualquer resultado derivado de KB ou XPZ externo continua efemero e deve ficar em `artifacts/temporary`, salvo quando virar regra generica sanitizada.

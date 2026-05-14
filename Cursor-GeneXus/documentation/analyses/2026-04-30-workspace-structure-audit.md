@@ -12,12 +12,12 @@ O workspace esta padronizado e organizado para uso recorrente por humanos e agen
 
 Resumo atual:
 
-- `18` skills em `skills-in-preparation/`
+- `19` skills em `skills-in-preparation/`
 - `60` documentos do portal GeneXus
-- `105` cards na GeneXus Knowledge Layer
-- `82` fichas remotas curadas do snapshot XPZ
-- `15` templates PowerShell XPZ sanitizados
-- `9` skills XPZ com maturidade `audited`
+- `121` cards na GeneXus Knowledge Layer
+- `88` fichas remotas curadas do snapshot XPZ
+- `24` templates PowerShell XPZ sanitizados
+- `10` skills XPZ com maturidade `audited`
 - `9` skills nao XPZ ou complementares com maturidade `operational`
 - `0` skills em `seed`
 
@@ -58,9 +58,10 @@ A trilha XPZ agora esta em estado auditado local:
 - `genexus-xpz-kb-parallel-setup`
 - `genexus-xpz-index-triage`
 - `genexus-xpz-msbuild-import-export`
+- `genexus-xpz-msbuild-build`
 - `genexus-xpz-daemon`
 
-A auditoria XPZ confirma playbook, templates sanitizados, planos externos, maturidade declarada e consumo pelo catalogo. Ela nao substitui importacao, especificacao, build, runtime, MSBuild real ou registro real de Task Scheduler.
+A auditoria XPZ confirma playbook, templates sanitizados, planos externos, maturidade declarada e consumo pelo catalogo. Ela nao substitui importacao, especificacao, reorg, build, runtime, MSBuild real, watcher real ou registro real de Task Scheduler.
 
 ## Observacao sobre artifacts
 

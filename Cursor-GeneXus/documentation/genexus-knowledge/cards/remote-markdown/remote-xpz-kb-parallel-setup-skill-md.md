@@ -7,33 +7,39 @@ topics:
   - xpz
   - gate
   - parallel-folder
+  - kb-intelligence
+  - metadata
+  - wrapper
+  - inventory
 skills:
   - genexus-xpz-kb-parallel-setup
+  - genexus-xpz-index-triage
 source_paths:
   - xpz-kb-parallel-setup/SKILL.md
 ---
-# Remote Markdown: Skill
 
-## Remote source
+# Remote Markdown: Xpz Kb Parallel Setup Skill
 
-`xpz-kb-parallel-setup/SKILL.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `xpz-kb-parallel-setup/SKILL.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-parallel-folder-gate`.
+Curated traceability card for remote Markdown `xpz-kb-parallel-setup/SKILL.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-parallel-folder-gate`.
-- Recommended skills: genexus-xpz-kb-parallel-setup
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- validar estrutura minima
+- liberar ou bloquear proximas acoes
+- comparar metadados efetivos
+- bloquear triagem ampla se indice estiver defasado
+- listar wrappers esperados e presentes
+- classificar ausente, orfao ou quebrado
 
 ## Guardrails
 
 - nao usar pasta real da KB
 - bloquear indice se gate falhar
+- nao inferir frescor por data de arquivo
+- drift documental local tambem e pendencia de setup
+- inventario e diagnostico e nao corrige wrappers sozinho
+- nao deletar nem copiar wrappers sem aprovacao
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `xpz-kb-parallel-setup/SKILL.md`

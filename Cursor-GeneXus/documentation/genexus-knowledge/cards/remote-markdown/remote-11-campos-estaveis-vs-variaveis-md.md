@@ -13,28 +13,21 @@ skills:
 source_paths:
   - 11-campos-estaveis-vs-variaveis.md
 ---
+
 # Remote Markdown: 11 Campos Estaveis Vs Variaveis
 
-## Remote source
-
-`11-campos-estaveis-vs-variaveis.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `11-campos-estaveis-vs-variaveis.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-stable-variable-fields`.
+Curated traceability card for remote Markdown `11-campos-estaveis-vs-variaveis.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-stable-variable-fields`.
-- Recommended skills: genexus-xpz-reader, genexus-xpz-doc-builder
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- classificar campos antes de documentar
+- remover identificadores sensiveis
 
 ## Guardrails
 
 - nao versionar paths privados
 - nao promover metadata volatil a template
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `11-campos-estaveis-vs-variaveis.md`

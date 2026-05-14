@@ -28,6 +28,8 @@ O motor local fica entre a materializacao XPZ/XML e a leitura humana:
 
 O indice reduz custo de busca e prepara evidencias. Ele nao prova importacao, especificacao, build, navegacao, permissoes, runtime, nem ausencia absoluta de objeto ou uso.
 
+Metodologia funcional atual: o indice orienta a ordem de leitura; o XML oficial fecha a semantica. Uma resposta funcional deve deixar claro quando esta usando somente relacao tecnica indexada e quando abriu o XML oficial para confirmar regra, evento, layout ou contexto de negocio.
+
 ## Entradas aceitas
 
 `genexus_kb_intelligence.py build` aceita tres formatos:
@@ -220,11 +222,15 @@ Quando usar `functional-trace-basic`, a resposta final do agente deve separar:
 
 Nao misture hipotese com evidencia. Nao trate relacao tecnica direta como prova funcional completa.
 
+Se o XML oficial ainda nao foi lido, declare isso como limite. Se o indice nao encontrou um objeto ou relacao, diga apenas que a evidencia nao esta no indice consultado; ausencia no indice nao prova inexistencia.
+
 ## Escopo atual de extracao
 
 O motor local indexa inventario de objetos e relacoes diretas observadas em `Source` efetivo para tipos suportados. O escopo implementado cobre chamadas diretas e chamadas por `.Call()` para `Procedure`, links por `.Link()` para `WebPanel` e chamadas diretas para `DataProvider`, quando os destinos existem no inventario local.
 
 Esse escopo e deliberadamente conservador. Expansoes para `WorkWithForWeb`, `Transaction`, `Table`, `SDT`, `Domain`, `Business Component` e relacoes semanticas mais profundas devem entrar por testes sinteticos e contrato documentado antes de uso operacional.
+
+Enquanto essas expansoes nao virarem contrato automatizado, use cards da Knowledge Layer para orientar leitura manual: WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e runtime freshness sao gates de leitura e handoff, nao tabelas novas do SQLite por si so.
 
 ## Validacao com casos sinteticos
 
@@ -306,6 +312,8 @@ Os templates PowerShell em `templates/powershell/xpz-platform/` sao exemplos rev
 - `Update-KbFromXpz.example.ps1` mostra o fluxo XPZ para pasta paralela e rebuild do indice.
 - `Invoke-GeneXusXpzExport.example.ps1` e `Invoke-GeneXusXpzImport.example.ps1` mostram preview seguro de MSBuild.
 - `Test-GeneXusMsBuildSetup.example.ps1` mostra sondagem de caminhos.
+- `Invoke-GeneXusKbBuildAll.example.ps1`, `Invoke-GeneXusKbSpecifyGenerate.example.ps1` e `Watch-GeneXusMsBuildLog.example.ps1` mostram handoff externo para build pos-import.
+- `Test-GeneXusRuntimeFreshness.example.ps1`, `Test-GeneXusKbConsistency.example.ps1` e `Test-GeneXusTransactionCoherence.example.ps1` mostram diagnosticos seguros antes de conclusoes funcionais.
 
 Qualquer promocao desses templates para script operacional exige revisao propria, aprovacao explicita, logs JSON, backup externo para import real e validacao em GeneXus.
 

@@ -7,33 +7,32 @@ topics:
   - xpz
   - templates
   - sanitization
+  - packaging
+  - import-file
 skills:
   - genexus-xpz-builder
 source_paths:
   - 01e-moldes-sanitizados-core.md
 ---
+
 # Remote Markdown: 01e Moldes Sanitizados Core
 
-## Remote source
-
-`01e-moldes-sanitizados-core.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `01e-moldes-sanitizados-core.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-sanitized-templates`.
+Curated traceability card for remote Markdown `01e-moldes-sanitizados-core.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-sanitized-templates`.
-- Recommended skills: genexus-xpz-builder
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- escolher template por familia
+- validar placeholders antes de empacotar
+- verificar prefixo e nn antes de escrever
+- abortar em colisao
 
 ## Guardrails
 
 - templates nao sao XPZ prontos
 - substituir placeholders com referencia real
+- nao sobrescrever rodada existente
+- nao autoincrementar em silencio
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `01e-moldes-sanitizados-core.md`

@@ -11,6 +11,7 @@ fontes_principais:
 confianca_maxima: sinal fraco
 relacionados:
   - ../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md
+  - ../../../skills-in-preparation/genexus-xpz-msbuild-build/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md
   - ../../../templates/README.md
   - ../../guides/kb-intelligence-local-playbook.md
@@ -32,6 +33,12 @@ Antes de import/export real, o agente deve executar apenas probe de ambiente: lo
 
 Use `utilities/xpz_external_automation.py msbuild-plan` para gerar o plano JSON. O plano deve declarar `will_execute: false`, `approval`, caminhos explicitos e log esperado. Os templates locais cobrem o desenho de probe, export e import sem executar acao real. Ao adaptar fora do repositorio, mantenha parametros explicitos, working directory fora de `Program Files (x86)`, logs JSON e uma etapa de bloqueio antes de qualquer importacao real.
 
+## Build pos-import
+
+Build/specify/generate pos-import pertence a `genexus-xpz-msbuild-build`. O workspace so registra plano e handoff: `Invoke-GeneXusKbBuildAll.example.ps1`, `Invoke-GeneXusKbSpecifyGenerate.example.ps1` e `Watch-GeneXusMsBuildLog.example.ps1` retornam preview, parametros e `will_execute: false`.
+
+O gate de reorg e explicito. Se qualquer etapa indicar reorg, Fix ou correcao de consistencia, a execucao real fica bloqueada ate haver aprovacao humana e backup externo. `Test-GeneXusKbConsistency.example.ps1` e `Test-GeneXusRuntimeFreshness.example.ps1` sao diagnosticos: eles nao provam build funcional, navegacao nem runtime.
+
 ## Daemon
 
 Daemon ou Task Scheduler so deve observar pasta operacional declarada, preferencialmente pasta paralela. Use `utilities/xpz_external_automation.py daemon-plan` para gerar o plano JSON com `will_register_task: false`, `approval`, intervalo, script e log. O fluxo manual precisa passar primeiro; automacao vem depois, com comandos de status, stop e rollback documentados.
@@ -47,6 +54,7 @@ O contrato do indice fica em [kb-intelligence-local-playbook](../../guides/kb-in
 ## Uso local
 
 - use `genexus-xpz-msbuild-import-export` para probe e plano controlado
+- use `genexus-xpz-msbuild-build` para specify/generate/build pos-import, runtime freshness e KB consistency
 - use `genexus-xpz-daemon` para rotina supervisionada
 - use `xpz_external_automation.py` para gerar plano auditavel antes de qualquer handoff externo
 - use `genexus-xpz-sync` antes de automatizar sync recorrente

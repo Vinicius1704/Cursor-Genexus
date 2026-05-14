@@ -13,28 +13,21 @@ skills:
 source_paths:
   - 12-diffs-estruturais-por-tipo.md
 ---
+
 # Remote Markdown: 12 Diffs Estruturais Por Tipo
 
-## Remote source
-
-`12-diffs-estruturais-por-tipo.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `12-diffs-estruturais-por-tipo.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-structural-diffs`.
+Curated traceability card for remote Markdown `12-diffs-estruturais-por-tipo.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-structural-diffs`.
-- Recommended skills: genexus-xpz-reader, genexus-validation-and-gxtest
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- comparar objetos e Parts
+- listar riscos remanescentes
 
 ## Guardrails
 
 - diff estrutural nao prova build
 - registrar limite de confianca
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `12-diffs-estruturais-por-tipo.md`

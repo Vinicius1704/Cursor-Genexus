@@ -81,11 +81,13 @@ XPZ_AUDITED_SKILL_IDS = [
     "genexus-xpz-kb-parallel-setup",
     "genexus-xpz-index-triage",
     "genexus-xpz-msbuild-import-export",
+    "genexus-xpz-msbuild-build",
     "genexus-xpz-daemon",
 ]
 XPZ_SEED_SKILL_IDS: list[str] = []
 XPZ_EXTERNAL_EXECUTION_SKILL_IDS = [
     "genexus-xpz-msbuild-import-export",
+    "genexus-xpz-msbuild-build",
     "genexus-xpz-daemon",
 ]
 XPZ_EXTERNAL_AUTOMATION_UTILITY = WORKSPACE_ROOT / "utilities" / "xpz_external_automation.py"
@@ -97,6 +99,9 @@ XPZ_AUDIT_PLAYBOOK_PHRASES = [
     "index-metadata",
     "Test-*KbSourceSanity.ps1",
     "Test-*KbPackageCollision.ps1",
+    "Invoke-*KbBuildAll",
+    "Test-*RuntimeFreshness",
+    "Test-*KbConsistency",
     "RPT_INTERNAL_NAME",
     "validacao externa real no GeneXus",
 ]
@@ -113,6 +118,15 @@ XPZ_AUDIT_TEMPLATE_FILES = [
     "Test-XpzKbMetadataWrapper.example.ps1",
     "Test-XpzPackageCollision.example.ps1",
     "Test-XpzSetupAudit.example.ps1",
+    "Invoke-GeneXusKbBuildAll.example.ps1",
+    "Invoke-GeneXusKbSpecifyGenerate.example.ps1",
+    "Watch-GeneXusMsBuildLog.example.ps1",
+    "Test-GeneXusKbConsistency.example.ps1",
+    "Test-GeneXusRuntimeFreshness.example.ps1",
+    "Test-GeneXusTransactionCoherence.example.ps1",
+    "Build-GeneXusImportFileEnvelope.example.ps1",
+    "Test-GeneXusImportFileEnvelope.example.ps1",
+    "Test-XpzWrapperInventory.example.ps1",
 ]
 PORTAL_VOLUME_STACKS = {
     "v08-k2btools-track": "k2b",

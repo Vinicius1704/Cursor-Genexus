@@ -13,28 +13,21 @@ skills:
 source_paths:
   - 10-matriz-part-types-por-tipo.md
 ---
+
 # Remote Markdown: 10 Matriz Part Types Por Tipo
 
-## Remote source
-
-`10-matriz-part-types-por-tipo.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `10-matriz-part-types-por-tipo.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-part-types-dependencies`.
+Curated traceability card for remote Markdown `10-matriz-part-types-por-tipo.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-part-types-dependencies`.
-- Recommended skills: genexus-xpz-reader, genexus-xpz-builder
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- mapear Part por tipo de objeto
+- validar Dependencies antes de autoria
 
 ## Guardrails
 
 - nao fixar GUID como verdade global
 - extrair tipos de referencia compativel
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `10-matriz-part-types-por-tipo.md`

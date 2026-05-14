@@ -18,7 +18,7 @@ WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
 REPORTS_ROOT = ROOT / "artifacts" / "reports"
 MANIFEST_PATH = ROOT / "documentation" / "references" / "genexus-knowledge-manifest.json"
 KNOWLEDGE_ROOT = ROOT / "documentation" / "genexus-knowledge"
-CURRENT_REMOTE_COMMIT = "1701a40b91a372613d7035a46dd095a9735f8a94"
+CURRENT_REMOTE_COMMIT = "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b"
 
 
 @contextmanager
@@ -77,6 +77,11 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
             "xpz-metadata-wrapper-contract",
             "xpz-kb-setup-audit-gate",
             "xpz-report-procedure-packaging-gate",
+            "xpz-workwithweb-cdata-anchor",
+            "xpz-ucw-gxcontroltype-reference",
+            "xpz-kb-intelligence-methodology",
+            "xpz-msbuild-build",
+            "xpz-skills-setup",
         ]:
             with self.subTest(card_id=card_id):
                 self.assertIn(card_id, cards)
@@ -86,6 +91,11 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("Test-XpzSetupAudit.ps1", cards["xpz-kb-setup-audit-gate"]["query_terms"])
         self.assertIn("RPT_INTERNAL_NAME", cards["xpz-report-procedure-packaging-gate"]["query_terms"])
         self.assertIn("Test-XpzPackageCollision.ps1", cards["xpz-package-round-collision"]["query_terms"])
+        self.assertIn("WorkWithForWeb", cards["xpz-workwithweb-cdata-anchor"]["query_terms"])
+        self.assertIn("gxControlType", cards["xpz-ucw-gxcontroltype-reference"]["query_terms"])
+        self.assertIn("functional-trace-basic", cards["xpz-kb-intelligence-methodology"]["query_terms"])
+        self.assertIn("Invoke-GeneXusKbBuildAll.ps1", cards["xpz-msbuild-build"]["query_terms"])
+        self.assertIn("xpz-skills-setup", cards["xpz-skills-setup"]["query_terms"])
 
     def test_manifest_rejects_duplicate_card_ids(self) -> None:
         from utilities.genexus_knowledge import validate_knowledge_manifest
@@ -347,6 +357,75 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("externo", " ".join(payload["risks"]).lower())
         self.assertIn("controlled_external", payload["confidence"])
 
+    def test_preflight_for_msbuild_build_requires_reorg_and_runtime_cards(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "validar build pos-import com BuildAll, watcher, reorg e runtime freshness",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "msbuild_build")
+        self.assertIn("genexus-xpz-msbuild-build", payload["recommended_skills"])
+        self.assertIn("xpz-msbuild-build", payload["required_cards"])
+        self.assertIn("xpz-runtime-freshness-gate", payload["required_cards"])
+        self.assertTrue(any("reorg" in guardrail.lower() for guardrail in payload["guardrails"]))
+
+    def test_preflight_for_workwithweb_cdata_and_ucw_includes_surgical_cards(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "editar WorkWithForWeb CDATA e adicionar FileUpload UCW gxControlType em WebPanel",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "xpz_builder")
+        self.assertIn("xpz-workwithweb-cdata-anchor", payload["required_cards"])
+        self.assertIn("xpz-ucw-gxcontroltype-reference", payload["required_cards"])
+        self.assertTrue(any("CDATA" in guardrail for guardrail in payload["guardrails"]))
+
+    def test_preflight_for_xpz_skills_setup_uses_setup_card_without_installing_tools(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "auditar xpz-skills-setup apos git pull nas skills globais Codex",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["intent_profile"], "xpz_skills_setup")
+        self.assertIn("xpz-skills-setup", payload["required_cards"])
+        self.assertTrue(any("nao instalar ferramentas" in guardrail.lower() for guardrail in payload["guardrails"]))
+
     def test_preflight_for_kb_intelligence_includes_metadata_drift_gate(self) -> None:
         result = subprocess.run(
             [
@@ -409,6 +488,15 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
             "Test-KbMetadataWrapper.example.ps1",
             "Test-KbPackageCollision.example.ps1",
             "Test-KbSetupAudit.example.ps1",
+            "Invoke-GeneXusKbBuildAll.example.ps1",
+            "Invoke-GeneXusKbSpecifyGenerate.example.ps1",
+            "Test-GeneXusKbConsistency.example.ps1",
+            "Test-GeneXusRuntimeFreshness.example.ps1",
+            "Test-GeneXusTransactionCoherence.example.ps1",
+            "Build-GeneXusImportFileEnvelope.example.ps1",
+            "Test-GeneXusImportFileEnvelope.example.ps1",
+            "Test-XpzWrapperInventory.example.ps1",
+            "Watch-GeneXusMsBuildLog.example.ps1",
         ]:
             with self.subTest(template_name=template_name):
                 template_path = template_root / template_name

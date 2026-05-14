@@ -7,35 +7,33 @@ topics:
   - xpz
   - msbuild
   - headless
+  - build
 skills:
   - genexus-xpz-msbuild-import-export
   - genexus-validation-and-gxtest
+  - genexus-xpz-msbuild-build
 source_paths:
   - 10-base-operacional-msbuild-headless.md
 ---
+
 # Remote Markdown: 10 Base Operacional Msbuild Headless
 
-## Remote source
-
-`10-base-operacional-msbuild-headless.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `10-base-operacional-msbuild-headless.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-msbuild-headless`.
+Curated traceability card for remote Markdown `10-base-operacional-msbuild-headless.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-msbuild-headless`.
-- Recommended skills: genexus-xpz-msbuild-import-export, genexus-validation-and-gxtest
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- sondar ambiente
+- preparar parametros explicitos
+- gerar plano externo com will_execute false
+- separar specify, generate, build e runtime
 
 ## Guardrails
 
 - fluxo experimental e controlado
 - executar probe antes de importacao
-- backup externo obrigatorio para KB real
+- reorg exige aprovacao explicita e nao pode ser efeito colateral
+- exitCode 0 nao prova sucesso funcional
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `10-base-operacional-msbuild-headless.md`

@@ -11,6 +11,8 @@ fontes_principais:
   - ../../genexus-knowledge/cards/concepts/xpz-package-round-collision.md
   - ../../genexus-knowledge/cards/concepts/xpz-functional-block-review.md
   - ../../genexus-knowledge/cards/concepts/xpz-metadata-drift-gate.md
+  - ../../genexus-knowledge/cards/concepts/xpz-runtime-freshness-gate.md
+  - ../../genexus-knowledge/cards/concepts/xpz-transaction-coherence.md
 confianca_maxima: confirmado
 relacionados:
   - 02-conservative-build-and-sync.md
@@ -28,7 +30,7 @@ tags:
 
 # Source Sanity, Pacotes E Drift
 
-Esta pagina registra a atualizacao incremental assimilada do remoto `GeneXus-XPZ-Skills` ate o commit `1701a40b91a372613d7035a46dd095a9735f8a94`. Ela complementa a trilha XPZ com gates operacionais que reduzem falso positivo antes de empacotar, consultar indice, auditar setup ou ampliar escopo de edicao.
+Esta pagina registra a atualizacao incremental assimilada do remoto `GeneXus-XPZ-Skills` ate o commit `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. Ela complementa a trilha XPZ com gates operacionais que reduzem falso positivo antes de empacotar, consultar indice, auditar setup, planejar build pos-import ou ampliar escopo de edicao.
 
 ## Source sanity
 
@@ -66,6 +68,20 @@ Para `Procedure` de relatorio, a camada `Rules` deve conter assinatura e regras,
 
 Ausencia de correspondencia `Source <-> layout` bloqueia o pacote mesmo quando o XML estiver bem-formado.
 
+## WorkWithWeb CDATA e UCW
+
+WorkWithForWeb guarda configuracoes em CDATA com hierarquia propria. O agente deve ancorar edicoes por `selection`, `tab code` ou grid especifico, nunca por regex generica de `<actions>`. O card `xpz-workwithweb-cdata-anchor` existe para lembrar que um XML bem-formado ainda pode estar semanticamente errado se a acao for inserida no nivel incorreto.
+
+Para UCW, o card `xpz-ucw-gxcontroltype-reference` orienta leitura de `gxControlType`. FileUpload exige conferencia de SDT, propriedades como `AttCollection=True` e eventos suportados pelo XML alvo. Nao extrapole de outro controle nem transforme catalogo curado em verdade da KB sem abrir o XML oficial.
+
+## Transaction coherence
+
+Quando `Transaction` for alterada, valide `Structure`, `Rules`, `Events` e sinais de Business Component como conjunto. `Test-*TransactionCoherence.ps1` e template diagnostico; ele nao prova importacao nem build, mas evita pacote com blocos contraditorios. Se a coerencia minima falhar, o pacote fica bloqueado ate revisao manual.
+
+## Import envelope
+
+`Build-*ImportFileEnvelope.ps1` e `Test-*ImportFileEnvelope.ps1` modelam envelope `import_file.xml` em preview. Use-os somente depois de SourceSanity, colisao de pacote e revisao de familia de objeto. Envelope valido e candidato revisavel, nao evidencia de importacao real.
+
 ## Drift de metadados
 
 Quando uma pasta paralela adotar `KbIntelligence`, compare `kb-source-metadata.md`, `index-metadata` e notas locais de `AGENTS.md` ou `README.md`. Se `last_xpz_materialization_run_at` estiver ausente, se o indice estiver sem timestamp valido ou se a documentacao local declarar frescor contraditorio, trate como setup defasado. O gate bloqueado permite diagnostico minimo, nao busca ampla nem geracao.
@@ -96,6 +112,12 @@ Pastas paralelas que adotam `KbIntelligence` podem publicar wrappers locais para
 - `Test-*KbSetupAudit.ps1`: delega a `Test-XpzSetupAudit.ps1` e consolida `sync/materializacao`, `indice/gate`, `metadata wrapper`, `empacotamento local` e `estado_operacional_sugerido`.
 
 O audit agregado nao substitui os gates especificos. Ele serve para handoff curto e diagnostico de setup. Se o wrapper local retornar `(ausente)` para campos que existem em formato documentado no `kb-source-metadata.md`, a correcao preferida e atualizar o wrapper local e rerodar o gate, sem alterar a metadata real.
+
+`Test-*WrapperInventory.ps1` e diagnostico de cobertura de wrappers. Ele lista ausente, orfao ou quebrado, mas nao copia, remove nem corrige automaticamente.
+
+## Runtime freshness e KB consistency
+
+Build pos-import pertence ao handoff externo controlado. `Test-*RuntimeFreshness.ps1` compara evidencias explicitas de artefatos gerados e logs; nao infere frescor por data isolada de arquivo. `Test-*KbConsistency.ps1` planeja CheckKnowledgeBase em modo diagnostico; `Fix` e qualquer reorg exigem aprovacao humana e backup externo.
 
 ## Limite
 

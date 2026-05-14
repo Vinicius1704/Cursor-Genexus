@@ -57,6 +57,8 @@ Papel esperado:
 - delegar indice local para `utilities/genexus_kb_intelligence.py`
 - delegar plano MSBuild/headless ou daemon para `utilities/xpz_external_automation.py`
 - lembrar que PowerShell/MSBuild nao substitui importacao, especificacao, build ou validacao real no GeneXus
+- modelar build/specify/generate pos-import como handoff externo, sempre com `will_execute: false` por padrao
+- manter runtime freshness, KB consistency, transaction coherence, import envelope e wrapper inventory como diagnosticos revisaveis
 
 | Template | Uso esperado |
 |----------|--------------|
@@ -75,6 +77,15 @@ Papel esperado:
 | `Test-XpzSetupAudit.example.ps1` | Motor compartilhado sanitizado para consolidar auditoria de setup |
 | `Test-KbSetupAudit.example.ps1` | Wrapper local sanitizado para auditoria agregada da pasta paralela |
 | `Update-KbFromXpz.example.ps1` | Esbocar sync XPZ -> pasta paralela -> rebuild do indice local |
+| `Invoke-GeneXusKbBuildAll.example.ps1` | Planejar BuildAll pos-import com log, watcher e gate explicito de reorg |
+| `Invoke-GeneXusKbSpecifyGenerate.example.ps1` | Planejar SpecifyAll/GenerateOnly como handoff externo auditado |
+| `Watch-GeneXusMsBuildLog.example.ps1` | Esbocar acompanhamento de log MSBuild sem iniciar GeneXus |
+| `Test-GeneXusKbConsistency.example.ps1` | Planejar CheckKnowledgeBase diagnostico, bloqueando Fix sem aprovacao |
+| `Test-GeneXusRuntimeFreshness.example.ps1` | Diagnosticar frescor de runtime por evidencias explicitas |
+| `Test-GeneXusTransactionCoherence.example.ps1` | Conferir coerencia local de Transaction antes de pacote ou handoff |
+| `Build-GeneXusImportFileEnvelope.example.ps1` | Planejar envelope `import_file.xml` com preview e confirmacao de escrita |
+| `Test-GeneXusImportFileEnvelope.example.ps1` | Validar estrutura do envelope sem importar XPZ |
+| `Test-XpzWrapperInventory.example.ps1` | Inventariar wrappers locais sem copiar, remover ou corrigir automaticamente |
 
 O contrato completo do indice citado por esses exemplos esta em [documentation/guides/kb-intelligence-local-playbook.md](../documentation/guides/kb-intelligence-local-playbook.md).
 
@@ -100,4 +111,6 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 - bloquear `Procedure` de relatorio quando `CDATA`, `Rules`, `Source`, `PrintBlock` ou `RPT_INTERNAL_NAME` ficarem incoerentes
 - tratar templates PowerShell como exemplos revisaveis, nao como automacao pronta
 - reconstruir KB Intelligence pelo motor Python local, nao por adaptacao opaca de script remoto
+- exigir aprovacao explicita para reorg, Fix, importacao, build, watcher real ou qualquer operacao externa
+- nao declarar sucesso funcional a partir de `exitCode 0`; ler logs, watcher e validacao externa
 - nunca versionar logs, XMLs, SQLite ou metadata real gerados por esses exemplos

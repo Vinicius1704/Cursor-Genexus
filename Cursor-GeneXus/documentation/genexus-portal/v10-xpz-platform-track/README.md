@@ -32,6 +32,7 @@ relacionados:
   - ../../../skills-in-preparation/genexus-xpz-kb-parallel-setup/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-index-triage/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md
+  - ../../../skills-in-preparation/genexus-xpz-msbuild-build/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md
 tags:
   - portal
@@ -59,8 +60,9 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - pasta paralela, gate, indice derivado e triagem por `KbIntelligence`
 - motor local Python para build/query/validate de KB Intelligence derivado
 - plano auditado e controlado de MSBuild/headless
+- build/specify/generate pos-import como handoff externo, com gate de reorg, watcher, runtime freshness e KB consistency
 - automacao recorrente apenas depois de gate e aprovacao explicita
-- Source sanity, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
+- Source sanity, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, wrapper inventory, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
 
 ## Skills da trilha
 
@@ -72,6 +74,7 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - [genexus-xpz-kb-parallel-setup](../../../skills-in-preparation/genexus-xpz-kb-parallel-setup/SKILL.md) prepara pasta paralela e gate.
 - [genexus-xpz-index-triage](../../../skills-in-preparation/genexus-xpz-index-triage/SKILL.md) consulta indice derivado depois do gate.
 - [genexus-xpz-msbuild-import-export](../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md) cobre plano auditado de import/export externo controlado.
+- [genexus-xpz-msbuild-build](../../../skills-in-preparation/genexus-xpz-msbuild-build/SKILL.md) cobre plano auditado de specify/generate/build pos-import, watcher, runtime freshness e KB consistency.
 - [genexus-xpz-daemon](../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md) descreve plano auditado de observacao recorrente e agendamento externo.
 
 ## Capitulos
@@ -110,4 +113,4 @@ Essa consulta nao libera o trabalho sozinha. Ela apenas revela o estado do indic
 
 ## Limites
 
-Esta trilha nao transforma templates em comandos oficiais e nao substitui importacao, especificacao ou build reais no GeneXus. Quando um fluxo tocar KB real, XPZ real ou automacao persistente, o trabalho deve ter caminho explicito, backup externo e evidencias de validacao. A existencia de um indice nao prova que a KB esta atualizada, nem que um objeto ausente inexiste.
+Esta trilha nao transforma templates em comandos oficiais e nao substitui importacao, especificacao, reorg, build ou runtime reais no GeneXus. Quando um fluxo tocar KB real, XPZ real, build externo ou automacao persistente, o trabalho deve ter caminho explicito, backup externo, approval e evidencias de validacao. A existencia de um indice nao prova que a KB esta atualizada, nem que um objeto ausente inexiste.

@@ -422,6 +422,20 @@ def search_knowledge(*, query: str, limit: int = 10, manifest_path: Path | None 
 
 
 PROFILE_RULES = {
+    "xpz_skills_setup": {
+        "tokens": {"xpz-skills-setup", "global", "globais", "codex", "claude", "opencode", "symlink", "junction"},
+        "required_cards": ["xpz-skills-setup", "xpz-wrapper-inventory"],
+        "recommended_skills": ["genexus-xpz-workflow"],
+        "risks": ["Setup global de skills e auditoria de links; nao instalar ferramentas nem copiar bundles sem aprovacao."],
+        "confidence": "controlled_external",
+    },
+    "msbuild_build": {
+        "tokens": {"buildall", "specify", "specifyall", "generate", "generateonly", "pos-import", "reorg", "watcher", "runtime", "freshness"},
+        "required_cards": ["xpz-msbuild-build", "xpz-runtime-freshness-gate", "xpz-kb-consistency-check"],
+        "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-build", "genexus-validation-and-gxtest"],
+        "risks": ["Build/specify/generate pos-import e fluxo externo controlado; reorg, watcher real e Fix exigem aprovacao explicita."],
+        "confidence": "controlled_external",
+    },
     "msbuild": {
         "tokens": {"msbuild", "headless", "importar", "exportar"},
         "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-wwp-import-order"],
@@ -507,9 +521,11 @@ PROFILE_RULES = {
 def classify_intent(task: str) -> str:
     tokens = set(tokenize(task))
     lower = task.lower()
+    if "xpz-skills-setup" in lower:
+        return "xpz_skills_setup"
     if "kb intelligence" in lower:
         return "kb_intelligence"
-    for profile in ["msbuild", "daemon", "kb_parallel_setup", "kb_intelligence", "xpz_sync", "documentation"]:
+    for profile in ["xpz_skills_setup", "msbuild_build", "msbuild", "daemon", "kb_parallel_setup", "kb_intelligence", "xpz_sync", "documentation"]:
         rules = PROFILE_RULES[profile]
         if tokens & rules["tokens"] or any(token in lower for token in rules["tokens"]):
             return profile
@@ -522,6 +538,31 @@ def classify_intent(task: str) -> str:
     if "xpz" in tokens or "xml" in tokens:
         return "xpz_reader"
     return "generic"
+
+
+def augment_required_cards(required_cards: list[str], task: str) -> list[str]:
+    lower = task.lower()
+    augmented = list(required_cards)
+
+    def add(card_id: str) -> None:
+        if card_id not in augmented:
+            augmented.append(card_id)
+
+    if any(term in lower for term in ["workwithforweb", "workwithweb", "cdata"]):
+        add("xpz-workwithweb-cdata-anchor")
+    if any(term in lower for term in ["gxcontroltype", "fileupload", "ucw"]):
+        add("xpz-ucw-gxcontroltype-reference")
+    if any(term in lower for term in ["runtime freshness", "runtime", "freshness"]):
+        add("xpz-runtime-freshness-gate")
+    if any(term in lower for term in ["kb consistency", "checkknowledgebase", "consistency", "consistencia"]):
+        add("xpz-kb-consistency-check")
+    if any(term in lower for term in ["transaction coherence", "transaction", "business component"]):
+        add("xpz-transaction-coherence")
+    if any(term in lower for term in ["import_file", "import file", "envelope"]):
+        add("xpz-import-envelope")
+    if any(term in lower for term in ["wrapper inventory", "inventario de wrapper", "inventariar wrapper"]):
+        add("xpz-wrapper-inventory")
+    return augmented
 
 
 def preflight_knowledge(*, task: str, manifest_path: Path | None = None) -> dict[str, Any]:
@@ -537,7 +578,7 @@ def preflight_knowledge(*, task: str, manifest_path: Path | None = None) -> dict
         }
     else:
         rules = PROFILE_RULES[profile]
-    required_cards = list(rules["required_cards"])
+    required_cards = augment_required_cards(list(rules["required_cards"]), task)
     selected_cards = [card_by_id[card_id] for card_id in required_cards if card_id in card_by_id]
     guardrails = unique_strings([guardrail for card in selected_cards for guardrail in card["guardrails"]])
     agent_actions = unique_strings([action for card in selected_cards for action in card["agent_actions"]])

@@ -4,36 +4,37 @@ card_type: remote_markdown
 kb_scope: xpz
 confidence: confirmed
 topics:
+  - agent
+  - preflight
   - xpz
-  - xml
-  - header
+  - history
+  - traceability
+  - curation
 skills:
-  - genexus-xpz-reader
+  - genexus-xpz-workflow
+  - genexus-xpz-doc-builder
 source_paths:
   - README.md
 ---
-# Remote Markdown: Readme
 
-## Remote source
+# Remote Markdown: README
 
-`README.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `README.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-header-structure`.
+Curated traceability card for remote Markdown `README.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-header-structure`.
-- Recommended skills: genexus-xpz-reader
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- rodar preflight
+- seguir skills recomendadas
+- usar historico como aprendizado
+- apontar mapa de cobertura
 
 ## Guardrails
 
-- nao inventar GUIDs
-- nao afirmar importacao sem evidencia externa
+- consultar Knowledge Layer antes de agir
+- documentar riscos e validacoes
+- historico remoto nao vira memoria fixa
+- registrar commit de origem
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `README.md`

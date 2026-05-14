@@ -12,28 +12,21 @@ skills:
 source_paths:
   - 01-base-empirica-geral.md
 ---
+
 # Remote Markdown: 01 Base Empirica Geral
 
-## Remote source
-
-`01-base-empirica-geral.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `01-base-empirica-geral.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-header-structure`.
+Curated traceability card for remote Markdown `01-base-empirica-geral.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-header-structure`.
-- Recommended skills: genexus-xpz-reader
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- identificar blocos estruturais
+- separar evidencia confirmada de inferencia
 
 ## Guardrails
 
 - nao inventar GUIDs
 - nao afirmar importacao sem evidencia externa
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `01-base-empirica-geral.md`

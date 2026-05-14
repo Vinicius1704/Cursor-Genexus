@@ -12,28 +12,21 @@ skills:
 source_paths:
   - xpz-doc-builder/SKILL.md
 ---
-# Remote Markdown: Skill
 
-## Remote source
+# Remote Markdown: Xpz Doc Builder Skill
 
-`xpz-doc-builder/SKILL.md`
-
-## Local role
-
-Curated traceability card for remote Markdown `xpz-doc-builder/SKILL.md` from the GeneXus XPZ skills snapshot. It is represented locally through the concept card `xpz-documentation-builder`.
+Curated traceability card for remote Markdown `xpz-doc-builder/SKILL.md` from the GeneXus XPZ skills snapshot.
 
 ## Agent use
 
-- Start with concept card `xpz-documentation-builder`.
-- Recommended skills: genexus-xpz-doc-builder
-- Treat this remote Markdown as curated input, not as a literal workspace memory.
+- gerar resumo sanitizado
+- registrar limites de confianca
 
 ## Guardrails
 
 - nao versionar inventario bruto
 - separar evidencia de inferencia
 
-## Agent actions
+## Traceability
 
-- consultar o card conceitual relacionado
-- manter a fonte remota como rastreabilidade, nao como copia bruta
+- `xpz-doc-builder/SKILL.md`

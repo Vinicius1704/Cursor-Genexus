@@ -28,6 +28,8 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 
 Leia `required_cards`, `guardrails`, `agent_actions`, `risks` e `validation_commands`. Se o preflight indicar SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, drift ou WorkWithPlus, trate esses cards como gates da frente.
 
+No snapshot atual, tambem trate WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence, runtime freshness, KB consistency, wrapper inventory, `xpz-skills-setup` e `xpz-msbuild-build` como cards de gate quando aparecerem no preflight.
+
 ## Fase 2: Pasta paralela e setup audit
 
 Para uma pasta paralela existente, classifique a intencao operacional:
@@ -44,6 +46,7 @@ O setup audit nao substitui gates especificos. Use tambem:
 - `Test-*KbMetadataWrapper.ps1` para contrato de metadata;
 - `Test-*KbSourceSanity.ps1` quando houver XML local candidato;
 - `Test-*KbPackageCollision.ps1` antes de qualquer escrita de pacote.
+- `Test-*WrapperInventory.ps1` quando a frente depender de wrappers locais.
 
 Se `Test-*KbMetadataWrapper.ps1` mostrar que `Get-*KbMetadata.ps1` retorna `(ausente)` para valores presentes em `kb-source-metadata.md`, corrija o wrapper local. Nao altere metadata real para mascarar defeito de wrapper.
 
@@ -99,18 +102,33 @@ Para XML local candidato, aplique os gates antes de gerar `import_file.xml`:
 
 - `Test-*KbSourceSanity.ps1`: separa XML bem-formado de Source provavelmente importavel;
 - `Test-*KbPackageCollision.ps1`: bloqueia colisao de `NomeCurto_GUID_YYYYMMDD_nn`;
+- `Test-*TransactionCoherence.ps1`: diagnostica coerencia local de Transaction quando `Structure`, `Rules`, `Events` ou Business Component forem tocados;
 - revisao por bloco funcional: abre bloco adjacente apenas quando ha dependencia explicita;
 - gate de `Procedure` de relatorio: preserva `CDATA` literal, separa `Rules` de `Source` e exige coerencia `printBlock`/`RPT_INTERNAL_NAME`.
 
 Para relatorio `Procedure`, se o `Source` chama `print printBlockX`, o layout deve materializar o `PrintBlock` correspondente com `RPT_INTERNAL_NAME` coerente. Falha nesse par bloqueia o pacote.
 
-## Fase 7: Documentacao derivada
+Quando a frente exigir envelope de importacao, use `Build-*ImportFileEnvelope.ps1` e `Test-*ImportFileEnvelope.ps1` como exemplos de preview. O envelope escrito ainda e candidato; ele nao prova importacao nem compatibilidade de runtime.
+
+## Fase 7: Build pos-import externo controlado
+
+Depois de importacao real fora do workspace, a etapa de especificacao, geracao e build continua sendo handoff externo. Use `genexus-xpz-msbuild-build` para planejar:
+
+- `Invoke-*KbBuildAll` com log explicito, watcher e `will_execute: false` por padrao;
+- `Invoke-*KbSpecifyGenerate` quando a frente separar `SpecifyAll`, `GenerateOnly` ou `SpecifyAndGenerate`;
+- `Watch-*MsBuildLog` para acompanhar log externo sem iniciar MSBuild pelo workspace;
+- `Test-*KbConsistency` como diagnostico, bloqueando `Fix` sem aprovacao especifica;
+- `Test-*RuntimeFreshness` para comparar evidencias de runtime sem inferir frescor por data solta.
+
+Reorg e gate explicito: se o build, specify ou consistency check indicar reorg, o fluxo para. Reorg real exige aprovacao humana, backup externo e declaracao no handoff. `exitCode 0`, log iniciado ou watcher sem erro nao provam sucesso funcional; a conclusao depende de logs completos e validacao real no GeneXus.
+
+## Fase 8: Documentacao derivada
 
 Use `genexus-xpz-doc-builder` apenas para documentacao sanitizada. Ela pode registrar estrutura, riscos, evidencias e lacunas, mas nao deve versionar inventario real, paths privados, GUIDs de terceiros ou dados de negocio.
 
 Quando um aprendizado so fizer sentido por causa de uma KB externa especifica, ele deve ficar em `artifacts/temporary`, nao em `documentation`.
 
-## Fase 8: Handoff
+## Fase 9: Handoff
 
 O fechamento da frente deve declarar:
 
@@ -118,6 +136,8 @@ O fechamento da frente deve declarar:
 - quais gates passaram ou bloquearam;
 - se `index-metadata` sustenta triagem ampla;
 - se pacote foi gerado ou bloqueado;
+- se build pos-import foi apenas planejado, bloqueado ou executado externamente com logs;
+- se reorg, KB consistency ou runtime freshness continuam pendentes;
 - quais validacoes externas ainda faltam.
 
 Nunca apresente XML valido, pacote escrito, indice existente, wrapper presente ou documento gerado como prova de importacao, especificacao, build ou runtime. A etapa final continua sendo validacao externa real no GeneXus.
@@ -134,8 +154,9 @@ Este playbook, junto com `utilities/workspace_contracts.py`, sustenta maturidade
 - `genexus-xpz-index-triage`;
 - `genexus-xpz-doc-builder`;
 - `genexus-xpz-msbuild-import-export`;
+- `genexus-xpz-msbuild-build`;
 - `genexus-xpz-daemon`.
 
-Para MSBuild/headless e daemon, `audited` significa que o workspace consegue gerar plano seguro por `utilities/xpz_external_automation.py`, exigir `approval`, declarar `will_execute: false` ou `will_register_task: false`, conferir templates sanitizados e exportar o status no catalogo. A execucao real continua fora do workspace.
+Para MSBuild/headless, build pos-import e daemon, `audited` significa que o workspace consegue gerar plano seguro por `utilities/xpz_external_automation.py`, exigir `approval`, declarar `will_execute: false` ou `will_register_task: false`, conferir templates sanitizados e exportar o status no catalogo. A execucao real continua fora do workspace.
 
 O auditor confere a existencia deste playbook, os gates essenciais, os templates PowerShell sanitizados, a maturidade declarada das skills e o consumo pelo catalogo exportado. A palavra `audited` aqui significa auditoria estrutural local do workspace, nao prova de importacao, especificacao, build, runtime, registro de tarefa ou execucao externa.

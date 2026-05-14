@@ -16,7 +16,7 @@ Cursor-GeneXus/
   utilities/              # ferramentas Python (inspect, search, compose, validate, platform, contracts, knowledge, kb intelligence)
   tests/                  # Testes unitarios e contratuais com fixtures sinteticos
   documentation/          # Portal generico GeneXus (10 volumes) + knowledge layer + guias + referencias
-  skills-in-preparation/  # 18 skills com conhecimento de dominio real
+  skills-in-preparation/  # 19 skills com conhecimento de dominio real
   templates/              # Templates XML e PowerShell sanitizado para XPZ
   artifacts/              # Bundles de exportacao, reports gerados e saidas temporarias locais
   .cursor/rules/          # 4 Cursor Rules para guiar o AI
@@ -38,6 +38,7 @@ Cursor-GeneXus/
 | genexus-xpz-kb-parallel-setup | Pasta paralela, gate e KbIntelligence |
 | genexus-xpz-index-triage | Triagem por indice derivado |
 | genexus-xpz-msbuild-import-export | Plano auditado de import/export MSBuild/headless |
+| genexus-xpz-msbuild-build | Plano auditado de specify/generate/build pos-import |
 | genexus-xpz-daemon | Automacao local supervisionada |
 | genexus-framework-triage | Deteccao K2B vs WWP vs GAM |
 | genexus-validation-and-gxtest | Catalogo de erros, validacao pre-build |
@@ -96,11 +97,11 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 
 O preflight retorna skills, cards, guardrails, riscos e validacoes esperadas. Ele orienta o agente, mas nao substitui importacao, especificacao ou build reais no GeneXus.
 
-Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao deterministica de pacote `import_file`, revisao por blocos funcionais, `Procedure` de relatorio, wrappers de metadata/setup audit, drift de metadados e ordem de importacao WorkWithPlus controlada.
+Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao deterministica de pacote `import_file`, revisao por blocos funcionais, `Procedure` de relatorio, wrappers de metadata/setup audit, drift de metadados, ordem de importacao WorkWithPlus controlada, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence, runtime freshness, KB consistency, build pos-import e setup global de skills.
 
 Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, geracao, empacotamento e handoff, use [documentation/guides/xpz-end-to-end-operational-playbook.md](documentation/guides/xpz-end-to-end-operational-playbook.md) como contrato operacional ponta a ponta.
 
-`workspace_contracts.py` executa tambem a auditoria estrutural XPZ: nove skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.
+`workspace_contracts.py` executa tambem a auditoria estrutural XPZ: dez skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.
 
 ## KB Intelligence local
 

@@ -16,6 +16,7 @@ Definir os contratos editoriais e tecnicos que mantem o repositorio generico, va
 ## Separacao de camadas
 
 - `documentation/guides`: regras permanentes do workspace
+- `documentation/guides/estado-operacional-atual-do-projeto.md`: mapa detalhado do que esta utilizavel hoje, com comandos, gates, limites e validacoes esperadas
 - `documentation/genexus-portal`: navegacao humana por stack e fluxo
 - `documentation/analyses`: apenas consolidacoes internas e genericas
 - `documentation/references`: manifestos, catalogos e bases oficiais estaveis
@@ -32,6 +33,8 @@ Definir os contratos editoriais e tecnicos que mantem o repositorio generico, va
 - `utilities/workspace_contracts.py`: valida front matter, links, referencias, linguagem editorial, projecoes humanas do manifesto oficial e auditoria estrutural XPZ
 - `tests/test_dual_authoring_tools.py`: protege a estrutura generica do portal, skills e contratos
 - `tests/test_compose_and_validate_xpz.py`: protege utilitarios e templates usados no fluxo XPZ
+
+O guia de estado operacional deve permanecer linkado a partir de `README.md`, `AGENTS.md`, `documentation/README.md`, `documentation/guides/README.md`, Knowledge Layer e trilha XPZ. Se a superficie publica mudar, atualize primeiro os comandos reais e testes; depois atualize esse guia para refletir o novo estado verificavel.
 
 ## Contrato XPZ Executavel Com Gates
 

@@ -2,6 +2,8 @@
 
 Este guia define o uso local e seguro do motor `utilities/genexus_kb_intelligence.py`. Ele e normativo para agentes e humanos que precisem gerar, consultar ou validar um indice derivado de objetos GeneXus a partir de pasta XML paralela, `.xpz` ou `.xml` exportado.
 
+Para o mapa completo do estado atual do workspace, incluindo comandos publicos, gates MSBuild/GeneXus, manifesto de scripts XPZ e linha de base de validacao, consulte [estado-operacional-atual-do-projeto.md](./estado-operacional-atual-do-projeto.md).
+
 ## Objetivo
 
 O KB Intelligence local cria um SQLite regeneravel para triagem tecnica inicial. Ele ajuda a localizar objetos, relacoes diretas, evidencias de chamada e planos de leitura funcional, sem transformar o indice em fonte normativa.

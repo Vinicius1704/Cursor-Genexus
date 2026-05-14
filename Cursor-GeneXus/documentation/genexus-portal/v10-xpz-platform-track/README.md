@@ -22,6 +22,7 @@ relacionados:
   - 09-history-and-traceability.md
   - 10-agent-knowledge-preflight.md
   - 11-source-sanity-package-and-drift-gates.md
+  - ../../guides/estado-operacional-atual-do-projeto.md
   - ../../guides/kb-intelligence-local-playbook.md
   - ../../guides/xpz-end-to-end-operational-playbook.md
   - ../../../skills-in-preparation/genexus-xpz-workflow/SKILL.md
@@ -47,6 +48,8 @@ tags:
 Este volume organiza a plataforma XPZ local como uma trilha completa do `Cursor-GeneXus`. A proposta e transformar a curadoria do projeto remoto em um conjunto de skills, contratos, documentos e templates operacionais reutilizaveis, sem versionar copia bruta de KB ou XPZ externo.
 
 Para tarefas de agente, a entrada operacional e a [GeneXus Knowledge Layer](../../genexus-knowledge/README.md). Ela transforma esta trilha em cards consultaveis e em preflight obrigatorio antes de acoes GeneXus/XPZ.
+
+Para saber o que esta utilizavel hoje, quais comandos existem, quais gates bloqueiam execucao real e quais validacoes sustentam o workspace, use o [Estado Operacional Atual do Projeto](../../guides/estado-operacional-atual-do-projeto.md) como mapa pratico antes de abrir uma frente ampla.
 
 Para o indice SQLite derivado, a fonte normativa e o [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md). Este volume explica o contexto da trilha; o guia define comandos, schema, frescor, validacao e bloqueios.
 
@@ -90,6 +93,7 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - [Historico e rastreabilidade](09-history-and-traceability.md)
 - [Preflight agentico da Knowledge Layer](10-agent-knowledge-preflight.md)
 - [Source sanity, pacotes e drift](11-source-sanity-package-and-drift-gates.md)
+- [Estado Operacional Atual do Projeto](../../guides/estado-operacional-atual-do-projeto.md)
 - [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md)
 - [XPZ End-to-End Operational Playbook](../../guides/xpz-end-to-end-operational-playbook.md)
 

@@ -37,8 +37,8 @@ Cursor-GeneXus/
 | genexus-xpz-doc-builder | Documentacao derivada e sanitizada |
 | genexus-xpz-kb-parallel-setup | Pasta paralela, gate e KbIntelligence |
 | genexus-xpz-index-triage | Triagem por indice derivado |
-| genexus-xpz-msbuild-import-export | Plano auditado de import/export MSBuild/headless |
-| genexus-xpz-msbuild-build | Plano auditado de specify/generate/build pos-import |
+| genexus-xpz-msbuild-import-export | Plano, dry-run e execucao gated de import/export MSBuild/headless |
+| genexus-xpz-msbuild-build | Plano, dry-run e execucao gated de specify/generate/build pos-import |
 | genexus-xpz-daemon | Automacao local supervisionada |
 | genexus-framework-triage | Deteccao K2B vs WWP vs GAM |
 | genexus-validation-and-gxtest | Catalogo de erros, validacao pre-build |
@@ -78,6 +78,7 @@ Cursor-GeneXus/
 - [AGENTS.md](AGENTS.md) -- ponto de entrada para agentes AI
 - [Documentacao](documentation/README.md) -- portal generico GeneXus
 - [Guias](documentation/guides/README.md) -- regras operacionais e playbooks do workspace
+- [Estado operacional atual](documentation/guides/estado-operacional-atual-do-projeto.md) -- mapa detalhado do que esta utilizavel, comandos, gates e validacoes
 - [Referencias](documentation/references/README.md) -- fontes oficiais, manifestos e base de erros
 - [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
 - [Auditoria estrutural](documentation/analyses/2026-04-30-workspace-structure-audit.md) -- estado atual de pastas, contratos e maturidade
@@ -103,9 +104,31 @@ Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, gerac
 
 `workspace_contracts.py` executa tambem a auditoria estrutural XPZ: dez skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.
 
+## Estado operacional atual
+
+O mapa completo de uso fica em [documentation/guides/estado-operacional-atual-do-projeto.md](documentation/guides/estado-operacional-atual-do-projeto.md). Em resumo:
+
+- o projeto esta utilizavel para preflight, documentacao, validacao de contratos, leitura/edicao/composicao XPZ, KB Intelligence derivado e dry-runs MSBuild/GeneXus;
+- a Knowledge Layer deve manter `121` cards, `88` Markdown remotos e `error_count = 0`;
+- o manifesto XPZ deve cobrir `41` scripts remotos do snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`;
+- `xpz_external_automation.py msbuild-plan` nunca executa;
+- `xpz_external_automation.py msbuild-run` faz dry-run por padrao e so executa com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`;
+- logs reais dentro do repo precisam ficar sob `artifacts/temporary`;
+- GeneXus IDE, importacao, specify, generate, build, reorg e runtime continuam dependendo de ambiente real, backup e revisao humana.
+
+Para validar rapidamente a saude do workspace:
+
+```bash
+python utilities/workspace_contracts.py
+python utilities/genexus_knowledge.py validate --json
+python -m unittest discover -s tests
+git diff --check
+git status -sb
+```
+
 ## KB Intelligence local
 
-O utilitario `utilities/genexus_kb_intelligence.py` materializa um indice SQLite derivado para triagem tecnica e funcional inicial. Ele aceita pasta XML paralela, `.xpz` ou `.xml` exportado, e expoe consultas compativeis com a trilha remota curada: `index-metadata`, `search-objects`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic` e `functional-trace-basic`.
+O utilitario `utilities/genexus_kb_intelligence.py` materializa um indice SQLite derivado para triagem tecnica e funcional inicial. Ele aceita pasta XML paralela, `.xpz` ou `.xml` exportado, e expoe consultas compativeis com a trilha remota curada: `index-metadata`, `search-objects`, `list-by-type`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic` e `functional-trace-basic`.
 
 Esse indice nunca substitui XML/XPZ como fonte normativa. Antes de consulta ampla em acervo real, valide gate de pasta paralela e frescor explicito de metadata. A documentacao detalhada fica em [documentation/guides/kb-intelligence-local-playbook.md](documentation/guides/kb-intelligence-local-playbook.md).
 
@@ -114,6 +137,7 @@ Fluxo minimo:
 ```bash
 python utilities/genexus_kb_intelligence.py build --input caminho --input-kind auto --output-path artifacts/temporary/kb-intelligence.sqlite
 python utilities/genexus_kb_intelligence.py query --index-path artifacts/temporary/kb-intelligence.sqlite --query index-metadata --format text
+python utilities/genexus_kb_intelligence.py query --index-path artifacts/temporary/kb-intelligence.sqlite --query list-by-type --object-type Transaction
 python utilities/genexus_kb_intelligence.py validate-queries --index-path artifacts/temporary/kb-intelligence.sqlite --validation-cases-path cases.json
 ```
 
@@ -123,6 +147,18 @@ Regras essenciais:
 - `last_index_build_run_at` e gravado pelo build; `last_xpz_materialization_run_at` so entra quando fornecido explicitamente por metadata.
 - ausencia no indice nao prova inexistencia; prova apenas que o extrator nao encontrou evidencia dentro do escopo indexado.
 - fixtures, validacoes e exemplos versionados devem ser sinteticos.
+
+## GeneXus/MSBuild com gates
+
+`utilities/xpz_external_automation.py` concentra a superficie local para MSBuild/headless:
+
+```powershell
+python utilities/xpz_external_automation.py msbuild-plan --operation import-preview --kb-path "C:\Kb" --xpz-path "C:\Pacotes\candidato.xpz" --log-path "artifacts\temporary\import-preview-plan.json"
+
+python utilities/xpz_external_automation.py msbuild-run --operation probe --kb-path "C:\Kb" --working-directory "artifacts\temporary\probe" --log-path "artifacts\temporary\probe\probe.json"
+```
+
+Operacoes reais usam o mesmo `msbuild-run`, mas exigem `--execute`, token, paths explicitos, log JSON, working directory seguro e gates da operacao. `import`, `build-all`, `consistency --fix` e reorg exigem backup/aprovacao adicionais. O executavel esperado da instalacao local e `GeneXus.exe`; `gx.exe` nao e criado nem assumido.
 
 ## Convencoes de saida
 
@@ -137,7 +173,10 @@ Execute a partir da raiz interna `Cursor-GeneXus/` quando alterar documentacao, 
 
 ```bash
 python utilities/workspace_contracts.py
+python utilities/genexus_knowledge.py validate --json
 python -m unittest discover -s tests -p test_genexus_kb_intelligence.py
+python -m unittest discover -s tests -p test_xpz_external_automation.py
+python -m unittest discover -s tests -p test_xpz_scripts_absorption.py
 python -m unittest discover -s tests -p test_genexus_knowledge.py
 python -m unittest discover -s tests -p test_dual_authoring_tools.py
 python -m unittest discover -s tests -p test_compose_and_validate_xpz.py

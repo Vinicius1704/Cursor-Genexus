@@ -14,6 +14,7 @@ relacionados:
   - ../../../skills-in-preparation/genexus-xpz-kb-parallel-setup/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-index-triage/SKILL.md
   - ../../../skills-in-preparation/genexus-xpz-sync/SKILL.md
+  - ../../guides/estado-operacional-atual-do-projeto.md
   - ../../guides/kb-intelligence-local-playbook.md
 tags:
   - portal
@@ -25,7 +26,7 @@ tags:
 
 # Trilha KB Intelligence XPZ
 
-Este capitulo consolida os Markdown remotos sobre KB Intelligence, contratos de fase, investigacao funcional, `functional-trace-basic`, update incremental, scripts e historico operacional. O detalhamento executavel fica no [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md).
+Este capitulo consolida os Markdown remotos sobre KB Intelligence, contratos de fase, investigacao funcional, `functional-trace-basic`, update incremental, scripts e historico operacional. O detalhamento executavel fica no [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md), e o mapa de estado atual fica no [Estado Operacional Atual do Projeto](../../guides/estado-operacional-atual-do-projeto.md).
 
 ## Modelo local
 
@@ -69,6 +70,7 @@ Consultas suportadas pelo contrato local:
 
 - `index-metadata`
 - `search-objects`
+- `list-by-type`
 - `object-info`
 - `who-uses`
 - `what-uses`
@@ -82,12 +84,19 @@ Consultas suportadas pelo contrato local:
 
 - `index-metadata`: mostra schema, input, timestamps e parametros de build.
 - `search-objects`: localiza candidatos por tipo e nome.
+- `list-by-type`: lista inventario por tipo para triagem controlada, sem provar uso funcional.
 - `object-info`: resume um objeto e suas relacoes diretas.
 - `who-uses`: mostra origens que dependem do alvo informado.
 - `what-uses`: mostra destinos referenciados pela origem informada.
 - `show-evidence`: abre a evidencia indexada de uma relacao ou par origem/destino.
 - `impact-basic`: combina dependentes e dependencias para triagem tecnica.
 - `functional-trace-basic`: organiza uma resposta inicial com evidencias, proximas leituras e limites.
+
+## Escopo de extracao
+
+O extrator local cobre inventario de objetos, chamadas diretas, chamadas por `.Call()`, links por `.Link()`, referencias a `DataProvider`, leituras `For each` contra `Table`, pistas de Business Component por `.Load()`, vinculos `Transaction -> Table/Attribute`, `Attribute -> Domain`, relacoes `SDT` por custom type e referencias `WorkWithForWeb -> Transaction/WebPanel/Procedure` quando os destinos existem no inventario local.
+
+Esse escopo e deliberadamente tecnico e conservador. Ele orienta busca, impacto direto e leitura funcional inicial, mas nao fecha regra de negocio, navegacao, runtime, permissoes, reorg, WorkWithPlus ou consistencia da KB. Para esses pontos, a conclusao depende do XML oficial, dos cards de gate e da validacao GeneXus real.
 
 ## Frescor
 

@@ -8,6 +8,7 @@ Esta pasta reune a superficie humana do projeto. O foco atual e manter contratos
 - [GeneXus Knowledge Layer](./genexus-knowledge/README.md)
 - [Analises](./analyses/README.md)
 - [Guias](./guides/README.md)
+- [Estado operacional atual](./guides/estado-operacional-atual-do-projeto.md)
 - [Referencias](./references/README.md)
 - [Superpowers](./superpowers/README.md)
 
@@ -35,6 +36,7 @@ A documentacao versionada descreve o workspace; ela nao substitui as saidas oper
 - referencias apontam para documentacao oficial e materiais estaveis
 - qualquer mudanca nessa superficie deve ser validada com `python utilities/workspace_contracts.py`
 - a auditoria estrutural atual fica em [2026-04-30-workspace-structure-audit](./analyses/2026-04-30-workspace-structure-audit.md)
+- o mapa pratico do que esta utilizavel hoje fica em [estado-operacional-atual-do-projeto](./guides/estado-operacional-atual-do-projeto.md)
 - a trilha XPZ fica em [v10-xpz-platform-track](./genexus-portal/v10-xpz-platform-track/README.md)
 - o fluxo operacional XPZ completo fica em [xpz-end-to-end-operational-playbook](./guides/xpz-end-to-end-operational-playbook.md)
 - o contrato detalhado do indice local fica em [kb-intelligence-local-playbook](./guides/kb-intelligence-local-playbook.md)

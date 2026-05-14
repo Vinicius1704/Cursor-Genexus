@@ -6,6 +6,8 @@ Definir o fluxo operacional completo para uma frente XPZ segura: preflight, past
 
 Este playbook promove o fluxo local auditavel sem transformar GeneXus IDE, MSBuild, importacao, especificacao, build ou runtime em garantias automaticas.
 
+Para confirmar a superficie utilizavel hoje, os comandos publicos, os gates de execucao real e a linha de base de validacao, consulte tambem o [Estado Operacional Atual do Projeto](./estado-operacional-atual-do-projeto.md). Este playbook descreve a ordem operacional; o estado operacional mostra o que esta implementado, como validar e onde cada saida deve ficar.
+
 ## Escopo
 
 Use este guia quando a tarefa envolver uma frente XPZ que pode passar por varias etapas:
@@ -87,6 +89,7 @@ Use `genexus-xpz-index-triage` para localizar objetos, chamadas, dependencias, i
 Consultas esperadas:
 
 - `search-objects`;
+- `list-by-type`;
 - `object-info`;
 - `who-uses`;
 - `what-uses`;

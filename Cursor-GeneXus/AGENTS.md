@@ -37,8 +37,8 @@ Cursor-GeneXus/
 | genexus-xpz-doc-builder | Sanitized derived documentation |
 | genexus-xpz-kb-parallel-setup | Parallel folder, gate, and KbIntelligence setup |
 | genexus-xpz-index-triage | Triage through derived indexes |
-| genexus-xpz-msbuild-import-export | Experimental MSBuild/headless import-export |
-| genexus-xpz-msbuild-build | Audited post-import specify/generate/build planning |
+| genexus-xpz-msbuild-import-export | Planned, dry-run, and gated MSBuild/headless import-export |
+| genexus-xpz-msbuild-build | Planned, dry-run, and gated post-import specify/generate/build |
 | genexus-xpz-daemon | Supervised local automation |
 | genexus-framework-triage | K2B vs WWP vs GAM detection |
 | genexus-validation-and-gxtest | Error catalog, pre-build validation |
@@ -84,6 +84,8 @@ Cursor-GeneXus/
 7. All derived outputs go to `artifacts/temporary/`
 8. After work is complete, discard ephemeral data
 
+For the current operational baseline, read `documentation/guides/estado-operacional-atual-do-projeto.md`. It is the shortest path to the public CLIs, expected validation commands, MSBuild/GeneXus gates, PATH notes, and handoff rules.
+
 ## KB Intelligence Local Workflow
 
 Use `utilities/genexus_kb_intelligence.py` only as a derived index over XML/XPZ input. The source of truth remains the GeneXus export or materialized XML.
@@ -94,7 +96,7 @@ Use `utilities/genexus_kb_intelligence.py` only as a derived index over XML/XPZ 
 4. Include `--source-metadata-path PATH` only when metadata is explicit and sanitized.
 5. Query `index-metadata` before any broad triage.
 6. Compare `last_index_build_run_at` with `last_xpz_materialization_run_at` when freshness matters.
-7. Use `search-objects`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, or `functional-trace-basic` according to the question.
+7. Use `search-objects`, `list-by-type`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, or `functional-trace-basic` according to the question.
 8. Treat missing results as absence of indexed evidence, never as proof of nonexistence.
 9. Validate synthetic cases with `validate-queries` when the index supports an automated gate or handoff.
 
@@ -114,6 +116,7 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Use `documentation/genexus-portal/v10-xpz-platform-track/README.md` as the human-facing map.
 - Use `documentation/genexus-knowledge/README.md` and `utilities/genexus_knowledge.py` as the agent-facing map.
 - Use `documentation/guides/xpz-end-to-end-operational-playbook.md` as the full XPZ operational flow from preflight to external GeneXus handoff.
+- Use `documentation/guides/estado-operacional-atual-do-projeto.md` as the current workspace status and command map.
 - Use `documentation/guides/kb-intelligence-local-playbook.md` as the normative contract for the local SQLite KB Intelligence motor.
 - Treat `maturidade: audited` on local XPZ skills as structural workspace audit only; it does not prove GeneXus import, specification, build, or runtime.
 - Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff. `msbuild-plan` and dry-run `msbuild-run` keep `will_execute: false`; real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, explicit paths, JSON log path, safe working directory, and operation-specific backup/reorg gates.
@@ -122,6 +125,28 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Keep remote clones and raw inventories in `artifacts/temporary/`.
 - Separate well-formed XML from probably importable GeneXus Source before presenting an XPZ package as ready for external validation.
 - Treat `genexus_kb_intelligence.py` indexes as derived and regenerable; check explicit metadata freshness before broad triage.
+
+## GeneXus/MSBuild Gate Summary
+
+- `msbuild-plan` emits JSON and never executes.
+- `msbuild-run` is dry-run by default and writes a JSON log.
+- Real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`.
+- Real execution also requires explicit `--kb-path`, `--working-directory`, `--log-path`, and `--xpz-path` for XPZ operations.
+- `import`, `build-all`, `consistency --fix`, and reorg paths require backup or reorg confirmation flags.
+- If logs are inside the repo, keep them under `artifacts/temporary`.
+- `GeneXus.exe` is the expected executable; do not invent or alias `gx.exe`.
+
+## Current Verification Baseline
+
+Use these commands before saying the workspace is healthy:
+
+```bash
+python utilities/workspace_contracts.py
+python utilities/genexus_knowledge.py validate --json
+python -m unittest discover -s tests
+git diff --check
+git status -sb
+```
 
 ## Documentation Hygiene
 

@@ -42,7 +42,7 @@ Os cards incrementais de maior risco sao:
 - `xpz-workwithweb-cdata-anchor`: ancora edicoes WorkWithForWeb por hierarquia CDATA real.
 - `xpz-ucw-gxcontroltype-reference`: orienta leitura de UCW/FileUpload por `gxControlType`.
 - `xpz-kb-intelligence-methodology`: separa evidencia direta, leitura XML, inferencia e hipotese.
-- `xpz-msbuild-build`: planeja build/specify/generate pos-import como handoff externo.
+- `xpz-msbuild-build`: planeja, faz dry-run ou executa com gate build/specify/generate pos-import.
 - `xpz-runtime-freshness-gate`: diagnostica frescor de runtime sem inferir por timestamp solto.
 - `xpz-kb-consistency-check`: trata CheckKnowledgeBase/Fix como gate externo controlado.
 
@@ -75,6 +75,7 @@ A fonte detalhada para esse fluxo e [../guides/kb-intelligence-local-playbook.md
 
 - `index-metadata`
 - `search-objects`
+- `list-by-type`
 - `object-info`
 - `who-uses`
 - `what-uses`
@@ -84,6 +85,14 @@ A fonte detalhada para esse fluxo e [../guides/kb-intelligence-local-playbook.md
 - frescor por `last_index_build_run_at` ou `last_xpz_materialization_run_at`
 
 Os cards continuam pequenos de proposito. Eles lembram o agente do gate, dos riscos e do handoff; o playbook concentra os comandos completos e o contrato de schema.
+
+## Estado operacional e scripts XPZ
+
+O mapa pratico do que esta utilizavel hoje fica em [../guides/estado-operacional-atual-do-projeto.md](../guides/estado-operacional-atual-do-projeto.md). Use esse guia quando precisar confirmar a superficie publica atual, os comandos de validacao, os limites de execucao real e o handoff esperado.
+
+O manifesto [../references/genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre os 41 scripts remotos do snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. Cada script remoto tem modo de absorcao declarado: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation` ou `synthetic_fixture_only`. Isso garante cobertura curada sem vendorizar scripts oficiais, inventario real de KB ou fixtures especificas de `kbexemplo`.
+
+Para MSBuild/GeneXus, a regra local e: `msbuild-plan` apenas planeja; `msbuild-run` e dry-run por padrao; execucao real exige `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON e gates extras quando houver import, build, consistency fix ou reorg.
 
 ## Limites
 

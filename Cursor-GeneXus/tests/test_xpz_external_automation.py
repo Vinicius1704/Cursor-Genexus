@@ -48,6 +48,29 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
         self.assertIn("GeneXus real", plan["handoff"])
         self.assertIn("artifacts/temporary/msbuild-import.json", plan["log_path"])
 
+    def test_msbuild_plan_carries_object_list_package_and_index_context(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_plan
+
+        plan = build_msbuild_plan(
+            operation="export",
+            kb_path=Path(r"C:\ExternalKb"),
+            xpz_path=Path(r"C:\Packages\candidate.xpz"),
+            log_path=Path("artifacts/temporary/msbuild-export.json"),
+            object_list=["Procedure:ProcA", "WorkWith:WwCustomer"],
+            include_items=["Procedure:ProcA"],
+            exclude_items=["Theme:Legacy"],
+            index_path=Path(r"C:\ParallelKb\KbIntelligence\kb.sqlite"),
+            parallel_kb_root=Path(r"C:\ParallelKb"),
+        )
+
+        context = plan["requested_context"]
+        self.assertEqual(["Procedure:ProcA", "WorkWith:WwCustomer"], context["ObjectList"])
+        self.assertEqual(["Procedure:ProcA"], context["IncludeItems"])
+        self.assertEqual(["Theme:Legacy"], context["ExcludeItems"])
+        self.assertIn("KbIntelligence/kb.sqlite", context["IndexPath"])
+        self.assertIn("ParallelKb", context["ParallelKbRoot"])
+        self.assertIn("/property:ObjectList=Procedure:ProcA;WorkWith:WwCustomer", plan["command_preview"])
+
     def test_msbuild_plan_blocks_missing_approval(self) -> None:
         from utilities.xpz_external_automation import build_msbuild_plan
 
@@ -125,6 +148,38 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
                 self.assertFalse(payload["will_execute"])
                 self.assertEqual("dry-run", payload["execution_mode"])
                 self.assertIn("command_preview", payload)
+
+    def test_msbuild_run_dry_run_persists_package_context(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            payload = build_msbuild_run(
+                operation="export",
+                kb_path=Path(r"C:\ExternalKb"),
+                xpz_path=Path(r"C:\Packages\candidate.xpz"),
+                working_directory=temp_dir,
+                log_path=temp_dir / "export.json",
+                object_list=["Procedure:ProcA"],
+                include_items=["Procedure:ProcA"],
+                exclude_items=["Theme:Legacy"],
+                index_path=Path(r"C:\ParallelKb\KbIntelligence\kb.sqlite"),
+                parallel_kb_root=Path(r"C:\ParallelKb"),
+            )
+
+            self.assertFalse(payload["will_execute"])
+            self.assertEqual(["Procedure:ProcA"], payload["requested_context"]["ObjectList"])
+            self.assertIn("ParallelKb", payload["requested_context"]["ParallelKbRoot"])
+            log_payload = json.loads((temp_dir / "export.json").read_text(encoding="utf-8"))
+            self.assertEqual(["Theme:Legacy"], log_payload["requested_context"]["ExcludeItems"])
+
+    def test_msbuild_exit_code_catalog_classifies_known_codes(self) -> None:
+        from utilities.xpz_external_automation import classify_msbuild_exit_code
+
+        classification = classify_msbuild_exit_code(48)
+
+        self.assertEqual(48, classification["exit"])
+        self.assertEqual("classificado-build", classification["category"])
+        self.assertIn("Categoria B", classification["summary"])
 
     def test_msbuild_run_blocks_execute_without_token(self) -> None:
         from utilities.xpz_external_automation import build_msbuild_run

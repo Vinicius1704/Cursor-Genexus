@@ -87,11 +87,11 @@ A Knowledge Layer e o catalogo local de cards GeneXus/XPZ. Ela serve para prefli
 
 Estado esperado:
 
-- 121 cards totais.
-- 88 Markdown remotos cobertos.
-- Snapshot remoto XPZ: `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`.
-- `previous_commit`: `1701a40b91a372613d7035a46dd095a9735f8a94`.
-- Cards novos ou reforcados para WorkWithWeb CDATA, UCW `gxControlType`, KB Intelligence, MSBuild/headless, BuildAll, runtime freshness, KB consistency, transaction coherence, wrapper inventory e setup global de skills.
+- 143 cards totais.
+- 105 Markdown remotos cobertos.
+- Snapshot remoto XPZ: `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`.
+- `previous_commit`: `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`.
+- Cards novos ou reforcados para export task labels, pre-push, catalogo efetivo, queryability, gravabilidade transacional, exit codes MSBuild, package inventory, WorkWithWeb CDATA, UCW `gxControlType`, KB Intelligence, MSBuild/headless, BuildAll, runtime freshness, KB consistency, transaction coherence, wrapper inventory e setup global de skills.
 
 Comandos principais:
 
@@ -128,11 +128,14 @@ Contrato SQLite preservado:
 - `objects`
 - `evidence`
 - `relations`
-- `schema_version`
+- `schema_version = 2`
 
 Metadados importantes:
 
 - `schema_version`: deve bater com a versao esperada pelo motor.
+- `extractor_signature`: assinatura do extrator schema 2.
+- `inventory_validation_status`: status de inventario associado ao indice.
+- `object_type_catalog_override_path`: override efetivo, quando usado.
 - `last_index_build_run_at`: gerado no build do indice.
 - `input_kind`: origem usada no build.
 - `source_root`, `source_xpz` ou `source_xml`: caminho de origem.
@@ -145,12 +148,16 @@ Queries suportadas:
 | `index-metadata` | conferir schema, origem, escopo e frescor do indice |
 | `search-objects` | buscar objetos por nome ou padrao |
 | `list-by-type` | listar objetos de um tipo |
+| `attribute-info` | resumir atributo, dominio e Transactions gravaveis |
+| `transaction-writable-attributes` | listar atributos gravaveis por Transaction |
 | `object-info` | ver arquivo, GUID, hash e contagens de relacoes |
 | `who-uses` | ver quem aponta para um objeto |
 | `what-uses` | ver o que um objeto aponta |
 | `show-evidence` | abrir snippet, linha, regra extratora e papel da evidencia |
 | `impact-basic` | triagem de impacto tecnico direto |
 | `functional-trace-basic` | trilha tecnica e plano de leitura funcional |
+
+Tipos com `queryableByKbIntelligence=false` bloqueiam `who-uses`, `what-uses`, `impact-basic` e `functional-trace-basic` com `reason=QUERY_NOT_SEMANTIC_FOR_TYPE` e exit `11`.
 
 Extracoes atuais:
 
@@ -196,7 +203,7 @@ Limites:
 
 ## XPZ Scripts Absorvidos
 
-O manifesto [genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre 41 scripts remotos do snapshot XPZ.
+O manifesto [genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre 132 scripts remotos de topo e 6 scripts de manutencao do snapshot XPZ.
 
 Modos de absorcao:
 
@@ -344,8 +351,8 @@ Estado esperado em uma base saudavel:
 
 - `workspace_contracts.py`: `Errors: 0`.
 - `genexus_knowledge.py validate`: `error_count: 0`.
-- Knowledge Layer: `remote_markdown_count = 88`.
-- XPZ scripts: `script_count = 41`.
+- Knowledge Layer: `remote_markdown_count = 105`.
+- XPZ scripts: `top_level_script_count = 132`, `maintenance_script_count = 6`, `script_count = 138`.
 - Unittest: suite completa sem falhas.
 - Git: sem diff acidental ou arquivo temporario rastreado.
 

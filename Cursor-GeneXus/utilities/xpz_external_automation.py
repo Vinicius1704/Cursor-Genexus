@@ -36,6 +36,7 @@ XPZ_OPERATIONS = {"import", "import-preview", "export"}
 BACKUP_REQUIRED_OPERATIONS = {"import", "build-all"}
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 TEMP_ROOT = WORKSPACE_ROOT / "artifacts" / "temporary"
+MSBUILD_EXIT_CODES_CATALOG = WORKSPACE_ROOT / "documentation" / "references" / "msbuild-exit-codes.catalog.json"
 PROGRAM_FILES_X86 = Path(r"C:\Program Files (x86)")
 KNOWN_GENEXUS_DIRS = (
     Path(r"C:\Program Files (x86)\GeneXus\GeneXus18"),
@@ -54,6 +55,67 @@ def normalize_plan_path(path: Path | str | None) -> str:
     if path is None:
         return ""
     return str(path).replace("\\", "/")
+
+
+def normalize_item_list(values: list[str] | tuple[str, ...] | None) -> list[str]:
+    if not values:
+        return []
+    return [value.strip() for value in values if str(value).strip()]
+
+
+def semicolon_join(values: list[str]) -> str:
+    return ";".join(values)
+
+
+def requested_context_payload(
+    *,
+    object_list: list[str] | tuple[str, ...] | None = None,
+    include_items: list[str] | tuple[str, ...] | None = None,
+    exclude_items: list[str] | tuple[str, ...] | None = None,
+    index_path: Path | None = None,
+    parallel_kb_root: Path | None = None,
+) -> dict[str, Any]:
+    return {
+        "ObjectList": normalize_item_list(object_list),
+        "IncludeItems": normalize_item_list(include_items),
+        "ExcludeItems": normalize_item_list(exclude_items),
+        "IndexPath": normalize_plan_path(index_path),
+        "ParallelKbRoot": normalize_plan_path(parallel_kb_root),
+    }
+
+
+def add_requested_context_command_parts(command_parts: list[str], context: dict[str, Any]) -> None:
+    if context["ObjectList"]:
+        command_parts.append(f"/property:ObjectList={semicolon_join(context['ObjectList'])}")
+    if context["IncludeItems"]:
+        command_parts.append(f"/property:IncludeItems={semicolon_join(context['IncludeItems'])}")
+    if context["ExcludeItems"]:
+        command_parts.append(f"/property:ExcludeItems={semicolon_join(context['ExcludeItems'])}")
+    if context["IndexPath"]:
+        command_parts.append(f"/property:IndexPath={context['IndexPath']}")
+    if context["ParallelKbRoot"]:
+        command_parts.append(f"/property:ParallelKbRoot={context['ParallelKbRoot']}")
+
+
+def load_msbuild_exit_codes_catalog(catalog_path: Path | None = None) -> dict[str, Any]:
+    path = (catalog_path or MSBUILD_EXIT_CODES_CATALOG).resolve()
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def classify_msbuild_exit_code(exit_code: int, catalog_path: Path | None = None) -> dict[str, Any]:
+    catalog = load_msbuild_exit_codes_catalog(catalog_path)
+    for record in catalog.get("codes", []):
+        if isinstance(record, dict) and record.get("exit") == exit_code:
+            result = dict(record)
+            result["catalog_path"] = normalize_plan_path(catalog_path or MSBUILD_EXIT_CODES_CATALOG)
+            return result
+    return {
+        "exit": exit_code,
+        "category": "desconhecido",
+        "summary": "Exit code not found in curated MSBuild catalog.",
+        "wrappers": [],
+        "catalog_path": normalize_plan_path(catalog_path or MSBUILD_EXIT_CODES_CATALOG),
+    }
 
 
 def is_relative_to(path: Path, candidate_parent: Path) -> bool:
@@ -255,6 +317,11 @@ def build_msbuild_project_text(
     allow_reorg: bool,
     property_name: str,
     log_path: Path | None = None,
+    object_list: list[str] | tuple[str, ...] | None = None,
+    include_items: list[str] | tuple[str, ...] | None = None,
+    exclude_items: list[str] | tuple[str, ...] | None = None,
+    index_path: Path | None = None,
+    parallel_kb_root: Path | None = None,
 ) -> str:
     targets_path = ""
     if geneXus_dir is not None:
@@ -270,6 +337,11 @@ def build_msbuild_project_text(
         "AllowReorg": xml_escape(allow_reorg),
         "PropertyName": xml_escape(property_name),
         "LogPath": "" if log_path is None else xml_escape(log_path),
+        "ObjectList": xml_escape(semicolon_join(normalize_item_list(object_list))),
+        "IncludeItems": xml_escape(semicolon_join(normalize_item_list(include_items))),
+        "ExcludeItems": xml_escape(semicolon_join(normalize_item_list(exclude_items))),
+        "IndexPath": "" if index_path is None else xml_escape(index_path),
+        "ParallelKbRoot": "" if parallel_kb_root is None else xml_escape(parallel_kb_root),
         "KBVersion": "",
         "KBEnvironment": "",
     }
@@ -319,6 +391,11 @@ def build_msbuild_run(
     xpz_path: Path | None = None,
     genexus_dir: Path | None = None,
     msbuild_path: Path | None = None,
+    object_list: list[str] | tuple[str, ...] | None = None,
+    include_items: list[str] | tuple[str, ...] | None = None,
+    exclude_items: list[str] | tuple[str, ...] | None = None,
+    index_path: Path | None = None,
+    parallel_kb_root: Path | None = None,
     execute: bool = False,
     approval_token: str | None = None,
     backup_confirmed: bool = False,
@@ -336,6 +413,14 @@ def build_msbuild_run(
     resolved_msbuild = resolve_msbuild_path(msbuild_path, require_existing=execute)
     resolved_genexus = resolve_genexus_dir(genexus_dir, require_existing=execute)
     command_preview = build_command_preview(resolved_msbuild, project_path, operation)
+    requested_context = requested_context_payload(
+        object_list=object_list,
+        include_items=include_items,
+        exclude_items=exclude_items,
+        index_path=index_path,
+        parallel_kb_root=parallel_kb_root,
+    )
+    add_requested_context_command_parts(command_preview, requested_context)
     payload: dict[str, Any] = {
         "kind": "msbuild-run",
         "operation": operation,
@@ -350,6 +435,7 @@ def build_msbuild_run(
         "geneXus_dir": normalize_plan_path(resolved_genexus),
         "msbuild_path": normalize_plan_path(resolved_msbuild),
         "command_preview": command_preview,
+        "requested_context": requested_context,
         "timeout_seconds": timeout_seconds,
         "backup_confirmed": backup_confirmed,
         "fix": fix,
@@ -399,9 +485,15 @@ def build_msbuild_run(
         allow_reorg=allow_reorg,
         property_name=property_name,
         log_path=resolved_log_path,
+        object_list=object_list,
+        include_items=include_items,
+        exclude_items=exclude_items,
+        index_path=index_path,
+        parallel_kb_root=parallel_kb_root,
     )
     project_path.write_text(project_text, encoding="utf-8", newline="\n")
     command = build_command_preview(resolved_msbuild, project_path, operation)
+    add_requested_context_command_parts(command, requested_context)
     completed = runner(command, timeout_seconds)
 
     payload.update(
@@ -429,6 +521,11 @@ def build_msbuild_plan(
     msbuild_path: Path | None = None,
     log_path: Path,
     approval_token: str | None = None,
+    object_list: list[str] | tuple[str, ...] | None = None,
+    include_items: list[str] | tuple[str, ...] | None = None,
+    exclude_items: list[str] | tuple[str, ...] | None = None,
+    index_path: Path | None = None,
+    parallel_kb_root: Path | None = None,
 ) -> dict[str, Any]:
     operation = normalized_operation(operation)
     if operation in {"import", "export", "import-preview"} and xpz_path is None:
@@ -444,6 +541,14 @@ def build_msbuild_plan(
     ]
     if xpz_path is not None:
         command_parts.append(f"/property:XpzPath={normalize_plan_path(xpz_path)}")
+    requested_context = requested_context_payload(
+        object_list=object_list,
+        include_items=include_items,
+        exclude_items=exclude_items,
+        index_path=index_path,
+        parallel_kb_root=parallel_kb_root,
+    )
+    add_requested_context_command_parts(command_parts, requested_context)
 
     return {
         "kind": "msbuild-import-export",
@@ -457,6 +562,7 @@ def build_msbuild_plan(
         "msbuild_path": normalize_plan_path(msbuild_path),
         "log_path": normalize_plan_path(log_path),
         "command_preview": command_parts,
+        "requested_context": requested_context,
         "handoff": "Execute manually or through gated msbuild-run in a reviewed GeneXus real environment only after backup, approval, logs, import/specification/build checks, and workspace gates.",
     }
 
@@ -515,6 +621,11 @@ def add_msbuild_common_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--log-path", required=True, type=Path)
     parser.add_argument("--approval-token")
     parser.add_argument("--property-name", default="Name")
+    parser.add_argument("--object-list", action="append", default=[])
+    parser.add_argument("--include-item", dest="include_items", action="append", default=[])
+    parser.add_argument("--exclude-item", dest="exclude_items", action="append", default=[])
+    parser.add_argument("--index-path", type=Path)
+    parser.add_argument("--parallel-kb-root", type=Path)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -559,6 +670,11 @@ def plan_main(argv: list[str] | None = None) -> int:
             msbuild_path=args.msbuild_path,
             log_path=args.log_path,
             approval_token=args.approval_token,
+            object_list=args.object_list,
+            include_items=args.include_items,
+            exclude_items=args.exclude_items,
+            index_path=args.index_path,
+            parallel_kb_root=args.parallel_kb_root,
         )
     elif args.command == "msbuild-run":
         plan = build_msbuild_run(
@@ -577,6 +693,11 @@ def plan_main(argv: list[str] | None = None) -> int:
             confirm_reorg=args.confirm_reorg,
             property_name=args.property_name,
             timeout_seconds=args.timeout_seconds,
+            object_list=args.object_list,
+            include_items=args.include_items,
+            exclude_items=args.exclude_items,
+            index_path=args.index_path,
+            parallel_kb_root=args.parallel_kb_root,
         )
     else:
         plan = build_daemon_plan(

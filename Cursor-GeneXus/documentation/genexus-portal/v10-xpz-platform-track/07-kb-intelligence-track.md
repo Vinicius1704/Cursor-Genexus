@@ -38,7 +38,9 @@ O workspace possui motor executavel em `utilities/genexus_kb_intelligence.py`. E
 - `.xpz` exportado
 - `.xml` exportado
 
-O motor grava SQLite regeneravel com tabelas `metadata`, `objects`, `evidence` e `relations`, e mantem `schema_version` para bloquear consulta contra indice legado. O SQLite e derivado: pode ser descartado e reconstruido quando o XPZ/XML de origem mudar.
+O motor grava SQLite regeneravel com tabelas `metadata`, `objects`, `evidence` e `relations`, e mantem `schema_version = 2` para bloquear consulta contra indice legado. O SQLite e derivado: pode ser descartado e reconstruido quando o XPZ/XML de origem mudar.
+
+A rodada `b00e213` adiciona catalogo efetivo de tipos, `queryableByKbIntelligence`, assinatura do extrator, status de inventario, `attribute-info` e `transaction-writable-attributes`. Queries semanticas em tipo nao consultavel retornam bloqueio de catalogo com exit `11`.
 
 ## CLI local
 
@@ -104,7 +106,7 @@ O indice so deve apoiar triagem ampla quando houver metadata explicita. O motor 
 
 Estados de decisao:
 
-- liberado: gate da pasta paralela valido, `schema_version` compativel e indice construido depois da materializacao declarada.
+- liberado: gate da pasta paralela valido, `schema_version = 2` compativel, catalogo efetivo entendido e indice construido depois da materializacao declarada.
 - diagnostico minimo: metadata ausente, contraditoria ou incompleta; permite explicar o bloqueio e sugerir rebuild/sync.
 - bloqueado: schema ausente, schema incompativel, pasta real da KB, gate falho ou indice mais antigo que a materializacao.
 

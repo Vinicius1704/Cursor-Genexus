@@ -51,7 +51,7 @@ Responder perguntas de triagem usando indice derivado de XPZ/XML somente depois 
 1. Confirme que `genexus-xpz-kb-parallel-setup` executou o gate e liberou consulta.
 2. Confirme que o indice foi gerado por `utilities/genexus_kb_intelligence.py`, nao por script externo sem contrato local.
 3. Consulte `index-metadata` antes de qualquer busca ampla.
-4. Compare `schema_version`, `input_kind`, `last_index_build_run_at` e metadata explicita de materializacao quando houver.
+4. Compare `schema_version = 2`, `input_kind`, `last_index_build_run_at`, catalogo efetivo e metadata explicita de materializacao quando houver.
 5. Consulte o indice derivado em vez de ler SQLite ou XML bruto diretamente.
 6. Diferencie resultado encontrado, resultado ausente e indice possivelmente desatualizado.
 7. Aponte quando e necessario rebuild de indice ou novo sync.
@@ -66,6 +66,8 @@ Build:
 ```bash
 python utilities/genexus_kb_intelligence.py build --input PATH --input-kind auto --output-path PATH
 ```
+
+Use `--parallel-kb-root PATH` ou `--catalog-override-path PATH` apenas quando houver override local auditavel do catalogo de tipos.
 
 Query:
 
@@ -83,6 +85,9 @@ Supported query names:
 
 - `index-metadata`
 - `search-objects`
+- `list-by-type`
+- `attribute-info`
+- `transaction-writable-attributes`
 - `object-info`
 - `who-uses`
 - `what-uses`
@@ -97,6 +102,8 @@ Supported query names:
 - Nao divulgar paths locais, nomes reais de KB ou dados privados.
 - Nao usar esta skill para editar XPZ.
 - Nao aceitar schema ausente ou incompativel; exigir rebuild.
+- Nao aceitar indice schema 1; exigir rebuild com o motor atual.
+- Nao contornar `QUERY_NOT_SEMANTIC_FOR_TYPE`; use diagnostico minimo ou leitura controlada quando o catalogo marcar o tipo como nao consultavel.
 - Nao usar casos de validacao derivados de KB real em arquivos versionados.
 - Nao responder semantica funcional apenas com SQLite quando o XML oficial for necessario.
 

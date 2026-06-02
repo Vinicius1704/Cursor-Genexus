@@ -109,8 +109,9 @@ Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, gerac
 O mapa completo de uso fica em [documentation/guides/estado-operacional-atual-do-projeto.md](documentation/guides/estado-operacional-atual-do-projeto.md). Em resumo:
 
 - o projeto esta utilizavel para preflight, documentacao, validacao de contratos, leitura/edicao/composicao XPZ, KB Intelligence derivado e dry-runs MSBuild/GeneXus;
-- a Knowledge Layer deve manter `121` cards, `88` Markdown remotos e `error_count = 0`;
-- o manifesto XPZ deve cobrir `41` scripts remotos do snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`;
+- a Knowledge Layer deve manter `143` cards, `105` Markdown remotos e `error_count = 0`;
+- o manifesto XPZ deve cobrir `132` scripts remotos de topo e `6` scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`;
+- PowerShell operacional para templates XPZ e `pwsh` 7.4 ou superior; Windows PowerShell 5.1 nao e runtime valido para essa superficie;
 - `xpz_external_automation.py msbuild-plan` nunca executa;
 - `xpz_external_automation.py msbuild-run` faz dry-run por padrao e so executa com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`;
 - logs reais dentro do repo precisam ficar sob `artifacts/temporary`;
@@ -128,7 +129,7 @@ git status -sb
 
 ## KB Intelligence local
 
-O utilitario `utilities/genexus_kb_intelligence.py` materializa um indice SQLite derivado para triagem tecnica e funcional inicial. Ele aceita pasta XML paralela, `.xpz` ou `.xml` exportado, e expoe consultas compativeis com a trilha remota curada: `index-metadata`, `search-objects`, `list-by-type`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic` e `functional-trace-basic`.
+O utilitario `utilities/genexus_kb_intelligence.py` materializa um indice SQLite derivado para triagem tecnica e funcional inicial. Ele aceita pasta XML paralela, `.xpz` ou `.xml` exportado, e expoe consultas compativeis com a trilha remota curada: `index-metadata`, `search-objects`, `list-by-type`, `attribute-info`, `transaction-writable-attributes`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic` e `functional-trace-basic`.
 
 Esse indice nunca substitui XML/XPZ como fonte normativa. Antes de consulta ampla em acervo real, valide gate de pasta paralela e frescor explicito de metadata. A documentacao detalhada fica em [documentation/guides/kb-intelligence-local-playbook.md](documentation/guides/kb-intelligence-local-playbook.md).
 
@@ -143,7 +144,9 @@ python utilities/genexus_kb_intelligence.py validate-queries --index-path artifa
 
 Regras essenciais:
 
-- `metadata`, `objects`, `evidence`, `relations` e `schema_version` formam o contrato do SQLite.
+- `metadata`, `objects`, `evidence`, `relations` e `schema_version = 2` formam o contrato do SQLite; indice schema 1 exige rebuild.
+- o catalogo efetivo de tipos vem de `documentation/references/gx-object-type-catalog.json`, com override opcional por `--parallel-kb-root` ou `--catalog-override-path`.
+- queries semanticas em tipo `queryableByKbIntelligence=false` retornam `blocked=true`, `reason=QUERY_NOT_SEMANTIC_FOR_TYPE` e exit `11`.
 - `last_index_build_run_at` e gravado pelo build; `last_xpz_materialization_run_at` so entra quando fornecido explicitamente por metadata.
 - ausencia no indice nao prova inexistencia; prova apenas que o extrator nao encontrou evidencia dentro do escopo indexado.
 - fixtures, validacoes e exemplos versionados devem ser sinteticos.

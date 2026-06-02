@@ -2,11 +2,11 @@
   "genexus_knowledge_schema_version": "1.0",
   "source_snapshot": {
     "repository": "https://github.com/GxBrasilNOficial/GeneXus-XPZ-Skills",
-    "commit": "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b",
-    "remote_markdown_count": 88,
-    "previous_commit": "1701a40b91a372613d7035a46dd095a9735f8a94",
-    "incremental_update_date": "2026-05-13",
-    "post_snapshot_commits_absorbed": 195
+    "commit": "b00e213f09710cdd2ad5799adc95b3b4a0fb82b6",
+    "remote_markdown_count": 105,
+    "previous_commit": "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b",
+    "incremental_update_date": "2026-06-02",
+    "post_snapshot_commits_absorbed": 370
   },
   "cards": [
     {
@@ -420,7 +420,9 @@
         "historico/kb-intelligence/22-kb-intelligence-fase-6-contrato-functional-trace-basic.md",
         "historico/kb-intelligence/29-kb-intelligence-estudo-update-incremental.md",
         "documentation/guides/kb-intelligence-local-playbook.md",
-        "kb-intelligence-guia-metodologico-agente.md"
+        "kb-intelligence-guia-metodologico-agente.md",
+        "documentation/references/gx-object-type-catalog.json",
+        "scripts/GeneXusTransactionWritabilityCore.py"
       ],
       "skills": [
         "genexus-xpz-index-triage",
@@ -434,21 +436,32 @@
         "consulta",
         "functional-trace-basic",
         "XML oficial",
-        "ordem de leitura"
+        "ordem de leitura",
+        "attribute-info",
+        "transaction-writable-attributes",
+        "queryableByKbIntelligence",
+        "schema 2",
+        "catalog override"
       ],
       "guardrails": [
         "ausencia no indice nao prova inexistencia",
         "nao consultar SQLite fora de gate",
         "nao inferir frescor por data de arquivo",
         "tratar schema_version incompativel como rebuild obrigatorio",
-        "indice orienta leitura; XML oficial fecha semantica"
+        "indice orienta leitura; XML oficial fecha semantica",
+        "schema 1 exige rebuild",
+        "bloquear queries semanticas em tipo nao consultavel",
+        "usar catalogo efetivo antes de triagem semantica"
       ],
       "agent_actions": [
         "gerar indice com utilities/genexus_kb_intelligence.py build",
         "consultar index-metadata antes de triagem ampla",
         "consultar indice derivado",
         "validar casos sinteticos com validate-queries quando o indice virar gate",
-        "decidir rebuild ou sync"
+        "decidir rebuild ou sync",
+        "consultar attribute-info quando a pergunta for sobre atributo",
+        "consultar transaction-writable-attributes para gravabilidade transacional",
+        "respeitar bloqueio QUERY_NOT_SEMANTIC_FOR_TYPE"
       ],
       "portal_refs": [
         "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
@@ -5545,6 +5558,894 @@
       ],
       "kb_scope": "xpz",
       "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-sync-skill-md.md"
+    },
+    {
+      "card_id": "remote-10a-gx-export-task-labels-md",
+      "title": "Remote Markdown: 10A Gx Export Task Labels",
+      "summary": "Curated traceability card for remote Markdown 10a-gx-export-task-labels.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "export task labels",
+        "export-task-label"
+      ],
+      "source_paths": [
+        "10a-gx-export-task-labels.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "10a-gx-export-task-labels.md",
+        "export-task-labels",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-10a-gx-export-task-labels-md.md"
+    },
+    {
+      "card_id": "remote-13-revisao-pre-push-md",
+      "title": "Remote Markdown: 13 Revisao Pre Push",
+      "summary": "Curated traceability card for remote Markdown 13-revisao-pre-push.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "pre push",
+        "pre-push"
+      ],
+      "source_paths": [
+        "13-revisao-pre-push.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-build"
+      ],
+      "query_terms": [
+        "13-revisao-pre-push.md",
+        "pre-push",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-13-revisao-pre-push-md.md"
+    },
+    {
+      "card_id": "remote-historico-agents-md",
+      "title": "Remote Markdown: Historico Agents",
+      "summary": "Curated traceability card for remote Markdown historico/AGENTS.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "history"
+      ],
+      "source_paths": [
+        "historico/AGENTS.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "query_terms": [
+        "historico/AGENTS.md",
+        "history",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-agents-md.md"
+    },
+    {
+      "card_id": "remote-historico-base-geral-2026-05-14-import-wrapper-join-cssproperties-md",
+      "title": "Remote Markdown: Historico Base Geral 2026 05 14 Import Wrapper Join Cssproperties",
+      "summary": "Curated traceability card for remote Markdown historico/base-geral/2026-05-14-import-wrapper-join-cssproperties.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "history"
+      ],
+      "source_paths": [
+        "historico/base-geral/2026-05-14-import-wrapper-join-cssproperties.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "query_terms": [
+        "historico/base-geral/2026-05-14-import-wrapper-join-cssproperties.md",
+        "history",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-base-geral-2026-05-14-import-wrapper-join-cssproperties-md.md"
+    },
+    {
+      "card_id": "remote-historico-export-task-label-matrix-20260530-readme-md",
+      "title": "Remote Markdown: Historico Export Task Label Matrix 20260530 Readme",
+      "summary": "Curated traceability card for remote Markdown historico/export-task-label-matrix-20260530/README.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "export task labels",
+        "export-task-label"
+      ],
+      "source_paths": [
+        "historico/export-task-label-matrix-20260530/README.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "historico/export-task-label-matrix-20260530/README.md",
+        "export-task-labels",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-export-task-label-matrix-20260530-readme-md.md"
+    },
+    {
+      "card_id": "remote-historico-handoff-export-task-label-dataview-sdp-colega-20260530-md",
+      "title": "Remote Markdown: Historico Handoff Export Task Label Dataview Sdp Colega 20260530",
+      "summary": "Curated traceability card for remote Markdown historico/handoff-export-task-label-dataview-sdp-colega-20260530.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "export task labels",
+        "export-task-label"
+      ],
+      "source_paths": [
+        "historico/handoff-export-task-label-dataview-sdp-colega-20260530.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "historico/handoff-export-task-label-dataview-sdp-colega-20260530.md",
+        "export-task-labels",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-handoff-export-task-label-dataview-sdp-colega-20260530-md.md"
+    },
+    {
+      "card_id": "remote-historico-ideiasimplementadas-202605-md",
+      "title": "Remote Markdown: Historico Ideiasimplementadas 202605",
+      "summary": "Curated traceability card for remote Markdown historico/IdeiasImplementadas_202605.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "history"
+      ],
+      "source_paths": [
+        "historico/IdeiasImplementadas_202605.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "query_terms": [
+        "historico/IdeiasImplementadas_202605.md",
+        "history",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-ideiasimplementadas-202605-md.md"
+    },
+    {
+      "card_id": "remote-scripts-maintenance-readme-md",
+      "title": "Remote Markdown: Scripts Maintenance Readme",
+      "summary": "Curated traceability card for remote Markdown scripts-maintenance/README.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "empirical xml"
+      ],
+      "source_paths": [
+        "scripts-maintenance/README.md"
+      ],
+      "skills": [
+        "genexus-xpz-workflow"
+      ],
+      "query_terms": [
+        "scripts-maintenance/README.md",
+        "empirical-xml",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-scripts-maintenance-readme-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-quality-checklist-md",
+      "title": "Remote Markdown: Xpz Builder Quality Checklist",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/quality-checklist.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/quality-checklist.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/quality-checklist.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-quality-checklist-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-api-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Api",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/api.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/api.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/api.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-api-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-dataprovider-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Dataprovider",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/dataprovider.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/dataprovider.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/dataprovider.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-dataprovider-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-panel-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Panel",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/panel.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/panel.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/panel.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-panel-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-procedure-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Procedure",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/procedure.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/procedure.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/procedure.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-procedure-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-transaction-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Transaction",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/transaction.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/transaction.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/transaction.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-transaction-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-webpanel-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Webpanel",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/webpanel.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/webpanel.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/webpanel.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-webpanel-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-responsibilities-by-type-workwithforweb-md",
+      "title": "Remote Markdown: Xpz Builder Responsibilities By Type Workwithforweb",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/responsibilities-by-type/workwithforweb.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/responsibilities-by-type/workwithforweb.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/responsibilities-by-type/workwithforweb.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-workwithforweb-md.md"
+    },
+    {
+      "card_id": "remote-xpz-builder-wwp-packaging-md",
+      "title": "Remote Markdown: Xpz Builder Wwp Packaging",
+      "summary": "Curated traceability card for remote Markdown xpz-builder/wwp-packaging.md from the b00e213 GeneXus XPZ skills snapshot.",
+      "topics": [
+        "xpz",
+        "builder"
+      ],
+      "source_paths": [
+        "xpz-builder/wwp-packaging.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "xpz-builder/wwp-packaging.md",
+        "builder",
+        "b00e213"
+      ],
+      "guardrails": [
+        "curadoria segura sem copia literal",
+        "nao versionar XPZ ou JSON bruto",
+        "validacao local nao substitui GeneXus real"
+      ],
+      "agent_actions": [
+        "usar como referencia resumida",
+        "seguir cards conceituais relacionados"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/04-remote-markdown-coverage.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "remote_markdown",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-wwp-packaging-md.md"
+    },
+    {
+      "card_id": "xpz-export-task-labels",
+      "title": "XPZ Export Task Labels",
+      "summary": "Use exportTaskLabel and package inventory as traceability gates, including WorkWith to WorkWithForWeb alias resolution.",
+      "topics": [
+        "xpz",
+        "export-task-label",
+        "package-inventory"
+      ],
+      "source_paths": [
+        "10a-gx-export-task-labels.md",
+        "xpz-builder/quality-checklist.md"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-xpz-msbuild-import-export"
+      ],
+      "query_terms": [
+        "exportTaskLabel",
+        "ObjectList",
+        "WorkWith",
+        "WorkWithForWeb",
+        "inventario de pacote"
+      ],
+      "guardrails": [
+        "validar inventario antes de declarar pacote",
+        "resolver alias WorkWith apenas com evidencia",
+        "nao copiar matrizes historicas brutas"
+      ],
+      "agent_actions": [
+        "validar labels",
+        "conferir inventario de pacote",
+        "registrar alias resolvido"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/12-export-task-labels-and-package-inventory.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-export-task-labels.md"
+    },
+    {
+      "card_id": "xpz-msbuild-exit-codes",
+      "title": "XPZ MSBuild Exit Codes Catalog",
+      "summary": "Classify MSBuild and GeneXus command exits through a curated catalog before deciding retry, abort or external validation.",
+      "topics": [
+        "xpz",
+        "msbuild",
+        "exit-codes"
+      ],
+      "source_paths": [
+        "scripts/msbuild-exit-codes.catalog.json",
+        "13-revisao-pre-push.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-build",
+        "genexus-xpz-msbuild-import-export"
+      ],
+      "query_terms": [
+        "msbuild-exit-codes",
+        "exit code",
+        "retry",
+        "abort",
+        "classificacao"
+      ],
+      "guardrails": [
+        "catalogo classifica sinal, nao executa GeneXus",
+        "falha externa real precisa log e ambiente"
+      ],
+      "agent_actions": [
+        "classificar exit code",
+        "registrar acao recomendada",
+        "pedir validacao externa quando necessario"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/08-msbuild-headless-and-daemon.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-msbuild-exit-codes.md"
+    },
+    {
+      "card_id": "xpz-object-type-catalog",
+      "title": "XPZ Effective Object Type Catalog",
+      "summary": "Load the base GeneXus type catalog with optional parallel KB or explicit overrides before indexing or semantic queries.",
+      "topics": [
+        "kb-intelligence",
+        "object-type-catalog",
+        "queryability"
+      ],
+      "source_paths": [
+        "scripts/README-kb-intelligence.md",
+        "scripts/gx-object-type-catalog.json"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-kb-parallel-setup"
+      ],
+      "query_terms": [
+        "effective catalog",
+        "queryableByKbIntelligence",
+        "catalog override",
+        "schema 2"
+      ],
+      "guardrails": [
+        "schema 1 exige rebuild",
+        "override efetivo nao substitui catalogo base",
+        "bloquear queries semanticas em tipo nao consultavel"
+      ],
+      "agent_actions": [
+        "carregar catalogo efetivo",
+        "validar queryability",
+        "rebuildar indice legado"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-object-type-catalog.md"
+    },
+    {
+      "card_id": "xpz-pre-push-review",
+      "title": "XPZ Pre Push Review",
+      "summary": "Run PowerShell 7.4+ mechanical checks and a semantic pre-push review before publishing XPZ platform changes.",
+      "topics": [
+        "xpz",
+        "pre-push",
+        "powershell"
+      ],
+      "source_paths": [
+        "13-revisao-pre-push.md",
+        "scripts/Invoke-PrePushMechanicalChecks.ps1"
+      ],
+      "skills": [
+        "genexus-xpz-workflow",
+        "genexus-xpz-msbuild-build"
+      ],
+      "query_terms": [
+        "pre-push",
+        "VEREDICTO",
+        "pwsh",
+        "PowerShell 7.4",
+        "BOM"
+      ],
+      "guardrails": [
+        "pwsh 7.4 ou superior",
+        "separar checks mecanicos de veredicto semantico",
+        "nao autoeditar por relatorio bruto"
+      ],
+      "agent_actions": [
+        "validar runtime PowerShell",
+        "rodar checks mecanicos",
+        "emitir veredicto semantico"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/13-pre-push-review.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-pre-push-review.md"
+    },
+    {
+      "card_id": "xpz-transaction-writability",
+      "title": "XPZ Transaction Writability",
+      "summary": "Treat writable attributes as Transaction-derived evidence for package planning and KB Intelligence triage.",
+      "topics": [
+        "kb-intelligence",
+        "transaction",
+        "writability"
+      ],
+      "source_paths": [
+        "scripts/GeneXusTransactionWritabilityCore.py",
+        "xpz-builder/responsibilities-by-type/transaction.md"
+      ],
+      "skills": [
+        "genexus-xpz-index-triage",
+        "genexus-xpz-builder"
+      ],
+      "query_terms": [
+        "transaction-writable-attributes",
+        "attribute-info",
+        "writable attributes",
+        "Transaction"
+      ],
+      "guardrails": [
+        "gravabilidade e evidencia de triagem, nao prova runtime",
+        "usar fixtures sinteticas nos testes"
+      ],
+      "agent_actions": [
+        "consultar atributos gravaveis",
+        "cruzar atributo com transacoes",
+        "planejar leitura XML adicional"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/07-kb-intelligence-track.md"
+      ],
+      "confidence": "strong_signal",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-transaction-writability.md"
     }
   ],
   "remote_markdown_sources": [
@@ -6458,6 +7359,186 @@
         "xpz-sync-operational-copy"
       ],
       "curation_group": "skills",
+      "status": "curated"
+    },
+    {
+      "remote_path": "10a-gx-export-task-labels.md",
+      "card_id": "remote-10a-gx-export-task-labels-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-10a-gx-export-task-labels-md.md",
+      "concept_cards": [
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "export-task-labels",
+      "status": "curated"
+    },
+    {
+      "remote_path": "13-revisao-pre-push.md",
+      "card_id": "remote-13-revisao-pre-push-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-13-revisao-pre-push-md.md",
+      "concept_cards": [
+        "xpz-pre-push-review"
+      ],
+      "curation_group": "pre-push",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/AGENTS.md",
+      "card_id": "remote-historico-agents-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-agents-md.md",
+      "concept_cards": [
+        "xpz-agent-preflight"
+      ],
+      "curation_group": "history",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/IdeiasImplementadas_202605.md",
+      "card_id": "remote-historico-ideiasimplementadas-202605-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-ideiasimplementadas-202605-md.md",
+      "concept_cards": [
+        "xpz-agent-preflight"
+      ],
+      "curation_group": "history",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/base-geral/2026-05-14-import-wrapper-join-cssproperties.md",
+      "card_id": "remote-historico-base-geral-2026-05-14-import-wrapper-join-cssproperties-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-base-geral-2026-05-14-import-wrapper-join-cssproperties-md.md",
+      "concept_cards": [
+        "xpz-agent-preflight"
+      ],
+      "curation_group": "history",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/export-task-label-matrix-20260530/README.md",
+      "card_id": "remote-historico-export-task-label-matrix-20260530-readme-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-export-task-label-matrix-20260530-readme-md.md",
+      "concept_cards": [
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "export-task-labels",
+      "status": "curated"
+    },
+    {
+      "remote_path": "historico/handoff-export-task-label-dataview-sdp-colega-20260530.md",
+      "card_id": "remote-historico-handoff-export-task-label-dataview-sdp-colega-20260530-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-historico-handoff-export-task-label-dataview-sdp-colega-20260530-md.md",
+      "concept_cards": [
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "export-task-labels",
+      "status": "curated"
+    },
+    {
+      "remote_path": "scripts-maintenance/README.md",
+      "card_id": "remote-scripts-maintenance-readme-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-scripts-maintenance-readme-md.md",
+      "concept_cards": [
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "empirical-xml",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/quality-checklist.md",
+      "card_id": "remote-xpz-builder-quality-checklist-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-quality-checklist-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/api.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-api-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-api-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/dataprovider.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-dataprovider-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-dataprovider-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/panel.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-panel-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-panel-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/procedure.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-procedure-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-procedure-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/transaction.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-transaction-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-transaction-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels",
+        "xpz-transaction-writability"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/webpanel.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-webpanel-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-webpanel-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/responsibilities-by-type/workwithforweb.md",
+      "card_id": "remote-xpz-builder-responsibilities-by-type-workwithforweb-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-responsibilities-by-type-workwithforweb-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
+      "status": "curated"
+    },
+    {
+      "remote_path": "xpz-builder/wwp-packaging.md",
+      "card_id": "remote-xpz-builder-wwp-packaging-md",
+      "card_path": "documentation/genexus-knowledge/cards/remote-markdown/remote-xpz-builder-wwp-packaging-md.md",
+      "concept_cards": [
+        "xpz-conservative-builder",
+        "xpz-export-task-labels"
+      ],
+      "curation_group": "builder",
       "status": "curated"
     }
   ]

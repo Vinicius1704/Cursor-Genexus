@@ -2,56 +2,1355 @@
   "schema_version": "1.0",
   "source_snapshot": {
     "repository": "https://github.com/GxBrasilNOficial/GeneXus-XPZ-Skills",
-    "commit": "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b",
-    "remote_script_count": 41
+    "commit": "b00e213f09710cdd2ad5799adc95b3b4a0fb82b6",
+    "remote_script_count": 132,
+    "maintenance_script_count": 6,
+    "previous_commit": "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b",
+    "post_snapshot_commits_absorbed": 370,
+    "excluded_nested_tooling_count": 1
   },
   "absorption_policy": {
     "execution_model": "gated_real_execution",
     "default_execution": "dry-run",
     "approval_token": "I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION",
-    "kbexemplo_policy": "Remote kbexemplo JSON files are behavior references only; versioned tests use synthetic fixtures."
+    "kbexemplo_policy": "Remote validation JSON files are behavior references only; versioned tests use synthetic fixtures.",
+    "curation_policy": "Top-level scripts are classified as local surfaces; nested Cursor MCP tooling is documented as excluded tooling, not XPZ runtime memory."
   },
+  "excluded_remote_paths": [
+    {
+      "remote_path": "scripts/cursor-global-instructions-mcp/server.py",
+      "reason": "Nested Cursor MCP tooling outside the 132 top-level XPZ script surface."
+    }
+  ],
   "scripts": [
-    {"remote_path": "scripts/append-procedure-dp-molds.ps1", "absorption_mode": "doc_generation", "local_surface": "sanitized mold documentation policy", "tests": ["test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/append-transaction-molds.ps1", "absorption_mode": "doc_generation", "local_surface": "sanitized mold documentation policy", "tests": ["test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Build-GeneXusImportFileEnvelope.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Build-GeneXusImportFileEnvelope.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Build-KbIntelligenceIndex.ps1", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py build", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Build-KbIntelligenceIndex.py", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py build", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/generate-kb-advanced-docs.ps1", "absorption_mode": "doc_generation", "local_surface": "documentation/genexus-portal/v10-xpz-platform-track", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/generate-kb-inventory.ps1", "absorption_mode": "doc_generation", "local_surface": "ephemeral inventory policy and workspace contracts", "tests": ["test_xpz_scripts_absorption.py", "workspace_contracts.py"], "status": "absorbed"},
-    {"remote_path": "scripts/GeneXusMsBuildPathContract.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py path gates", "tests": ["test_xpz_external_automation.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Get-GeneXusKbProperty.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run kb-property", "tests": ["test_xpz_external_automation.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/gx-object-type-catalog.json", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py type catalog", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Invoke-GeneXusKbBuildAll.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run build-all", "tests": ["test_xpz_external_automation.py", "test_genexus_knowledge.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Invoke-GeneXusKbSpecifyGenerate.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run specify-generate", "tests": ["test_xpz_external_automation.py", "test_genexus_knowledge.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Invoke-GeneXusXpzExport.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run export", "tests": ["test_xpz_external_automation.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Invoke-GeneXusXpzImport.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run import", "tests": ["test_xpz_external_automation.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/kb-intelligence-kbexemplo.validation-extraction-basic.json", "absorption_mode": "synthetic_fixture_only", "local_surface": "synthetic KB Intelligence extraction tests", "tests": ["test_genexus_kb_intelligence.py synthetic extraction"], "status": "absorbed"},
-    {"remote_path": "scripts/kb-intelligence-kbexemplo.validation-extraction-extended.json", "absorption_mode": "synthetic_fixture_only", "local_surface": "synthetic KB Intelligence extended extraction tests", "tests": ["test_genexus_kb_intelligence.py synthetic extended extraction"], "status": "absorbed"},
-    {"remote_path": "scripts/kb-intelligence-kbexemplo.validation-extraction-semantic.json", "absorption_mode": "synthetic_fixture_only", "local_surface": "synthetic KB Intelligence semantic tests", "tests": ["test_genexus_kb_intelligence.py synthetic semantic"], "status": "absorbed"},
-    {"remote_path": "scripts/kb-intelligence-kbexemplo.validation-inventory-extended.json", "absorption_mode": "synthetic_fixture_only", "local_surface": "synthetic KB Intelligence inventory tests", "tests": ["test_genexus_kb_intelligence.py synthetic inventory"], "status": "absorbed"},
-    {"remote_path": "scripts/kb-intelligence-kbexemplo.validation-queries-functional-trace.json", "absorption_mode": "synthetic_fixture_only", "local_surface": "synthetic KB Intelligence functional trace tests", "tests": ["test_genexus_kb_intelligence.py synthetic functional trace"], "status": "absorbed"},
-    {"remote_path": "scripts/kb-intelligence-kbexemplo.validation-queries-impact.json", "absorption_mode": "synthetic_fixture_only", "local_surface": "synthetic KB Intelligence impact tests", "tests": ["test_genexus_kb_intelligence.py synthetic impact"], "status": "absorbed"},
-    {"remote_path": "scripts/Open-GeneXusKbHeadless.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run open", "tests": ["test_xpz_external_automation.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Query-KbIntelligenceIndex.ps1", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py query", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Query-KbIntelligenceIndex.py", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py query", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/README-kb-intelligence.md", "absorption_mode": "doc_generation", "local_surface": "documentation/guides/kb-intelligence-local-playbook.md", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Sync-GeneXusXpzToXml.ps1", "absorption_mode": "local_xml_gate", "local_surface": "utilities/genexus_kb_intelligence.py XPZ/XML adapters", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusImportFileEnvelope.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-GeneXusImportFileEnvelope.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusKbConsistency.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run consistency", "tests": ["test_xpz_external_automation.py", "test_genexus_knowledge.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusMsBuildSetup.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run probe", "tests": ["test_xpz_external_automation.py", "test_genexus_knowledge.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusRuntimeFreshness.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "runtime freshness gates and msbuild-run evidence", "tests": ["test_xpz_external_automation.py", "test_genexus_knowledge.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusSourceSanity.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-GeneXusSourceSanity.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusTransactionCoherence.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-GeneXusTransactionCoherence.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-GeneXusXpzImportPreview.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run import-preview", "tests": ["test_xpz_external_automation.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-KbIntelligenceQueries.ps1", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py validate-queries", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-KbIntelligenceQueries.py", "absorption_mode": "python_engine", "local_surface": "utilities/genexus_kb_intelligence.py validate-queries", "tests": ["test_genexus_kb_intelligence.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-XpzKbMetadataWrapper.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-XpzKbMetadataWrapper.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-XpzPackageCollision.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-XpzPackageCollision.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-XpzSetupAudit.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-XpzSetupAudit.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-XpzSetupFreshness.ps1", "absorption_mode": "local_xml_gate", "local_surface": "workspace setup freshness gates", "tests": ["test_xpz_scripts_absorption.py", "workspace_contracts.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Test-XpzWrapperInventory.ps1", "absorption_mode": "local_xml_gate", "local_surface": "templates/powershell/xpz-platform/Test-XpzWrapperInventory.example.ps1", "tests": ["test_genexus_knowledge.py", "test_xpz_scripts_absorption.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Update-XpzDocSection.ps1", "absorption_mode": "doc_generation", "local_surface": "versioned documentation update policy", "tests": ["test_xpz_scripts_absorption.py", "workspace_contracts.py"], "status": "absorbed"},
-    {"remote_path": "scripts/Watch-GeneXusMsBuildLog.ps1", "absorption_mode": "real_msbuild_gate", "local_surface": "utilities/xpz_external_automation.py msbuild-run watch-log", "tests": ["test_xpz_external_automation.py", "test_genexus_knowledge.py"], "status": "absorbed"}
+    {
+      "remote_path": "scripts-maintenance/Build-ExportTaskLabelCoverageMap.ps1",
+      "absorption_mode": "maintenance_reference",
+      "local_surface": "summarized exportTaskLabel maintenance reference",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts-maintenance/GeneXusExportTaskLabelSupport.ps1",
+      "absorption_mode": "maintenance_reference",
+      "local_surface": "summarized exportTaskLabel maintenance reference",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts-maintenance/Invoke-ExportTaskLabelCampaign.ps1",
+      "absorption_mode": "maintenance_reference",
+      "local_surface": "summarized exportTaskLabel maintenance reference",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts-maintenance/Merge-ExportTaskLabelCampaignResults.ps1",
+      "absorption_mode": "maintenance_reference",
+      "local_surface": "summarized exportTaskLabel maintenance reference",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts-maintenance/README.md",
+      "absorption_mode": "maintenance_reference",
+      "local_surface": "summarized exportTaskLabel maintenance reference",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts-maintenance/Run-ExportTaskLabelMatrix.ps1",
+      "absorption_mode": "maintenance_reference",
+      "local_surface": "summarized exportTaskLabel maintenance reference",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Build-GeneXusImportFileEnvelope.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Build-GeneXusImportFileEnvelope.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Build-KbIntelligenceIndex.ps1",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py build",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Build-KbIntelligenceIndex.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py build",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Compare-GeneXusPanelShape.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Copy-GeneXusAcervoToFront.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Edit-GeneXusXmlSurgical.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Extract-XpzObject.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Find-CsAttributeAssignments.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusCsAttributeAssignmentSupport.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusKbDeployBinSupport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusKbDeploymentEnvironmentSupport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusKbEnvironmentInventorySupport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusKbIntelligenceExtractorContract.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusMsBuildCategoryBSupport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusMsBuildGamPlatformsSupport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusMsBuildPathContract.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py path gates",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusMsBuildWatcherSupport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusObjectListIdentityPreflight.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusObjectTypeCatalogCore.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_object_type_catalog.py",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusObjectTypeCatalogSupport.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusPackageInventorySupport.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusPlatformObjectsCatalogSupport.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusPythonPrerequisite.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusTransactionWritabilityCore.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py transaction writability queries",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusTransactionWritabilitySupport.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusXmlSurgicalEditSupport.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/GeneXusXpzExportInventoryGovernance.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Get-GeneXusImportPackageObjectInventory.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Get-GeneXusKbEnvironmentNames.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Get-GeneXusKbProperty.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run kb-property",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Get-GeneXusObjectSummary.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Get-GeneXusXpzLastUpdate.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Install-CursorGlobalInstructionsMcp.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Invoke-GeneXusKbBuildAll.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run build-all",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_genexus_knowledge.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Invoke-GeneXusKbSpecifyGenerate.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run specify-generate",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_genexus_knowledge.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Invoke-GeneXusXpzExport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run export",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Invoke-GeneXusXpzImport.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run import",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Invoke-ParallelKbEnvelopeScan.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Invoke-PrePushMechanicalChecks.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/New-GeneXusUnknownTypeMaintainerPrompt.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/New-GeneXusXpzFront.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/New-XpzImportPackage.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/New-XpzImportPackage.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/xpz_external_automation.py package planning",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Open-GeneXusKbHeadless.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run open",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Query-KbIntelligenceIndex.ps1",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py query",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Query-KbIntelligenceIndex.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py query",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/README-kb-intelligence.md",
+      "absorption_mode": "doc_generation",
+      "local_surface": "documentation/guides/kb-intelligence-local-playbook.md",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Read-MsBuildImportSignals.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Register-GeneXusObjectTypeCatalogOverride.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Resolve-GeneXusKbIdentity.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Set-XpzKbSourceMetadataDeployment.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Set-XpzSetupAuditTimestamp.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Show-FileWhitespace.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Sync-GeneXusXpzToXml.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "utilities/genexus_kb_intelligence.py XPZ/XML adapters",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-EditGeneXusXmlSurgicalContract.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-FindCsAttributeAssignmentsContract.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusBCDependency.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusBatchDependencyOrdering.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusDeployBinFreshness.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusFrontAcervoDrift.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusImportFileEnvelope.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-GeneXusImportFileEnvelope.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusImportPackageObjectInventorySelfTest.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusKbConsistency.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run consistency",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_genexus_knowledge.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusKbIntelligenceExtractorSignatureSelfTest.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusKbIntelligenceWritabilityParity.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusMsBuildCategoryBSupportSelfTest.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusMsBuildDiscoveryContract.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusMsBuildGamPlatformsSupportSelfTest.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusMsBuildSetup.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run probe",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_genexus_knowledge.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusNewWritableTargets.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusObjectListIdentityPreflightSelfTest.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusPackageInventorySupportSelfTest.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusPlatformObjectsCatalogSelfTest.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusProcedureSubPattern.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusRuntimeFreshness.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "runtime freshness gates and msbuild-run evidence",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_genexus_knowledge.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusSourceSanity.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-GeneXusSourceSanity.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusTransactionCoherence.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-GeneXusTransactionCoherence.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusTransactionWritability.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusUnexpectedCharacter.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusUnknownTypeDiscoverySelfTest.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusWorkWithWebApply.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusXpzExportErrorBarringSelfTest.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusXpzExportSubStateClassifierSelfTest.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-GeneXusXpzImportPreview.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run import-preview",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-KbIntelligenceAttributeFormulaExtractionSelfTest.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-KbIntelligenceQueries.ps1",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py validate-queries",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-KbIntelligenceQueries.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py validate-queries",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-KbIntelligenceQueryableGuardSelfTest.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-MsBuildExitCodesCatalog.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-MsBuildImportSignalsClassifier.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-NewXpzImportPackage.py",
+      "absorption_mode": "python_engine",
+      "local_surface": "local Python test parity for sanitized engines",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-PrePushMsBuildProbeDocParity.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-PrePushTraceabilityCoverage.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-PsScriptsParse.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-PyScriptsParse.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzBuilderPackageInventorySelfTest.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzCatalogOverrideSessionReminder.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzKbDeploymentMetadata.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py gated dry-run plans",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzKbMetadataWrapper.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-XpzKbMetadataWrapper.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzObjetosDaKbNaming.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzPackageCollision.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-XpzPackageCollision.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzPowerShellRuntime.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzSetupAudit.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-XpzSetupAudit.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzSetupAuditTimestampEolSelfTest.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzSetupFreshness.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "workspace setup freshness gates",
+      "tests": [
+        "test_xpz_scripts_absorption.py",
+        "workspace_contracts.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzSyncKbMetadataSelfTest.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzWrapperInventory.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "templates/powershell/xpz-platform/Test-XpzWrapperInventory.example.ps1",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Test-XpzWrapperInventorySelfTest.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Update-XpzDocSection.ps1",
+      "absorption_mode": "doc_generation",
+      "local_surface": "versioned documentation update policy",
+      "tests": [
+        "test_xpz_scripts_absorption.py",
+        "workspace_contracts.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Update-XpzKbSourceMetadataIdentity.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/Watch-GeneXusMsBuildLog.ps1",
+      "absorption_mode": "real_msbuild_gate",
+      "local_surface": "utilities/xpz_external_automation.py msbuild-run watch-log",
+      "tests": [
+        "test_xpz_external_automation.py",
+        "test_genexus_knowledge.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/XpzKbSourceMetadataEditSupport.ps1",
+      "absorption_mode": "local_xml_gate",
+      "local_surface": "sanitized local XML/package gate templates",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/XpzTextFileEolSupport.ps1",
+      "absorption_mode": "template_only",
+      "local_surface": "sanitized operational reference template",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/append-procedure-dp-molds.ps1",
+      "absorption_mode": "doc_generation",
+      "local_surface": "sanitized mold documentation policy",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/append-transaction-molds.ps1",
+      "absorption_mode": "doc_generation",
+      "local_surface": "sanitized mold documentation policy",
+      "tests": [
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/generate-kb-advanced-docs.ps1",
+      "absorption_mode": "doc_generation",
+      "local_surface": "documentation/genexus-portal/v10-xpz-platform-track",
+      "tests": [
+        "test_genexus_knowledge.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/generate-kb-inventory.ps1",
+      "absorption_mode": "doc_generation",
+      "local_surface": "ephemeral inventory policy and workspace contracts",
+      "tests": [
+        "test_xpz_scripts_absorption.py",
+        "workspace_contracts.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/gx-object-type-catalog.json",
+      "absorption_mode": "python_engine",
+      "local_surface": "utilities/genexus_kb_intelligence.py type catalog",
+      "tests": [
+        "test_genexus_kb_intelligence.py",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/gx-platform-objects.json",
+      "absorption_mode": "python_engine",
+      "local_surface": "documentation/references/gx-platform-objects.json",
+      "tests": [
+        "test_xpz_scripts_absorption.py",
+        "test_genexus_kb_intelligence.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-attribute-formula.validation-extraction.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence fixture policy",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic fixtures",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-fabricabrasil.validation-extraction-attribute-formula.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence fixture policy",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic fixtures",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-fabricabrasil.validation-extraction-webcomponent-create.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence fixture policy",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic fixtures",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-extraction-basic.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence extraction tests",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic extraction"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-extraction-extended.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence extended extraction tests",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic extended extraction"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-extraction-semantic.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence semantic tests",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic semantic"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-inventory-extended.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence inventory tests",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic inventory"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-queries-functional-trace.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence functional trace tests",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic functional trace"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-queries-impact.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence impact tests",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic impact"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-kbexemplo.validation-queries-writability.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence fixture policy",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic fixtures",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-wseducacaospteste.validation-extraction-attribute-formula.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence fixture policy",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic fixtures",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/kb-intelligence-wseducacaospteste.validation-queries-writability.json",
+      "absorption_mode": "synthetic_fixture_only",
+      "local_surface": "synthetic KB Intelligence fixture policy",
+      "tests": [
+        "test_genexus_kb_intelligence.py synthetic fixtures",
+        "test_xpz_scripts_absorption.py"
+      ],
+      "status": "absorbed"
+    },
+    {
+      "remote_path": "scripts/msbuild-exit-codes.catalog.json",
+      "absorption_mode": "python_engine",
+      "local_surface": "documentation/references/msbuild-exit-codes.catalog.json",
+      "tests": [
+        "test_xpz_scripts_absorption.py",
+        "test_genexus_kb_intelligence.py"
+      ],
+      "status": "absorbed"
+    }
   ]
 }

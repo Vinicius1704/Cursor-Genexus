@@ -92,13 +92,16 @@ XPZ_EXTERNAL_EXECUTION_SKILL_IDS = [
 ]
 XPZ_EXTERNAL_AUTOMATION_UTILITY = WORKSPACE_ROOT / "utilities" / "xpz_external_automation.py"
 XPZ_SCRIPTS_MANIFEST = WORKSPACE_ROOT / "documentation" / "references" / "genexus-xpz-scripts-manifest.json"
-XPZ_SCRIPTS_MANIFEST_COMMIT = "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b"
-XPZ_REMOTE_SCRIPT_COUNT = 41
+XPZ_SCRIPTS_MANIFEST_COMMIT = "b00e213f09710cdd2ad5799adc95b3b4a0fb82b6"
+XPZ_REMOTE_SCRIPT_COUNT = 132
+XPZ_REMOTE_MAINTENANCE_SCRIPT_COUNT = 6
 XPZ_SCRIPT_ABSORPTION_MODES = {
     "python_engine",
     "local_xml_gate",
     "real_msbuild_gate",
     "doc_generation",
+    "template_only",
+    "maintenance_reference",
     "synthetic_fixture_only",
 }
 XPZ_EXTERNAL_AUTOMATION_REQUIRED_PHRASES = [
@@ -146,6 +149,13 @@ XPZ_AUDIT_TEMPLATE_FILES = [
     "Build-GeneXusImportFileEnvelope.example.ps1",
     "Test-GeneXusImportFileEnvelope.example.ps1",
     "Test-XpzWrapperInventory.example.ps1",
+    "Test-XpzPowerShellRuntime.example.ps1",
+    "Invoke-PrePushMechanicalChecks.example.ps1",
+    "New-XpzImportPackage.example.ps1",
+    "Get-GeneXusImportPackageObjectInventory.example.ps1",
+    "Test-GeneXusFrontAcervoDrift.example.ps1",
+    "Edit-GeneXusXmlSurgical.example.ps1",
+    "Set-XpzSetupAuditTimestamp.example.ps1",
 ]
 PORTAL_VOLUME_STACKS = {
     "v08-k2btools-track": "k2b",
@@ -696,7 +706,9 @@ def validate_xpz_scripts_manifest() -> dict[str, Any]:
     if snapshot.get("commit") != XPZ_SCRIPTS_MANIFEST_COMMIT:
         add_error(errors, XPZ_SCRIPTS_MANIFEST, "XPZ scripts absorption manifest commit does not match the curated snapshot.")
     if snapshot.get("remote_script_count") != XPZ_REMOTE_SCRIPT_COUNT:
-        add_error(errors, XPZ_SCRIPTS_MANIFEST, "XPZ scripts absorption manifest remote_script_count is not 41.")
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest remote_script_count is not {XPZ_REMOTE_SCRIPT_COUNT}.")
+    if snapshot.get("maintenance_script_count") != XPZ_REMOTE_MAINTENANCE_SCRIPT_COUNT:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest maintenance_script_count is not {XPZ_REMOTE_MAINTENANCE_SCRIPT_COUNT}.")
 
     scripts = payload.get("scripts")
     if not isinstance(scripts, list):
@@ -714,8 +726,10 @@ def validate_xpz_scripts_manifest() -> dict[str, Any]:
         status = str(record.get("status", "")).strip()
         local_surface = str(record.get("local_surface", "")).strip()
         tests = record.get("tests")
-        if not remote_path.startswith("scripts/"):
+        if not (remote_path.startswith("scripts/") or remote_path.startswith("scripts-maintenance/")):
             add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script absorption record #{index} has invalid remote_path '{remote_path}'.")
+        if remote_path.startswith("scripts/") and len(remote_path.split("/")) != 2:
+            add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script absorption record #{index} must use a top-level scripts/ path, got '{remote_path}'.")
         if remote_path in seen_paths:
             add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Duplicate script absorption remote_path '{remote_path}'.")
         seen_paths.add(remote_path)
@@ -731,8 +745,15 @@ def validate_xpz_scripts_manifest() -> dict[str, Any]:
         if "kbexemplo" in remote_path.lower() and mode != "synthetic_fixture_only":
             add_error(errors, XPZ_SCRIPTS_MANIFEST, f"Script '{remote_path}' must remain synthetic_fixture_only.")
 
-    if len(seen_paths) != XPZ_REMOTE_SCRIPT_COUNT:
-        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest must cover {XPZ_REMOTE_SCRIPT_COUNT} scripts, got {len(seen_paths)}.")
+    script_count = sum(1 for path in seen_paths if path.startswith("scripts/"))
+    maintenance_count = sum(1 for path in seen_paths if path.startswith("scripts-maintenance/"))
+    expected_total = XPZ_REMOTE_SCRIPT_COUNT + XPZ_REMOTE_MAINTENANCE_SCRIPT_COUNT
+    if script_count != XPZ_REMOTE_SCRIPT_COUNT:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest must cover {XPZ_REMOTE_SCRIPT_COUNT} top-level scripts, got {script_count}.")
+    if maintenance_count != XPZ_REMOTE_MAINTENANCE_SCRIPT_COUNT:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest must cover {XPZ_REMOTE_MAINTENANCE_SCRIPT_COUNT} maintenance scripts, got {maintenance_count}.")
+    if len(seen_paths) != expected_total:
+        add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest must cover {expected_total} script records, got {len(seen_paths)}.")
     for required_mode in XPZ_SCRIPT_ABSORPTION_MODES:
         if mode_counts.get(required_mode, 0) == 0:
             add_error(errors, XPZ_SCRIPTS_MANIFEST, f"XPZ scripts absorption manifest has no '{required_mode}' record.")
@@ -742,6 +763,8 @@ def validate_xpz_scripts_manifest() -> dict[str, Any]:
         "error_count": len(errors),
         "errors": errors,
         "script_count": len(seen_paths),
+        "top_level_script_count": script_count,
+        "maintenance_script_count": maintenance_count,
         "absorption_modes": mode_counts,
     }
 

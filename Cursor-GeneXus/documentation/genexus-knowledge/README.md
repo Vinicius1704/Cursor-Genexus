@@ -2,13 +2,13 @@
 
 Esta camada transforma a curadoria dos Markdown do `GeneXus-XPZ-Skills` em conhecimento local, rastreavel e acionavel por agentes. Ela fica separada do corpus oficial para nao misturar documentacao oficial com pratica curada de XPZ.
 
-Snapshot curatorial atual: `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`, com `previous_commit = 1701a40b91a372613d7035a46dd095a9735f8a94`. A cobertura local acompanha 88 Markdown remotos e adiciona cards para WorkWithWeb CDATA, UCW `gxControlType`, metodologia KB Intelligence, build/specify/generate pos-import, runtime freshness, KB consistency, transaction coherence, wrapper inventory e setup global de skills.
+Snapshot curatorial atual: `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`, com `previous_commit = 5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. A cobertura local acompanha 105 Markdown remotos e adiciona cards para export task labels, pre-push, catalogo efetivo, queryability, gravabilidade transacional, exit codes MSBuild, checklist de qualidade, responsabilidades por tipo e templates sanitizados.
 
 ## Objetivo
 
 - orientar agentes antes de tarefas GeneXus/XPZ
 - reduzir leitura manual de arquivos longos
-- preservar rastreabilidade dos 88 Markdown remotos
+- preservar rastreabilidade dos 105 Markdown remotos
 - expor guardrails, skills e riscos em formato consultavel
 - manter o workspace livre de inventario real de KB ou XPZ de terceiros
 
@@ -90,7 +90,7 @@ Os cards continuam pequenos de proposito. Eles lembram o agente do gate, dos ris
 
 O mapa pratico do que esta utilizavel hoje fica em [../guides/estado-operacional-atual-do-projeto.md](../guides/estado-operacional-atual-do-projeto.md). Use esse guia quando precisar confirmar a superficie publica atual, os comandos de validacao, os limites de execucao real e o handoff esperado.
 
-O manifesto [../references/genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre os 41 scripts remotos do snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. Cada script remoto tem modo de absorcao declarado: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation` ou `synthetic_fixture_only`. Isso garante cobertura curada sem vendorizar scripts oficiais, inventario real de KB ou fixtures especificas de `kbexemplo`.
+O manifesto [../references/genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre os 132 scripts remotos de topo e 6 scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`. Cada script remoto tem modo de absorcao declarado: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation`, `template_only`, `maintenance_reference` ou `synthetic_fixture_only`. Isso garante cobertura curada sem vendorizar scripts oficiais, inventario real de KB ou fixtures especificas de KB externa.
 
 Para MSBuild/GeneXus, a regra local e: `msbuild-plan` apenas planeja; `msbuild-run` e dry-run por padrao; execucao real exige `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON e gates extras quando houver import, build, consistency fix ou reorg.
 

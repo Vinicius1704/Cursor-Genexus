@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "documentation" / "references" / "genexus-xpz-scripts-manifest.json"
 
 
-EXPECTED_REMOTE_SCRIPTS = {
+LEGACY_REMOTE_SCRIPTS = {
     "scripts/append-procedure-dp-molds.ps1",
     "scripts/append-transaction-molds.ps1",
     "scripts/Build-GeneXusImportFileEnvelope.ps1",
@@ -53,23 +53,51 @@ EXPECTED_REMOTE_SCRIPTS = {
     "scripts/Watch-GeneXusMsBuildLog.ps1",
 }
 
+REPRESENTATIVE_B00E213_SCRIPTS = {
+    "scripts/GeneXusObjectTypeCatalogCore.py",
+    "scripts/GeneXusTransactionWritabilityCore.py",
+    "scripts/Get-GeneXusImportPackageObjectInventory.ps1",
+    "scripts/Invoke-PrePushMechanicalChecks.ps1",
+    "scripts/kb-intelligence-kbexemplo.validation-queries-writability.json",
+    "scripts/msbuild-exit-codes.catalog.json",
+    "scripts/New-XpzImportPackage.py",
+    "scripts/New-XpzImportPackage.ps1",
+    "scripts/Register-GeneXusObjectTypeCatalogOverride.ps1",
+    "scripts/Test-GeneXusImportPackageObjectInventorySelfTest.ps1",
+    "scripts/Test-GeneXusUnexpectedCharacter.ps1",
+    "scripts/Test-KbIntelligenceQueryableGuardSelfTest.ps1",
+    "scripts/Test-MsBuildExitCodesCatalog.ps1",
+    "scripts/Test-NewXpzImportPackage.py",
+    "scripts/Test-PrePushTraceabilityCoverage.ps1",
+    "scripts/Test-XpzPowerShellRuntime.ps1",
+    "scripts-maintenance/GeneXusExportTaskLabelSupport.ps1",
+    "scripts-maintenance/README.md",
+}
+
 
 class XpzScriptsAbsorptionManifestTests(unittest.TestCase):
     def test_manifest_covers_every_remote_script_with_absorption_mode(self) -> None:
         payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
-        self.assertEqual("5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b", payload["source_snapshot"]["commit"])
-        self.assertEqual(41, payload["source_snapshot"]["remote_script_count"])
+        self.assertEqual("b00e213f09710cdd2ad5799adc95b3b4a0fb82b6", payload["source_snapshot"]["commit"])
+        self.assertEqual(132, payload["source_snapshot"]["remote_script_count"])
+        self.assertEqual(6, payload["source_snapshot"]["maintenance_script_count"])
 
         records = payload["scripts"]
         by_path = {record["remote_path"]: record for record in records}
-        self.assertEqual(EXPECTED_REMOTE_SCRIPTS, set(by_path))
+        self.assertEqual(138, len(by_path))
+        self.assertLessEqual(LEGACY_REMOTE_SCRIPTS, set(by_path))
+        self.assertLessEqual(REPRESENTATIVE_B00E213_SCRIPTS, set(by_path))
+        self.assertEqual(132, sum(1 for path in by_path if path.startswith("scripts/")))
+        self.assertEqual(6, sum(1 for path in by_path if path.startswith("scripts-maintenance/")))
 
         allowed_modes = {
             "python_engine",
             "local_xml_gate",
             "real_msbuild_gate",
             "doc_generation",
+            "template_only",
+            "maintenance_reference",
             "synthetic_fixture_only",
         }
         for remote_path, record in by_path.items():
@@ -86,7 +114,7 @@ class XpzScriptsAbsorptionManifestTests(unittest.TestCase):
             if "kbexemplo" in record["remote_path"].lower()
         ]
 
-        self.assertEqual(6, len(kbexemplo_records))
+        self.assertEqual(7, len(kbexemplo_records))
         for record in kbexemplo_records:
             self.assertEqual("synthetic_fixture_only", record["absorption_mode"])
             self.assertIn("synthetic", " ".join(record["tests"]).lower())

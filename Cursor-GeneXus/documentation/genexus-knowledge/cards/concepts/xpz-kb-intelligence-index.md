@@ -34,7 +34,8 @@ Build, query and validate derived KB Intelligence indexes only after the paralle
 - ausencia no indice nao prova inexistencia
 - nao consultar SQLite fora de gate
 - nao inferir frescor por data de arquivo
-- tratar schema_version incompativel como rebuild obrigatorio
+- tratar schema_version ausente, schema 1 ou versao incompativel como rebuild obrigatorio
+- respeitar `queryableByKbIntelligence=false` como bloqueio semantico com exit `11`
 - tratar XML/XPZ como fonte normativa e SQLite como derivado regeneravel
 - versionar apenas fixtures e casos sinteticos
 
@@ -44,9 +45,10 @@ Build, query and validate derived KB Intelligence indexes only after the paralle
 - Normative guide: `documentation/guides/kb-intelligence-local-playbook.md`
 - Inputs: `source-root`, `xpz`, `xml` or explicit `auto`
 - Tables: `metadata`, `objects`, `evidence`, `relations`
-- Schema gate: `schema_version`
+- Schema gate: `schema_version = 2`
+- Catalog: `documentation/references/gx-object-type-catalog.json`, override por `--parallel-kb-root` ou `--catalog-override-path`
 - Freshness fields: `last_index_build_run_at` and explicit `last_xpz_materialization_run_at`
-- Core queries: `index-metadata`, `search-objects`, `list-by-type`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, `functional-trace-basic`
+- Core queries: `index-metadata`, `search-objects`, `list-by-type`, `attribute-info`, `transaction-writable-attributes`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, `functional-trace-basic`
 - Advanced extraction: Source calls, For each table reads, Business Component load hints, Transaction/Table/Attribute links, SDT custom type references, Domain references and WorkWithForWeb transaction/action/link references
 
 ## Agent actions

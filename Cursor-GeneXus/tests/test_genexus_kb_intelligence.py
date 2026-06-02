@@ -188,9 +188,11 @@ class GeneXusKbIntelligenceTests(unittest.TestCase):
             metadata_query = json.loads(
                 run_engine("query", "--index-path", str(index_path), "--query", "index-metadata").stdout
             )
-            self.assertEqual("1", metadata_query["metadata"]["schema_version"])
+            self.assertEqual("2", metadata_query["metadata"]["schema_version"])
             self.assertEqual("source-root", metadata_query["metadata"]["input_kind"])
             self.assertEqual("2026-04-02T00:00:00Z", metadata_query["metadata"]["last_xpz_materialization_run_at"])
+            self.assertIn("extractor_signature", metadata_query["metadata"])
+            self.assertEqual("not_provided", metadata_query["metadata"]["inventory_validation_status"])
 
             search = json.loads(
                 run_engine(
@@ -438,6 +440,36 @@ class GeneXusKbIntelligenceTests(unittest.TestCase):
             )
             self.assertEqual(["trnCustomer"], [row["name"] for row in listed["results"]])
 
+            attribute = json.loads(
+                run_engine(
+                    "query",
+                    "--index-path",
+                    str(index_path),
+                    "--query",
+                    "attribute-info",
+                    "--object-name",
+                    "CustomerId",
+                ).stdout
+            )
+            self.assertTrue(attribute["found"])
+            self.assertEqual("CustomerIdDomain", attribute["domain"]["name"])
+            self.assertEqual(["trnCustomer"], [row["transaction_name"] for row in attribute["writable_transactions"]])
+
+            writable = json.loads(
+                run_engine(
+                    "query",
+                    "--index-path",
+                    str(index_path),
+                    "--query",
+                    "transaction-writable-attributes",
+                    "--object-type",
+                    "Transaction",
+                    "--object-name",
+                    "trnCustomer",
+                ).stdout
+            )
+            self.assertEqual(["CustomerId"], [row["attribute_name"] for row in writable["results"]])
+
             impact = json.loads(
                 run_engine(
                     "query",
@@ -473,13 +505,13 @@ class GeneXusKbIntelligenceTests(unittest.TestCase):
             self.assertNotEqual(0, result.returncode)
             self.assertIn("Unknown GeneXus object type GUID", result.stderr + result.stdout)
 
-    def test_blocks_schema_mismatch_before_querying(self) -> None:
+    def test_blocks_schema_one_before_querying(self) -> None:
         with make_workspace_tempdir() as temp_dir:
             index_path = temp_dir / "legacy.sqlite"
             conn = sqlite3.connect(index_path)
             try:
                 conn.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-                conn.execute("INSERT INTO metadata(key, value) VALUES ('schema_version', '0')")
+                conn.execute("INSERT INTO metadata(key, value) VALUES ('schema_version', '1')")
                 conn.commit()
             finally:
                 conn.close()
@@ -494,6 +526,132 @@ class GeneXusKbIntelligenceTests(unittest.TestCase):
             )
             self.assertNotEqual(0, result.returncode)
             self.assertIn("schema version mismatch", (result.stderr + result.stdout).lower())
+
+    def test_blocks_semantic_queries_for_non_queryable_catalog_type(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            source_root = temp_dir / "ObjetosDaKbEmXml"
+            write_object_xml(
+                source_root,
+                "ColorPalette",
+                "PaletteInternal",
+                "3affc0b3-494b-4d84-9ec1-3a6ab8349cda",
+            )
+            index_path = temp_dir / "index.sqlite"
+            run_engine("build", "--input", str(source_root), "--output-path", str(index_path))
+
+            for query in ("who-uses", "what-uses", "impact-basic", "functional-trace-basic"):
+                result = run_engine(
+                    "query",
+                    "--index-path",
+                    str(index_path),
+                    "--query",
+                    query,
+                    "--object-type",
+                    "ColorPalette",
+                    "--object-name",
+                    "PaletteInternal",
+                    expect_ok=False,
+                )
+                self.assertEqual(11, result.returncode, query)
+                payload = json.loads(result.stdout)
+                self.assertTrue(payload["blocked"], query)
+                self.assertEqual("QUERY_NOT_SEMANTIC_FOR_TYPE", payload["reason"], query)
+
+    def test_catalog_override_path_controls_queryability(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            source_root = temp_dir / "ObjetosDaKbEmXml"
+            write_object_xml(source_root, "WebPanel", "wpHome", WEBPANEL_GUID)
+            index_path = temp_dir / "KbIntelligence" / "index.sqlite"
+            override_path = temp_dir / "catalog.override.json"
+            override_path.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "types": {
+                            "WebPanel": {
+                                "objectTypeGuid": WEBPANEL_GUID,
+                                "folderName": "WebPanel",
+                                "queryableByKbIntelligence": False,
+                            }
+                        },
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            run_engine("build", "--input", str(source_root), "--output-path", str(index_path))
+
+            result = run_engine(
+                "query",
+                "--index-path",
+                str(index_path),
+                "--query",
+                "impact-basic",
+                "--object-type",
+                "WebPanel",
+                "--object-name",
+                "wpHome",
+                "--catalog-override-path",
+                str(override_path),
+                expect_ok=False,
+            )
+            self.assertEqual(11, result.returncode)
+            payload = json.loads(result.stdout)
+            self.assertTrue(payload["blocked"])
+            self.assertEqual(str(override_path.resolve()), payload["catalog_override_path"])
+
+    def test_parallel_kb_catalog_override_is_used_when_present(self) -> None:
+        with make_workspace_tempdir() as temp_dir:
+            source_root = temp_dir / "ObjetosDaKbEmXml"
+            write_object_xml(source_root, "WebPanel", "wpHome", WEBPANEL_GUID)
+            scripts_dir = temp_dir / "scripts"
+            scripts_dir.mkdir(parents=True)
+            override_path = scripts_dir / "gx-object-type-catalog.override.json"
+            override_path.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "types": {
+                            "WebPanel": {
+                                "objectTypeGuid": WEBPANEL_GUID,
+                                "folderName": "WebPanel",
+                                "queryableByKbIntelligence": False,
+                            }
+                        },
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            index_path = temp_dir / "KbIntelligence" / "index.sqlite"
+            build = json.loads(
+                run_engine(
+                    "build",
+                    "--input",
+                    str(source_root),
+                    "--output-path",
+                    str(index_path),
+                    "--parallel-kb-root",
+                    str(temp_dir),
+                ).stdout
+            )
+            self.assertEqual(str(override_path.resolve()), build["catalog_override_path"])
+
+            result = run_engine(
+                "query",
+                "--index-path",
+                str(index_path),
+                "--query",
+                "who-uses",
+                "--object-type",
+                "WebPanel",
+                "--object-name",
+                "wpHome",
+                "--parallel-kb-root",
+                str(temp_dir),
+                expect_ok=False,
+            )
+            self.assertEqual(11, result.returncode)
 
     def test_blocks_case_ambiguous_names_in_xpz(self) -> None:
         with make_workspace_tempdir() as temp_dir:

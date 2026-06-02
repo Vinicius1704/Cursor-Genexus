@@ -38,7 +38,7 @@ O guia de estado operacional deve permanecer linkado a partir de `README.md`, `A
 
 ## Contrato XPZ Executavel Com Gates
 
-- `documentation/references/genexus-xpz-scripts-manifest.json` deve cobrir os 41 scripts remotos do snapshot `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`.
+- `documentation/references/genexus-xpz-scripts-manifest.json` deve cobrir os 132 scripts remotos de topo e 6 scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`.
 - Cada script remoto precisa ter um modo de absorcao: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation` ou `synthetic_fixture_only`.
 - `utilities/xpz_external_automation.py msbuild-plan` continua sem execucao e sempre declara `will_execute: false`.
 - `utilities/xpz_external_automation.py msbuild-run` e dry-run por padrao; execucao real exige `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, paths explicitos, working directory seguro e log JSON.
@@ -54,4 +54,3 @@ Em Windows, `artifacts/temporary` pode conter diretorios ignorados pelo Git com 
 ## Regra de ouro
 
 Se um aprendizado so faz sentido porque veio de uma KB ou XPZ externa especifica, ele nao deve ser salvo como memoria estrutural do repositorio.
-

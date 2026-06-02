@@ -18,7 +18,7 @@ WORKSPACE_TEMP_ROOT = ROOT / "artifacts" / "temporary"
 REPORTS_ROOT = ROOT / "artifacts" / "reports"
 MANIFEST_PATH = ROOT / "documentation" / "references" / "genexus-knowledge-manifest.json"
 KNOWLEDGE_ROOT = ROOT / "documentation" / "genexus-knowledge"
-CURRENT_REMOTE_COMMIT = "5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b"
+CURRENT_REMOTE_COMMIT = "b00e213f09710cdd2ad5799adc95b3b4a0fb82b6"
 
 
 @contextmanager

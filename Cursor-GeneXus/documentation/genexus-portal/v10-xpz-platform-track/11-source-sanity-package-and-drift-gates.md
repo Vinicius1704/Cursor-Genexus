@@ -30,7 +30,7 @@ tags:
 
 # Source Sanity, Pacotes E Drift
 
-Esta pagina registra a atualizacao incremental assimilada do remoto `GeneXus-XPZ-Skills` ate o commit `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. Ela complementa a trilha XPZ com gates operacionais que reduzem falso positivo antes de empacotar, consultar indice, auditar setup, planejar build pos-import ou ampliar escopo de edicao.
+Esta pagina registra a atualizacao incremental assimilada do remoto `GeneXus-XPZ-Skills` ate o commit `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`. Ela complementa a trilha XPZ com gates operacionais que reduzem falso positivo antes de empacotar, consultar indice, auditar setup, planejar build pos-import ou ampliar escopo de edicao.
 
 ## Source sanity
 
@@ -99,7 +99,8 @@ Comparacao minima:
 - se `last_xpz_materialization_run_at` falta quando a entrada real depende de pasta paralela, o setup esta incompleto.
 - se `last_index_build_run_at` e anterior a `last_xpz_materialization_run_at`, reconstrua o indice.
 - se docs locais afirmam frescor que a metadata nao sustenta, trate como drift documental.
-- se `schema_version` estiver ausente ou incompativel, o unico caminho correto e rebuild com o motor atual.
+- se `schema_version` estiver ausente, for `1` ou incompativel, o unico caminho correto e rebuild com o motor atual.
+- se `queryableByKbIntelligence=false` bloquear consulta semantica, respeite o bloqueio e use diagnostico minimo ou leitura controlada.
 
 O guia detalhado deste gate fica em [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md).
 

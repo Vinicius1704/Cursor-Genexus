@@ -94,11 +94,13 @@ Use `utilities/genexus_kb_intelligence.py` only as a derived index over XML/XPZ 
 2. Confirm the parallel-folder gate when operating over real materialized KB data.
 3. Build the index with `build --input PATH --input-kind KIND --output-path PATH`.
 4. Include `--source-metadata-path PATH` only when metadata is explicit and sanitized.
-5. Query `index-metadata` before any broad triage.
-6. Compare `last_index_build_run_at` with `last_xpz_materialization_run_at` when freshness matters.
-7. Use `search-objects`, `list-by-type`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, or `functional-trace-basic` according to the question.
-8. Treat missing results as absence of indexed evidence, never as proof of nonexistence.
-9. Validate synthetic cases with `validate-queries` when the index supports an automated gate or handoff.
+5. Use `--parallel-kb-root PATH` or `--catalog-override-path PATH` only for an explicit local object type catalog override.
+6. Query `index-metadata` before any broad triage.
+7. Compare `last_index_build_run_at` with `last_xpz_materialization_run_at` when freshness matters.
+8. Use `search-objects`, `list-by-type`, `attribute-info`, `transaction-writable-attributes`, `object-info`, `who-uses`, `what-uses`, `show-evidence`, `impact-basic`, or `functional-trace-basic` according to the question.
+9. Treat missing results as absence of indexed evidence, never as proof of nonexistence.
+10. Treat semantic query blocks with `reason=QUERY_NOT_SEMANTIC_FOR_TYPE` and exit `11` as catalog guardrails, not query failures to bypass.
+11. Validate synthetic cases with `validate-queries` when the index supports an automated gate or handoff.
 
 Do not commit SQLite files, real XML materializations, real validation cases, local KB paths, GUID inventories, or reports derived from a third-party KB.
 
@@ -120,6 +122,8 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Use `documentation/guides/kb-intelligence-local-playbook.md` as the normative contract for the local SQLite KB Intelligence motor.
 - Treat `maturidade: audited` on local XPZ skills as structural workspace audit only; it does not prove GeneXus import, specification, build, or runtime.
 - Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff. `msbuild-plan` and dry-run `msbuild-run` keep `will_execute: false`; real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, explicit paths, JSON log path, safe working directory, and operation-specific backup/reorg gates.
+- Use `pwsh` 7.4+ for PowerShell template parsing and execution planning; Windows PowerShell 5.1 is not a valid runtime for absorbed XPZ PowerShell templates.
+- Run pre-push mechanical checks and then a semantic `VEREDICTO` before publishing broad XPZ platform changes.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
 - Treat build/specify/generate, reorg, runtime freshness, KB consistency, wrapper inventory, and global skill setup as audited handoffs unless explicitly proven otherwise by local contract and external approval.
 - Keep remote clones and raw inventories in `artifacts/temporary/`.

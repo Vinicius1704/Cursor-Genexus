@@ -57,9 +57,11 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo con
 4. Para execucao real, exigir `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--kb-path`, `--working-directory`, `--log-path`, `--xpz-path` quando aplicavel e log sob `artifacts/temporary` quando estiver dentro do repo.
 5. Em `import`, exigir `--backup-confirmed`; em qualquer fix/reorg, exigir a flag especifica e evidencia de backup.
 6. Capture logs JSON completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
-7. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
-8. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
-9. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
+7. Quando houver `ObjectList`, `IncludeItems`, `ExcludeItems`, `IndexPath` ou `ParallelKbRoot`, registre esses campos como `requested_context` do plano; eles nao substituem inventario real.
+8. Classifique exit codes com `documentation/references/msbuild-exit-codes.catalog.json` antes de decidir retry, abort ou validacao externa.
+9. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
+10. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
+11. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
 
 ## Relationship with local KB Intelligence
 

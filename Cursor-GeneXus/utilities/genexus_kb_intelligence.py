@@ -18,11 +18,26 @@ from xml.etree import ElementTree as ET
 
 try:
     from .edit_xpz import read_export_xml
+    from .genexus_object_type_catalog import (
+        guid_index,
+        label_index,
+        queryable_by_type,
+        resolve_effective_catalog,
+        resolve_effective_catalog_for_query,
+    )
 except ImportError:
     from edit_xpz import read_export_xml
+    from genexus_object_type_catalog import (
+        guid_index,
+        label_index,
+        queryable_by_type,
+        resolve_effective_catalog,
+        resolve_effective_catalog_for_query,
+    )
 
 
-EXPECTED_SCHEMA_VERSION = "1"
+EXPECTED_SCHEMA_VERSION = "2"
+EXTRACTOR_SIGNATURE = "genexus_kb_intelligence.py:schema2:catalog-queryability-writability"
 
 SOURCE_RE = re.compile(r"<Source(?:\s[^>]*)?>(?P<body>.*?)</Source>", re.IGNORECASE | re.DOTALL)
 CDATA_RE = re.compile(r"^\s*<!\[CDATA\[(?P<body>.*)\]\]>\s*$", re.DOTALL)
@@ -122,6 +137,10 @@ CANONICAL_TYPE_BY_LABEL = {
 }
 
 INDEXED_SOURCE_TYPES = {"Procedure", "WebPanel", "DataProvider"}
+SEMANTIC_QUERIES = {"who-uses", "what-uses", "impact-basic", "functional-trace-basic"}
+STATIC_GX_TYPE_BY_GUID = dict(GX_TYPE_BY_GUID)
+STATIC_CANONICAL_TYPE_BY_LABEL = dict(CANONICAL_TYPE_BY_LABEL)
+ACTIVE_TYPE_CATALOG: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -202,6 +221,34 @@ def line_column_for_needle(text: str, needle: str) -> tuple[int, int]:
     line = line_number_at(text, index)
     previous_line = text.rfind("\n", 0, index)
     return (line, index - previous_line)
+
+
+def apply_effective_catalog(catalog: dict[str, Any]) -> None:
+    global ACTIVE_TYPE_CATALOG, GX_TYPE_BY_GUID, CANONICAL_TYPE_BY_LABEL
+    ACTIVE_TYPE_CATALOG = catalog
+    GX_TYPE_BY_GUID = {**STATIC_GX_TYPE_BY_GUID, **guid_index(catalog)}
+    CANONICAL_TYPE_BY_LABEL = label_index(catalog, STATIC_CANONICAL_TYPE_BY_LABEL)
+
+
+def object_type_is_queryable(catalog: dict[str, Any] | None, object_type: str) -> bool:
+    canonical_type = normalize_type_label(object_type) or object_type
+    return queryable_by_type(catalog or ACTIVE_TYPE_CATALOG or {"types": {}}, canonical_type)
+
+
+def semantic_query_block_payload(
+    query: str,
+    object_type: str,
+    object_name: str,
+    catalog_override_path: Path | None,
+) -> dict[str, Any]:
+    return {
+        "query": query,
+        "blocked": True,
+        "reason": "QUERY_NOT_SEMANTIC_FOR_TYPE",
+        "object": {"type": object_type, "name": object_name},
+        "catalog_override_path": str(catalog_override_path.resolve()) if catalog_override_path else None,
+        "notice": "This object type is marked queryableByKbIntelligence=false in the effective catalog.",
+    }
 
 
 def normalize_type_label(value: str | None) -> str | None:
@@ -972,6 +1019,8 @@ def write_index(
     input_path: Path,
     index_build_run_at: str,
     last_xpz_materialization_run_at: str | None,
+    catalog: dict[str, Any],
+    catalog_override_path: Path | None,
 ) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists():
@@ -985,6 +1034,11 @@ def write_index(
             ("last_index_build_run_at", index_build_run_at),
             ("input_kind", input_kind),
             ("scope", ",".join(sorted({obj.object_type for obj in objects}))),
+            ("extractor_signature", EXTRACTOR_SIGNATURE),
+            ("inventory_validation_status", "not_provided"),
+            ("object_type_catalog_version", str(catalog.get("version", ""))),
+            ("object_type_catalog_type_count", str(len(catalog.get("types", {})))),
+            ("object_type_catalog_override_path", str(catalog_override_path.resolve()) if catalog_override_path else ""),
         ]
         if input_kind == "source-root":
             metadata.append(("source_root", str(input_path)))
@@ -1159,6 +1213,85 @@ def list_by_type(conn: sqlite3.Connection, object_type: str, limit: int | None) 
         "total": len(rows),
         "shown": len(limit_rows(rows, limit)),
         "results": limit_rows(rows, limit),
+    }
+
+
+def attribute_info(conn: sqlite3.Connection, object_name: str) -> dict[str, Any]:
+    info = object_info(conn, "Attribute", object_name)
+    if not info.get("found"):
+        return {"query": "attribute-info", "object": {"type": "Attribute", "name": object_name}, "found": False}
+    obj = info["object"]
+    domain_row = fetch_one(
+        conn,
+        """
+        SELECT r.target_type, r.target_name, r.relation_kind, e.source_file, e.line, e.extractor_rule
+        FROM relations r
+        JOIN evidence e ON e.evidence_id = r.evidence_id
+        WHERE r.source_object_id = ? AND r.target_type = 'Domain'
+        ORDER BY r.target_name
+        LIMIT 1
+        """,
+        (obj["object_id"],),
+    )
+    writable_rows = fetch_all(
+        conn,
+        """
+        SELECT o.name AS transaction_name, o.file_path, r.relation_kind, e.line, e.extractor_rule
+        FROM relations r
+        JOIN objects o ON o.object_id = r.source_object_id
+        JOIN evidence e ON e.evidence_id = r.evidence_id
+        WHERE o.type = 'Transaction' AND r.target_type = 'Attribute' AND LOWER(r.target_name) = LOWER(?)
+        ORDER BY o.name
+        """,
+        (object_name,),
+    )
+    return {
+        "query": "attribute-info",
+        "object": obj,
+        "found": True,
+        "domain": {"name": domain_row["target_name"], "relation_kind": domain_row["relation_kind"]} if domain_row else None,
+        "writable_transactions": writable_rows,
+    }
+
+
+def transaction_writable_attributes(conn: sqlite3.Connection, transaction_name: str, limit: int | None) -> dict[str, Any]:
+    tx = fetch_one(
+        conn,
+        """
+        SELECT object_id, type, name, guid, file_path, last_update, file_hash
+        FROM objects
+        WHERE type = 'Transaction' AND LOWER(name) = LOWER(?)
+        """,
+        (transaction_name,),
+    )
+    if tx is None:
+        return {
+            "query": "transaction-writable-attributes",
+            "object": {"type": "Transaction", "name": transaction_name},
+            "found": False,
+            "total": 0,
+            "shown": 0,
+            "results": [],
+        }
+    rows = fetch_all(
+        conn,
+        """
+        SELECT r.target_name AS attribute_name, r.relation_kind, e.source_file, e.line, e.extractor_rule
+        FROM relations r
+        JOIN evidence e ON e.evidence_id = r.evidence_id
+        WHERE r.source_object_id = ? AND r.target_type = 'Attribute'
+        ORDER BY r.target_name
+        """,
+        (tx["object_id"],),
+    )
+    limited = limit_rows(rows, limit)
+    return {
+        "query": "transaction-writable-attributes",
+        "object": tx,
+        "found": True,
+        "total": len(rows),
+        "shown": len(limited),
+        "results": limited,
     }
 
 
@@ -1406,6 +1539,8 @@ def execute_query(
     conn: sqlite3.Connection,
     query: str,
     *,
+    catalog: dict[str, Any] | None = None,
+    catalog_override_path: Path | None = None,
     object_type: str | None = None,
     object_name: str | None = None,
     relation_id: int | None = None,
@@ -1425,9 +1560,21 @@ def execute_query(
         if not object_type:
             raise ValueError("list-by-type requires --object-type.")
         return list_by_type(conn, object_type, limit)
+    if query == "attribute-info":
+        if not object_name:
+            raise ValueError("attribute-info requires --object-name.")
+        return attribute_info(conn, object_name)
+    if query == "transaction-writable-attributes":
+        if object_type and object_type != "Transaction":
+            raise ValueError("transaction-writable-attributes requires --object-type Transaction when --object-type is provided.")
+        if not object_name:
+            raise ValueError("transaction-writable-attributes requires --object-name.")
+        return transaction_writable_attributes(conn, object_name, limit)
     if query in {"object-info", "who-uses", "what-uses", "impact-basic", "functional-trace-basic"}:
         if not object_type or not object_name:
             raise ValueError(f"{query} requires --object-type and --object-name.")
+        if query in SEMANTIC_QUERIES and not object_type_is_queryable(catalog, object_type):
+            return semantic_query_block_payload(query, object_type, object_name, catalog_override_path)
         if query == "object-info":
             return object_info(conn, object_type, object_name)
         if query == "who-uses":
@@ -1679,6 +1826,12 @@ def print_payload(payload: dict[str, Any], output_format: str = "json") -> None:
 def command_build(args: argparse.Namespace) -> int:
     input_path = args.input.resolve()
     input_kind = detect_input_kind(input_path, args.input_kind)
+    catalog, catalog_override_path = resolve_effective_catalog(
+        source_root=input_path,
+        parallel_kb_root=args.parallel_kb_root,
+        catalog_override_path=args.catalog_override_path,
+    )
+    apply_effective_catalog(catalog)
     objects = collect_objects(input_path, input_kind)
     evidences = extract_all_relations(objects)
     index_build_run_at = now_utc()
@@ -1692,6 +1845,8 @@ def command_build(args: argparse.Namespace) -> int:
         input_path=input_path,
         index_build_run_at=index_build_run_at,
         last_xpz_materialization_run_at=last_materialization,
+        catalog=catalog,
+        catalog_override_path=catalog_override_path,
     )
     cases = validate_build_cases(output_path, args.validation_cases_path, evidences)
     report = {
@@ -1704,6 +1859,10 @@ def command_build(args: argparse.Namespace) -> int:
         "objects_read_by_type": {object_type: sum(1 for obj in objects if obj.object_type == object_type) for object_type in sorted({obj.object_type for obj in objects})},
         "objects_written": len(objects),
         "relations_written": len(evidences),
+        "schema_version": EXPECTED_SCHEMA_VERSION,
+        "extractor_signature": EXTRACTOR_SIGNATURE,
+        "inventory_validation_status": "not_provided",
+        "catalog_override_path": str(catalog_override_path.resolve()) if catalog_override_path else None,
         "validation_cases_path": str(args.validation_cases_path.resolve()) if args.validation_cases_path else None,
         "cases": cases,
     }
@@ -1719,12 +1878,20 @@ def command_build(args: argparse.Namespace) -> int:
 def command_query(args: argparse.Namespace) -> int:
     if not args.index_path.exists():
         raise ValueError(f"IndexPath not found: {args.index_path}")
+    catalog, catalog_override_path = resolve_effective_catalog_for_query(
+        index_path=args.index_path,
+        parallel_kb_root=args.parallel_kb_root,
+        catalog_override_path=args.catalog_override_path,
+    )
+    apply_effective_catalog(catalog)
     conn = sqlite3.connect(args.index_path)
     try:
         validate_schema_version(conn)
         result = execute_query(
             conn,
             args.query,
+            catalog=catalog,
+            catalog_override_path=catalog_override_path,
             object_type=args.object_type,
             object_name=args.object_name,
             relation_id=args.relation_id,
@@ -1737,6 +1904,8 @@ def command_query(args: argparse.Namespace) -> int:
     finally:
         conn.close()
     print_payload(result, args.format)
+    if result.get("blocked"):
+        return 11
     return 0
 
 
@@ -1765,6 +1934,8 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--input-kind", choices=["auto", "source-root", "xpz", "xml"], default="auto")
     build.add_argument("--output-path", required=True, type=Path)
     build.add_argument("--source-metadata-path", type=Path)
+    build.add_argument("--parallel-kb-root", type=Path)
+    build.add_argument("--catalog-override-path", type=Path)
     build.add_argument("--validation-cases-path", type=Path)
     build.add_argument("--validation-report-path", type=Path)
     build.add_argument("--fail-on-validation-failure", action="store_true")
@@ -1772,6 +1943,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     query = subparsers.add_parser("query", help="Query a KB Intelligence index.")
     query.add_argument("--index-path", required=True, type=Path)
+    query.add_argument("--parallel-kb-root", type=Path)
+    query.add_argument("--catalog-override-path", type=Path)
     query.add_argument(
         "--query",
         required=True,
@@ -1779,6 +1952,8 @@ def build_parser() -> argparse.ArgumentParser:
             "index-metadata",
             "search-objects",
             "list-by-type",
+            "attribute-info",
+            "transaction-writable-attributes",
             "object-info",
             "who-uses",
             "what-uses",

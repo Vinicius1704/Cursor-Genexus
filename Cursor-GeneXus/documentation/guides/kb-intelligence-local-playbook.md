@@ -55,7 +55,20 @@ O build cria um SQLite com quatro tabelas principais:
 | `evidence` | Trechos, linhas, snippets e regra extratora |
 | `relations` | Relacoes diretas entre origem e destino |
 
-O schema atual e `schema_version = 1`. Se uma consulta encontrar schema ausente ou incompativel, a resposta correta e rebuild. Nao contorne lendo tabelas manualmente.
+O schema atual e `schema_version = 2`. Se uma consulta encontrar schema ausente, schema 1 ou qualquer versao incompativel, a resposta correta e rebuild. Nao contorne lendo tabelas manualmente.
+
+O schema 2 tambem grava `extractor_signature`, `inventory_validation_status`, `object_type_catalog_version`, `object_type_catalog_type_count` e `object_type_catalog_override_path`. Esses campos registram a assinatura do extrator e o catalogo efetivo usado pela rodada.
+
+## Catalogo efetivo de tipos
+
+O catalogo base fica em `documentation/references/gx-object-type-catalog.json`. O motor aceita override local quando a pasta paralela declarar um catalogo proprio:
+
+- `--parallel-kb-root PATH`: procura `scripts/gx-object-type-catalog.override.json` dentro da pasta paralela;
+- `--catalog-override-path PATH`: usa explicitamente o arquivo informado.
+
+O override vence a entrada base apenas para o tipo declarado. Ele nao transforma a KB externa em memoria fixa; serve para registrar descoberta local auditavel antes de rebuild/consulta.
+
+Quando um tipo tem `queryableByKbIntelligence=false`, as queries semanticas `who-uses`, `what-uses`, `impact-basic` e `functional-trace-basic` retornam `blocked=true`, `reason=QUERY_NOT_SEMANTIC_FOR_TYPE` e exit `11`. Use `object-info`, `search-objects`, `list-by-type` ou leitura XML controlada para diagnostico minimo.
 
 ## Metadata e frescor
 
@@ -86,7 +99,8 @@ python utilities/genexus_kb_intelligence.py build \
   --input "C:\KB\Paralela\ObjetosDaKbEmXml" \
   --input-kind source-root \
   --output-path "C:\KB\Paralela\KbIntelligence\kb-intelligence.sqlite" \
-  --source-metadata-path "C:\KB\Paralela\kb-source-metadata.md"
+  --source-metadata-path "C:\KB\Paralela\kb-source-metadata.md" \
+  --parallel-kb-root "C:\KB\Paralela"
 ```
 
 Gerar indice de XPZ avulso:
@@ -126,6 +140,27 @@ python utilities/genexus_kb_intelligence.py query \
   --query object-info \
   --object-type Procedure \
   --object-name procPedido \
+  --format text
+```
+
+Consultar atributo:
+
+```bash
+python utilities/genexus_kb_intelligence.py query \
+  --index-path "C:\KB\Paralela\KbIntelligence\kb-intelligence.sqlite" \
+  --query attribute-info \
+  --object-name CustomerId \
+  --format text
+```
+
+Consultar atributos gravaveis de Transaction:
+
+```bash
+python utilities/genexus_kb_intelligence.py query \
+  --index-path "C:\KB\Paralela\KbIntelligence\kb-intelligence.sqlite" \
+  --query transaction-writable-attributes \
+  --object-type Transaction \
+  --object-name trnCustomer \
   --format text
 ```
 

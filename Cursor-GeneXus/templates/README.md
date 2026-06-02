@@ -49,6 +49,8 @@ Isso evita montar um XPZ com header parcial ou metadados incompativeis com a KB 
 
 Os arquivos em `powershell/xpz-platform/` sao exemplos sanitizados. Eles nao sao comandos oficiais do workspace e nao promovem scripts remotos a automacao pronta; a superficie operacional local para MSBuild/GeneXus e `utilities/xpz_external_automation.py`, com dry-run padrao e execucao real apenas por gate aprovado.
 
+PowerShell operacional para esta superficie e `pwsh` 7.4 ou superior. Windows PowerShell 5.1 nao deve ser usado para validar ou executar esses exemplos.
+
 Papel esperado:
 
 - mostrar quais parametros um wrapper seguro deveria exigir
@@ -59,9 +61,13 @@ Papel esperado:
 - lembrar que PowerShell/MSBuild nao substitui importacao, especificacao, build ou validacao real no GeneXus
 - modelar build/specify/generate pos-import com `will_execute: false` por padrao e execucao real apenas com token, paths, logs JSON, backup e reorg gates
 - manter runtime freshness, KB consistency, transaction coherence, import envelope e wrapper inventory como diagnosticos revisaveis
+- modelar pre-push mecanico separado de veredicto semantico
+- manter ObjectList, IncludeItems, ExcludeItems, IndexPath e ParallelKbRoot como contexto explicito de plano
 
 | Template | Uso esperado |
 |----------|--------------|
+| `Test-XpzPowerShellRuntime.example.ps1` | Validar `pwsh` 7.4+ antes de checks XPZ |
+| `Invoke-PrePushMechanicalChecks.example.ps1` | Planejar checks mecanicos pre-push sem emitir veredicto semantico |
 | `Test-KbGate.example.ps1` | Conferir estrutura minima de pasta paralela |
 | `Test-GeneXusMsBuildSetup.example.ps1` | Sondar caminhos MSBuild/headless informados explicitamente |
 | `Invoke-GeneXusXpzExport.example.ps1` | Esbocar export XPZ via MSBuild em modo preview bloqueado |
@@ -86,6 +92,11 @@ Papel esperado:
 | `Build-GeneXusImportFileEnvelope.example.ps1` | Planejar envelope `import_file.xml` com preview e confirmacao de escrita |
 | `Test-GeneXusImportFileEnvelope.example.ps1` | Validar estrutura do envelope sem importar XPZ |
 | `Test-XpzWrapperInventory.example.ps1` | Inventariar wrappers locais sem copiar, remover ou corrigir automaticamente |
+| `New-XpzImportPackage.example.ps1` | Planejar pacote com ObjectList, IncludeItems, ExcludeItems, IndexPath e ParallelKbRoot |
+| `Get-GeneXusImportPackageObjectInventory.example.ps1` | Resumir inventario de pacote sem versionar dados brutos |
+| `Test-GeneXusFrontAcervoDrift.example.ps1` | Comparar frente e acervo em modo dry-run |
+| `Edit-GeneXusXmlSurgical.example.ps1` | Planejar edicao XML cirurgica com escopo minimo |
+| `Set-XpzSetupAuditTimestamp.example.ps1` | Modelar timestamp de setup audit sem escrever memoria versionada |
 
 O contrato completo do indice citado por esses exemplos esta em [documentation/guides/kb-intelligence-local-playbook.md](../documentation/guides/kb-intelligence-local-playbook.md).
 

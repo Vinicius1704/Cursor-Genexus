@@ -2,7 +2,7 @@
 
 Esta camada transforma a curadoria dos Markdown do `GeneXus-XPZ-Skills` em conhecimento local, rastreavel e acionavel por agentes. Ela fica separada do corpus oficial para nao misturar documentacao oficial com pratica curada de XPZ.
 
-Snapshot curatorial atual: `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`, com `previous_commit = 5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. A cobertura local acompanha 105 Markdown remotos e adiciona cards para export task labels, pre-push, catalogo efetivo, queryability, gravabilidade transacional, exit codes MSBuild, checklist de qualidade, responsabilidades por tipo e templates sanitizados.
+Snapshot curatorial atual: `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`, com `previous_commit = 5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`. A cobertura local acompanha 105 Markdown remotos e adiciona cards para permissao explicita de import/build, export task labels, pre-push, catalogo efetivo, queryability, gravabilidade transacional, exit codes MSBuild, checklist de qualidade, responsabilidades por tipo e templates sanitizados.
 
 ## Objetivo
 
@@ -36,6 +36,7 @@ Os cards incrementais de maior risco sao:
 
 - `xpz-source-sanity-gate`: separa XML bem-formado de Source provavelmente importavel.
 - `xpz-delta-only-import-package`: bloqueia XPZ amplo e exige pacote com objetos novos/alterados, dependencias minimas, `ObjectList`, `IncludeItems` e `ImportKBInformation=false`.
+- `xpz-explicit-import-build-permission`: exige pergunta separada para import automatico e nova pergunta para build pos-import.
 - `xpz-package-round-collision`: bloqueia sobrescrita de rodada `nn` ja existente.
 - `xpz-functional-block-review`: obriga declarar bloco primario e limitar blocos adjacentes.
 - `xpz-metadata-drift-gate`: bloqueia triagem ampla quando metadados e indice divergem.
@@ -93,7 +94,7 @@ O mapa pratico do que esta utilizavel hoje fica em [../guides/estado-operacional
 
 O manifesto [../references/genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre os 132 scripts remotos de topo e 6 scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`. Cada script remoto tem modo de absorcao declarado: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation`, `template_only`, `maintenance_reference` ou `synthetic_fixture_only`. Isso garante cobertura curada sem vendorizar scripts oficiais, inventario real de KB ou fixtures especificas de KB externa.
 
-Para MSBuild/GeneXus, a regra local e: `msbuild-plan` apenas planeja; `msbuild-run` e dry-run por padrao; execucao real exige `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON e gates extras quando houver import, build, consistency fix ou reorg.
+Para MSBuild/GeneXus, a regra local e: `msbuild-plan` apenas planeja; `msbuild-run` e dry-run por padrao; execucao real exige `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON e gates extras quando houver import, build, consistency fix ou reorg. Import real exige `--confirm-automatic-import`; `build-all` e `specify-generate` reais exigem `--confirm-post-import-build` e evidencia de import concluido por `--after-import-log` ou `--external-import-confirmed`.
 
 Export/import XPZ tambem seguem o card `xpz-delta-only-import-package`: export precisa de `ObjectList` e `ReferenceType=Minimal`; import precisa de `IncludeItems` ou `ObjectList`, `ImportType=DifferentObject` e `ImportKBInformation=false`. Nenhum card autoriza copiar propriedades globais de KB, Version, Environment ou inventario completo de Attributes.
 

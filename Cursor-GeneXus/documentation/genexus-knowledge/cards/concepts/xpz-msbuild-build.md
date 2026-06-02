@@ -20,12 +20,13 @@ source_paths:
 
 # XPZ MSBuild Build Handoff
 
-Plan or run post-import specify, generate and build as audited gated automation with dry-run default, watcher logs, explicit backup/reorg gates and runtime evidence.
+Plan or run post-import specify, generate and build as audited gated automation with dry-run default, watcher logs, explicit build permission, import evidence, backup/reorg gates and runtime evidence.
 
 ## Agent use
 
 - gerar plano/dry-run com `will_execute: false`
 - executar somente com `msbuild-run --execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`
+- exigir `--confirm-post-import-build` e evidencia de import concluido para build/specify/generate real
 - separar specify, generate, build e runtime
 - registrar handoff e pendencias de GeneXus real
 
@@ -33,6 +34,8 @@ Plan or run post-import specify, generate and build as audited gated automation 
 
 - reorg exige aprovacao explicita e nao pode ser efeito colateral
 - build-all/import exigem backup confirmado antes de execucao real
+- permissao de import nao autoriza build pos-import
+- build pos-import real exige `--after-import-log` valido ou `--external-import-confirmed`
 - consistency com `--fix` exige backup confirmado
 - exitCode 0 nao prova sucesso funcional
 - capturar watcher e logs antes de declarar build pos-import

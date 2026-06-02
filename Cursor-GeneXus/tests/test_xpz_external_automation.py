@@ -176,6 +176,24 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
             log_payload = json.loads((temp_dir / "export.json").read_text(encoding="utf-8"))
             self.assertEqual(["Theme:Legacy"], log_payload["requested_context"]["ExcludeItems"])
 
+    def test_msbuild_run_dry_run_emits_permission_cards_default_deny(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            payload = build_msbuild_run(
+                operation="import",
+                kb_path=Path(r"C:\ExternalKb"),
+                xpz_path=Path(r"C:\Packages\candidate.xpz"),
+                working_directory=temp_dir,
+                log_path=temp_dir / "import.json",
+                include_items=["Procedure:ProcA"],
+            )
+
+            card_by_id = {card["id"]: card for card in payload["permission_cards"]}
+            self.assertEqual("deny", card_by_id["confirm-automatic-import"]["default_response"])
+            self.assertFalse(card_by_id["confirm-automatic-import"]["confirmed"])
+            self.assertIn("pergunta", card_by_id["confirm-automatic-import"]["prompt_pt"].lower())
+
     def test_msbuild_plan_blocks_broad_export_without_object_list(self) -> None:
         from utilities.xpz_external_automation import build_msbuild_plan
 
@@ -238,7 +256,167 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
                     msbuild_path=Path(sys.executable),
                     genexus_dir=temp_dir,
                     include_items=["Procedure:ProcA"],
+                    confirm_automatic_import=True,
                 )
+
+    def test_msbuild_run_blocks_import_without_explicit_import_confirmation(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_path = temp_dir / "Kb"
+            kb_path.mkdir()
+            xpz_path = temp_dir / "candidate.xpz"
+            xpz_path.write_text("synthetic", encoding="utf-8")
+            (temp_dir / "Genexus.Tasks.targets").write_text(
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>',
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "automatic import"):
+                build_msbuild_run(
+                    operation="import",
+                    kb_path=kb_path,
+                    xpz_path=xpz_path,
+                    working_directory=temp_dir,
+                    log_path=temp_dir / "import.json",
+                    execute=True,
+                    approval_token=APPROVAL_TOKEN,
+                    backup_confirmed=True,
+                    msbuild_path=Path(sys.executable),
+                    genexus_dir=temp_dir,
+                    include_items=["Procedure:ProcA"],
+                )
+
+    def test_msbuild_run_executes_import_with_explicit_confirmation_and_emits_build_card(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        calls: list[list[str]] = []
+
+        def fake_runner(command: list[str], timeout_seconds: int) -> subprocess.CompletedProcess[str]:
+            calls.append(command)
+            return subprocess.CompletedProcess(command, 0, stdout="import ok", stderr="")
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_path = temp_dir / "Kb"
+            kb_path.mkdir()
+            xpz_path = temp_dir / "candidate.xpz"
+            xpz_path.write_text("synthetic", encoding="utf-8")
+            (temp_dir / "Genexus.Tasks.targets").write_text(
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>',
+                encoding="utf-8",
+            )
+
+            payload = build_msbuild_run(
+                operation="import",
+                kb_path=kb_path,
+                xpz_path=xpz_path,
+                working_directory=temp_dir,
+                log_path=temp_dir / "import.json",
+                execute=True,
+                approval_token=APPROVAL_TOKEN,
+                backup_confirmed=True,
+                confirm_automatic_import=True,
+                msbuild_path=Path(sys.executable),
+                genexus_dir=temp_dir,
+                include_items=["Procedure:ProcA"],
+                runner=fake_runner,
+            )
+
+            self.assertTrue(payload["will_execute"])
+            self.assertEqual("completed", payload["status"])
+            self.assertEqual(1, len(calls))
+            self.assertEqual("confirm-post-import-build", payload["next_permission_card"]["id"])
+            self.assertFalse(payload["next_permission_card"]["confirmed"])
+
+    def test_msbuild_run_blocks_build_without_post_import_confirmation(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_path = temp_dir / "Kb"
+            kb_path.mkdir()
+            (temp_dir / "Genexus.Tasks.targets").write_text(
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>',
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "post-import build"):
+                build_msbuild_run(
+                    operation="build-all",
+                    kb_path=kb_path,
+                    working_directory=temp_dir,
+                    log_path=temp_dir / "build.json",
+                    execute=True,
+                    approval_token=APPROVAL_TOKEN,
+                    backup_confirmed=True,
+                    msbuild_path=Path(sys.executable),
+                    genexus_dir=temp_dir,
+                )
+
+    def test_msbuild_run_blocks_build_without_import_evidence(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_path = temp_dir / "Kb"
+            kb_path.mkdir()
+            (temp_dir / "Genexus.Tasks.targets").write_text(
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>',
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "import"):
+                build_msbuild_run(
+                    operation="build-all",
+                    kb_path=kb_path,
+                    working_directory=temp_dir,
+                    log_path=temp_dir / "build.json",
+                    execute=True,
+                    approval_token=APPROVAL_TOKEN,
+                    backup_confirmed=True,
+                    confirm_post_import_build=True,
+                    msbuild_path=Path(sys.executable),
+                    genexus_dir=temp_dir,
+                )
+
+    def test_msbuild_run_executes_build_with_valid_after_import_log(self) -> None:
+        from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run
+
+        calls: list[list[str]] = []
+
+        def fake_runner(command: list[str], timeout_seconds: int) -> subprocess.CompletedProcess[str]:
+            calls.append(command)
+            return subprocess.CompletedProcess(command, 0, stdout="build ok", stderr="")
+
+        with make_workspace_tempdir() as temp_dir:
+            kb_path = temp_dir / "Kb"
+            kb_path.mkdir()
+            (temp_dir / "Genexus.Tasks.targets").write_text(
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>',
+                encoding="utf-8",
+            )
+            import_log = temp_dir / "import.json"
+            import_log.write_text(
+                json.dumps({"operation": "import", "will_execute": True, "status": "completed"}),
+                encoding="utf-8",
+            )
+
+            payload = build_msbuild_run(
+                operation="build-all",
+                kb_path=kb_path,
+                working_directory=temp_dir,
+                log_path=temp_dir / "build.json",
+                execute=True,
+                approval_token=APPROVAL_TOKEN,
+                backup_confirmed=True,
+                confirm_post_import_build=True,
+                after_import_log=import_log,
+                msbuild_path=Path(sys.executable),
+                genexus_dir=temp_dir,
+                runner=fake_runner,
+            )
+
+            self.assertTrue(payload["will_execute"])
+            self.assertEqual("completed", payload["status"])
+            self.assertEqual(1, len(calls))
 
     def test_msbuild_run_execute_uses_runner_and_writes_json_log(self) -> None:
         from utilities.xpz_external_automation import APPROVAL_TOKEN, build_msbuild_run

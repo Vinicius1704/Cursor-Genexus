@@ -128,14 +128,18 @@ Depois de importacao real ou import-preview aprovado por gate, a etapa de especi
 
 - `msbuild-plan --operation export` exige `--object-list`; o projeto gerado usa `Objects`, `DependencyType=ReferencesTo`, `ReferenceType=Minimal` e `ExportKBInfo=false`;
 - `msbuild-plan --operation import-preview|import` exige `--include-item` ou `--object-list`; o projeto gerado usa `ImportType=DifferentObject`, `ImportKBInformation=false`, `IncludeItems` e `ExcludeItems`;
+- `msbuild-run --operation import --execute` exige `--confirm-automatic-import`; planos e dry-runs devem exibir `permission_cards` com default `deny`;
 - `msbuild-run --operation build-all` com log explicito, watcher e `will_execute: false` por padrao;
 - `msbuild-run --operation specify-generate` quando a frente separar `SpecifyAll`, `GenerateOnly` ou `SpecifyAndGenerate`;
+- `build-all` e `specify-generate` reais exigem `--confirm-post-import-build` e evidencia de import concluido por `--after-import-log` ou `--external-import-confirmed`;
 - `msbuild-run --operation watch-log` para acompanhar log externo ou registrar o dry-run do watcher;
 - `Invoke-*KbBuildAll`, `Invoke-*KbSpecifyGenerate` e `Watch-*MsBuildLog` permanecem nomes de templates PowerShell sanitizados para revisao, nao comandos oficiais por default;
 - `Test-*KbConsistency` como diagnostico, bloqueando `Fix` sem aprovacao especifica;
 - `Test-*RuntimeFreshness` para comparar evidencias de runtime sem inferir frescor por data solta.
 
 Reorg e gate explicito: se o build, specify ou consistency check indicar reorg, o fluxo para. Reorg real exige aprovacao humana, `--backup-confirmed`, `--allow-reorg --confirm-reorg` e declaracao no handoff. `exitCode 0`, log iniciado ou watcher sem erro nao provam sucesso funcional; a conclusao depende de logs completos e validacao real no GeneXus.
+
+Permissao de import automatico nunca autoriza build. Apos import real concluido com `status=completed`, o payload deve retornar `next_permission_card` perguntando se o usuario deseja buildar; sem resposta afirmativa nova, o build fica bloqueado.
 
 ## Fase 8: Documentacao derivada
 

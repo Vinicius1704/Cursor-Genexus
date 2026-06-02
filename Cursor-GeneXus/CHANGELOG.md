@@ -10,6 +10,7 @@
 - corrige o composer XPZ para gerar pacote delta-only, sem copiar `KnowledgeBase`, `Version`/`Environment`, `Attributes` globais ou Dependencies antigas da referencia
 - detalha o contrato XPZ delta-only em documentacao, skills, scripts PowerShell, cards e Knowledge Layer
 - bloqueia planos MSBuild de export sem `ObjectList` e import sem `IncludeItems`/`ObjectList`, mantendo `ImportKBInformation=false` e `ReferenceType=Minimal`
+- adiciona gate explicito de permissao para import automatico e build pos-import, com cards JSON, flags CLI e card da Knowledge Layer
 
 ## 2026-04-29
 

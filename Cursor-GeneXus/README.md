@@ -113,6 +113,8 @@ Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao det
 
 Pacotes XPZ para importacao devem ser delta-only: somente objetos criados ou alterados e dependencias minimas desses objetos. O projeto bloqueia `KnowledgeBase`, `Version`, `Environment`, `Attributes` globais, objetos inalterados e exports amplos como conteudo de pacote. Para MSBuild, export exige `ObjectList`; import exige `IncludeItems` ou `ObjectList`; `ImportKBInformation=false` e `ReferenceType=Minimal` sao defaults locais.
 
+Import automatico e build pos-import tambem sao permissoes separadas. `msbuild-run --operation import --execute` exige `--confirm-automatic-import`; `build-all` e `specify-generate` reais exigem `--confirm-post-import-build` mais evidencia de import concluido por `--after-import-log` ou `--external-import-confirmed`. Um sim para import nunca autoriza build.
+
 Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, geracao, empacotamento e handoff, use [documentation/guides/xpz-end-to-end-operational-playbook.md](documentation/guides/xpz-end-to-end-operational-playbook.md) como contrato operacional ponta a ponta.
 
 `workspace_contracts.py` executa tambem a auditoria estrutural XPZ: dez skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.
@@ -122,11 +124,11 @@ Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, gerac
 O mapa completo de uso fica em [documentation/guides/estado-operacional-atual-do-projeto.md](documentation/guides/estado-operacional-atual-do-projeto.md). Em resumo:
 
 - o projeto esta utilizavel para preflight, documentacao, validacao de contratos, leitura/edicao/composicao XPZ, KB Intelligence derivado e dry-runs MSBuild/GeneXus;
-- a Knowledge Layer deve manter `144` cards, `105` Markdown remotos e `error_count = 0`;
+- a Knowledge Layer deve manter `145` cards, `105` Markdown remotos e `error_count = 0`;
 - o manifesto XPZ deve cobrir `132` scripts remotos de topo e `6` scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`;
 - PowerShell operacional para templates XPZ e `pwsh` 7.4 ou superior; Windows PowerShell 5.1 nao e runtime valido para essa superficie;
 - `xpz_external_automation.py msbuild-plan` nunca executa;
-- `xpz_external_automation.py msbuild-run` faz dry-run por padrao e so executa com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`;
+- `xpz_external_automation.py msbuild-run` faz dry-run por padrao e so executa com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION` mais permissao granular da operacao;
 - logs reais dentro do repo precisam ficar sob `artifacts/temporary`;
 - GeneXus IDE, importacao, specify, generate, build, reorg e runtime continuam dependendo de ambiente real, backup e revisao humana.
 
@@ -174,7 +176,7 @@ python utilities/xpz_external_automation.py msbuild-plan --operation import-prev
 python utilities/xpz_external_automation.py msbuild-run --operation probe --kb-path "C:\Kb" --working-directory "artifacts\temporary\probe" --log-path "artifacts\temporary\probe\probe.json"
 ```
 
-Operacoes reais usam o mesmo `msbuild-run`, mas exigem `--execute`, token, paths explicitos, log JSON, working directory seguro e gates da operacao. `import`, `build-all`, `consistency --fix` e reorg exigem backup/aprovacao adicionais. O executavel esperado da instalacao local e `GeneXus.exe`; `gx.exe` nao e criado nem assumido.
+Operacoes reais usam o mesmo `msbuild-run`, mas exigem `--execute`, token, paths explicitos, log JSON, working directory seguro e gates da operacao. `import` exige `--confirm-automatic-import`; `build-all` e `specify-generate` exigem `--confirm-post-import-build` e evidencia de import concluido; `import`, `build-all`, `consistency --fix` e reorg exigem backup/aprovacao adicionais. O executavel esperado da instalacao local e `GeneXus.exe`; `gx.exe` nao e criado nem assumido.
 
 ## Convencoes de saida
 

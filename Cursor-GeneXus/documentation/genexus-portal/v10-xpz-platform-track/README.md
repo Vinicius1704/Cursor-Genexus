@@ -65,9 +65,9 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - pasta paralela, gate, indice derivado e triagem por `KbIntelligence`
 - motor local Python para build/query/validate de KB Intelligence derivado
 - plano, dry-run e execucao gated de MSBuild/headless com token, paths explicitos, working directory seguro e logs JSON
-- build/specify/generate pos-import como fluxo gated, com backup, gate de reorg, watcher, runtime freshness e KB consistency
+- build/specify/generate pos-import como fluxo gated, com permissao separada, evidencia de import concluido, backup, gate de reorg, watcher, runtime freshness e KB consistency
 - automacao recorrente apenas depois de gate e aprovacao explicita
-- Source sanity, pacote delta-only, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, wrapper inventory, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
+- Source sanity, permissao explicita de import/build, pacote delta-only, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, wrapper inventory, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
 
 ## Skills da trilha
 
@@ -79,7 +79,7 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - [genexus-xpz-kb-parallel-setup](../../../skills-in-preparation/genexus-xpz-kb-parallel-setup/SKILL.md) prepara pasta paralela e gate.
 - [genexus-xpz-index-triage](../../../skills-in-preparation/genexus-xpz-index-triage/SKILL.md) consulta indice derivado depois do gate.
 - [genexus-xpz-msbuild-import-export](../../../skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md) cobre plano, dry-run e execucao gated de import/export controlado.
-- [genexus-xpz-msbuild-build](../../../skills-in-preparation/genexus-xpz-msbuild-build/SKILL.md) cobre plano, dry-run e execucao gated de specify/generate/build pos-import, watcher, runtime freshness e KB consistency.
+- [genexus-xpz-msbuild-build](../../../skills-in-preparation/genexus-xpz-msbuild-build/SKILL.md) cobre plano, dry-run e execucao gated de specify/generate/build pos-import com permissao separada, watcher, runtime freshness e KB consistency.
 - [genexus-xpz-daemon](../../../skills-in-preparation/genexus-xpz-daemon/SKILL.md) descreve plano auditado de observacao recorrente e agendamento externo.
 
 ## Capitulos

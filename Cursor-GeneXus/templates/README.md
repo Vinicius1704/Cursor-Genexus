@@ -63,6 +63,7 @@ Papel esperado:
 - manter runtime freshness, KB consistency, transaction coherence, import envelope e wrapper inventory como diagnosticos revisaveis
 - modelar pre-push mecanico separado de veredicto semantico
 - manter ObjectList, IncludeItems, ExcludeItems, IndexPath e ParallelKbRoot como contexto explicito de plano
+- manter `ConfirmAutomaticImport` e `ConfirmPostImportBuild` como permissao separada; import nao autoriza build
 
 | Template | Uso esperado |
 |----------|--------------|
@@ -115,6 +116,7 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 - nunca inventar GUIDs
 - sempre usar um XPZ de referencia da mesma KB
 - gerar pacote delta-only: somente objetos novos/alterados e dependencias minimas
+- expor `permission_cards` com default `deny` para import automatico e build pos-import
 - nunca incluir propriedades globais de KB, Version, Environment ou inventario completo de Attributes em pacote de importacao
 - sempre declarar no XML as variaveis usadas no source
 - validar o pacote final com `inspect_xpz.py` e, quando houver mutacao, com `genexus_platform.py validate`

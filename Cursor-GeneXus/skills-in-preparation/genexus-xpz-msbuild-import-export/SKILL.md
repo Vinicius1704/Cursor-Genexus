@@ -32,7 +32,7 @@ tags:
 
 ## Purpose
 
-Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo controlado e auditado. A skill usa `utilities/xpz_external_automation.py` em dois modos: `msbuild-plan` para plano sem execucao e `msbuild-run` para dry-run padrao ou execucao real somente com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, parametros explicitos, working directory seguro, log JSON e gates de backup/aprovacao.
+Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo controlado e auditado. A skill usa `utilities/xpz_external_automation.py` em dois modos: `msbuild-plan` para plano sem execucao e `msbuild-run` para dry-run padrao ou execucao real somente com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, parametros explicitos, working directory seguro, log JSON, permissao granular e gates de backup/aprovacao.
 
 ## When to use
 
@@ -58,12 +58,14 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo con
 5. Para `import-preview` ou `import`, exigir `--include-item` ou `--object-list` como inventario esperado; o projeto gerado deve usar `ImportType="DifferentObject"`, `ImportKBInformation="false"`, `IncludeItems="$(IncludeItems)"` e `ExcludeItems="$(ExcludeItems)"`.
 6. Para execucao real, exigir `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--kb-path`, `--working-directory`, `--log-path`, `--xpz-path` quando aplicavel e log sob `artifacts/temporary` quando estiver dentro do repo.
 7. Em `import`, exigir `--backup-confirmed`; em qualquer fix/reorg, exigir a flag especifica e evidencia de backup.
-8. Capture logs JSON completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
-9. Registre `ObjectList`, `IncludeItems`, `ExcludeItems`, `IndexPath` ou `ParallelKbRoot` como `requested_context` do plano; eles nao substituem inventario real, mas uma lista vazia bloqueia pacote delta-only.
-10. Classifique exit codes com `documentation/references/msbuild-exit-codes.catalog.json` antes de decidir retry, abort ou validacao externa.
-11. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
-12. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
-13. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
+8. Em `import` real, exigir tambem `--confirm-automatic-import`; a pergunta deve ser feita ao usuario antes de executar e nunca inferida do contexto.
+9. Apos import real concluido, use `next_permission_card` para perguntar se o usuario deseja buildar; nao encadear build automaticamente.
+10. Capture logs JSON completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
+11. Registre `ObjectList`, `IncludeItems`, `ExcludeItems`, `IndexPath` ou `ParallelKbRoot` como `requested_context` do plano; eles nao substituem inventario real, mas uma lista vazia bloqueia pacote delta-only.
+12. Classifique exit codes com `documentation/references/msbuild-exit-codes.catalog.json` antes de decidir retry, abort ou validacao externa.
+13. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
+14. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
+15. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
 
 ## Relationship with local KB Intelligence
 
@@ -81,6 +83,8 @@ Use logs MSBuild como evidencia de ferramenta. Use `index-metadata` como evidenc
 - O workspace nunca executa por default; dry-run e o estado normal.
 - Execucao real dentro do ambiente local so passa por `msbuild-run --execute` com token, paths explicitos, working directory seguro, log JSON e gates aplicaveis.
 - Nao executar importacao real sem approval explicito, backup externo e revisao humana.
+- Nao executar importacao real sem `--confirm-automatic-import`; token generico nao e permissao de import.
+- Nao tratar permissao de import como permissao de build; build pos-import precisa de pergunta separada.
 - Nao exportar sem `ObjectList`; export amplo e fora do contrato da trilha XPZ.
 - Nao importar com `ImportKBInformation=true`; propriedades globais de KB/Version/Environment nao pertencem a pacote delta.
 - Nao tratar `AllObjects` como import seguro; o default local e `DifferentObject` com `IncludeItems`/`ObjectList`.

@@ -32,6 +32,7 @@ Treat MSBuild/headless import and export as controlled automation: plan locally,
 - executar probe/dry-run antes de importacao
 - gerar plano ou dry-run com `xpz_external_automation.py`
 - execucao real exige `msbuild-run --execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`
+- import real exige `--confirm-automatic-import`; contexto ou token generico nao autorizam import automatico
 - paths, working directory seguro e log JSON sao obrigatorios
 - backup externo obrigatorio para KB real
 
@@ -40,6 +41,7 @@ Treat MSBuild/headless import and export as controlled automation: plan locally,
 - sondar ambiente
 - preparar parametros explicitos
 - confirmar `will_execute: false` no plano ou dry-run
+- confirmar `permission_cards` antes de qualquer execucao real
 - registrar bloqueio ou execucao aprovada
 - capturar logs
 

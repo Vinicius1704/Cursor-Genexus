@@ -431,14 +431,14 @@ PROFILE_RULES = {
     },
     "msbuild_build": {
         "tokens": {"buildall", "specify", "specifyall", "generate", "generateonly", "pos-import", "reorg", "watcher", "runtime", "freshness"},
-        "required_cards": ["xpz-msbuild-build", "xpz-runtime-freshness-gate", "xpz-kb-consistency-check"],
+        "required_cards": ["xpz-msbuild-build", "xpz-explicit-import-build-permission", "xpz-runtime-freshness-gate", "xpz-kb-consistency-check"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-build", "genexus-validation-and-gxtest"],
         "risks": ["Build/specify/generate pos-import e fluxo gated; execucao real exige token, paths, log JSON, backup e reorg/Fix aprovados."],
         "confidence": "controlled_external",
     },
     "msbuild": {
         "tokens": {"msbuild", "headless", "importar", "exportar"},
-        "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-delta-only-import-package", "xpz-wwp-import-order"],
+        "required_cards": ["xpz-msbuild-headless", "xpz-explicit-import-build-permission", "xpz-header-structure", "xpz-delta-only-import-package", "xpz-wwp-import-order"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-import-export", "genexus-validation-and-gxtest"],
         "risks": ["MSBuild/headless e fluxo externo gated; dry-run e padrao, execucao real exige approval token, backup quando aplicavel e logs JSON completos."],
         "confidence": "controlled_external",
@@ -564,6 +564,23 @@ def augment_required_cards(required_cards: list[str], task: str) -> list[str]:
         add("xpz-delta-only-import-package")
     if any(term in lower for term in ["objectlist", "includeitems", "importkbinformation", "exportall", "delta-only"]):
         add("xpz-delta-only-import-package")
+    if any(
+        term in lower
+        for term in [
+            "import automatico",
+            "importar xpz",
+            "buildar",
+            "pos-import",
+            "post-import",
+            "buildall",
+            "specify-generate",
+            "specify generate",
+            "execucao real",
+            "confirm-automatic-import",
+            "confirm-post-import-build",
+        ]
+    ):
+        add("xpz-explicit-import-build-permission")
     if any(term in lower for term in ["wrapper inventory", "inventario de wrapper", "inventariar wrapper"]):
         add("xpz-wrapper-inventory")
     return augmented

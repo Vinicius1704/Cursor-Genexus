@@ -97,6 +97,8 @@ Cursor-GeneXus/
 
 XPZ import packages are delta-only. Include only newly created or materially changed objects plus the minimum dependencies those objects require. Do not package `KnowledgeBase`, `Version`, `Environment`, global `Attributes`, unchanged objects, or broad KB metadata. MSBuild export requires `ObjectList`; import requires `IncludeItems` or `ObjectList`; local generated plans keep `ImportKBInformation=false` and `ReferenceType=Minimal`.
 
+Automatic import and post-import build require separate explicit user permission. Never infer either action from context, prior conversation, a generated XPZ, or the generic approval token alone. Real import requires `--confirm-automatic-import`; real `build-all` or `specify-generate` requires `--confirm-post-import-build` plus completed import evidence from `--after-import-log` or `--external-import-confirmed`.
+
 For the current operational baseline, read `documentation/guides/estado-operacional-atual-do-projeto.md`. It is the shortest path to the public CLIs, expected validation commands, MSBuild/GeneXus gates, PATH notes, and handoff rules.
 
 ## KB Intelligence Local Workflow
@@ -134,7 +136,7 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - Use `documentation/guides/estado-operacional-atual-do-projeto.md` as the current workspace status and command map.
 - Use `documentation/guides/kb-intelligence-local-playbook.md` as the normative contract for the local SQLite KB Intelligence motor.
 - Treat `maturidade: audited` on local XPZ skills as structural workspace audit only; it does not prove GeneXus import, specification, build, or runtime.
-- Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff. `msbuild-plan` and dry-run `msbuild-run` keep `will_execute: false`; real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, explicit paths, JSON log path, safe working directory, and operation-specific backup/reorg gates.
+- Use `utilities/xpz_external_automation.py` before any MSBuild/headless or Task Scheduler handoff. `msbuild-plan` and dry-run `msbuild-run` keep `will_execute: false`; real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, explicit paths, JSON log path, safe working directory, operation-specific backup/reorg gates, and separate permission flags for import/build.
 - Use `pwsh` 7.4+ for PowerShell template parsing and execution planning; Windows PowerShell 5.1 is not a valid runtime for absorbed XPZ PowerShell templates.
 - Run pre-push mechanical checks and then a semantic `VEREDICTO` before publishing broad XPZ platform changes.
 - Treat `templates/powershell/xpz-platform/*.example.ps1` as sanitized examples, not official commands.
@@ -148,6 +150,8 @@ Do not commit SQLite files, real XML materializations, real validation cases, lo
 - `msbuild-plan` emits JSON and never executes.
 - `msbuild-run` is dry-run by default and writes a JSON log.
 - Real execution requires `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`.
+- Real import additionally requires `--confirm-automatic-import`.
+- Real build/specify/generate after import additionally requires `--confirm-post-import-build` and completed import evidence.
 - Real execution also requires explicit `--kb-path`, `--working-directory`, `--log-path`, and `--xpz-path` for XPZ operations.
 - `import`, `build-all`, `consistency --fix`, and reorg paths require backup or reorg confirmation flags.
 - If logs are inside the repo, keep them under `artifacts/temporary`.

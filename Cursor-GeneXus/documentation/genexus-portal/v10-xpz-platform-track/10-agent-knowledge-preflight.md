@@ -15,6 +15,7 @@ relacionados:
   - ../../genexus-knowledge/cards/concepts/xpz-conservative-builder.md
   - ../../genexus-knowledge/cards/concepts/xpz-kb-intelligence-index.md
   - ../../genexus-knowledge/cards/concepts/xpz-msbuild-headless.md
+  - ../../genexus-knowledge/cards/concepts/xpz-explicit-import-build-permission.md
   - ../../genexus-knowledge/cards/concepts/xpz-source-sanity-gate.md
   - ../../genexus-knowledge/cards/concepts/xpz-package-round-collision.md
   - ../../guides/kb-intelligence-local-playbook.md
@@ -43,7 +44,8 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 - `required_cards` lista os cards que o agente deve ler antes de agir.
 - `guardrails` registra limites que nao podem ser ignorados.
 - `risks` separa riscos remanescentes de validacao externa.
-- cards de SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos ou drift de metadados funcionam como gates antes de empacotar, consultar indice amplo, auditar setup ou ampliar escopo de edicao.
+- cards de SourceSanity, permissao explicita de import/build, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos ou drift de metadados funcionam como gates antes de empacotar, consultar indice amplo, auditar setup, importar, buildar ou ampliar escopo de edicao.
+- se `required_cards` incluir `xpz-explicit-import-build-permission`, pergunte import automatico e build pos-import separadamente; uma permissao nunca autoriza a outra.
 - quando `required_cards` incluir KB Intelligence, leia tambem [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md) antes de executar `build`, `query` ou `validate-queries`.
 - se o preflight apontar drift de metadata, a unica consulta aceita antes da correcao e diagnostico minimo como `index-metadata`.
 

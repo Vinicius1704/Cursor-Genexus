@@ -57,6 +57,7 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
             "xpz-metadata-drift-gate",
             "xpz-wwp-import-order",
             "xpz-delta-only-import-package",
+            "xpz-explicit-import-build-permission",
         ]:
             with self.subTest(card_id=card_id):
                 self.assertIn(card_id, cards)
@@ -68,6 +69,7 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("index-metadata", cards["xpz-metadata-drift-gate"]["query_terms"])
         self.assertIn("WorkWithPlus", cards["xpz-wwp-import-order"]["query_terms"])
         self.assertIn("ImportKBInformation=false", cards["xpz-delta-only-import-package"]["query_terms"])
+        self.assertIn("confirm-post-import-build", cards["xpz-explicit-import-build-permission"]["query_terms"])
 
     def test_latest_remote_delta_cards_are_available(self) -> None:
         from utilities.genexus_knowledge import load_knowledge_manifest
@@ -384,6 +386,28 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("xpz-msbuild-build", payload["required_cards"])
         self.assertIn("xpz-runtime-freshness-gate", payload["required_cards"])
         self.assertTrue(any("reorg" in guardrail.lower() for guardrail in payload["guardrails"]))
+
+    def test_preflight_for_import_and_build_requires_explicit_permission_card(self) -> None:
+        result = subprocess.run(
+            [
+                PYTHON,
+                str(ROOT / "utilities" / "genexus_knowledge.py"),
+                "preflight",
+                "--task",
+                "importar XPZ automaticamente e depois buildar pos-import",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertIn("xpz-explicit-import-build-permission", payload["required_cards"])
+        self.assertTrue(any("permissao de import" in guardrail.lower() for guardrail in payload["guardrails"]))
+        self.assertTrue(any("perguntar se deseja buildar" in action.lower() for action in payload["agent_actions"]))
 
     def test_preflight_for_workwithweb_cdata_and_ucw_includes_surgical_cards(self) -> None:
         result = subprocess.run(

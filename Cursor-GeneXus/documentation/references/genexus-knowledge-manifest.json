@@ -156,6 +156,61 @@
       "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-delta-only-import-package.md"
     },
     {
+      "card_id": "xpz-explicit-import-build-permission",
+      "title": "XPZ Explicit Import Build Permission",
+      "summary": "Require separate explicit user permission for automatic import and post-import build; never infer either action from context.",
+      "topics": [
+        "xpz",
+        "permission",
+        "msbuild"
+      ],
+      "source_paths": [
+        "xpz-msbuild-import-export/SKILL.md",
+        "xpz-msbuild-build/SKILL.md"
+      ],
+      "skills": [
+        "genexus-xpz-msbuild-import-export",
+        "genexus-xpz-msbuild-build"
+      ],
+      "query_terms": [
+        "permissao explicita",
+        "import automatico",
+        "buildar",
+        "pos-import",
+        "BuildAll",
+        "specify-generate",
+        "confirm-automatic-import",
+        "confirm-post-import-build",
+        "permission_cards",
+        "next_permission_card"
+      ],
+      "guardrails": [
+        "permissao de import automatico deve ser perguntada explicitamente antes de import real",
+        "permissao de import nao autoriza build",
+        "build pos-import exige nova pergunta explicita depois de import concluido",
+        "contexto, historico da conversa ou token generico nao contam como autorizacao",
+        "build pos-import real exige evidencia de import concluido ou confirmacao externa explicita"
+      ],
+      "agent_actions": [
+        "perguntar se o usuario autoriza import automatico antes de executar import real",
+        "depois de import concluido, perguntar se deseja buildar",
+        "registrar permissao negada como bloqueio seguro",
+        "exigir --confirm-automatic-import para import real",
+        "exigir --confirm-post-import-build e evidencia de import para build pos-import real"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/10-agent-knowledge-preflight.md",
+        "documentation/guides/xpz-end-to-end-operational-playbook.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-explicit-import-build-permission.md"
+    },
+    {
       "card_id": "xpz-daemon-automation",
       "title": "XPZ Daemon Automation",
       "summary": "Automate XPZ watch or scheduler flows only after the manual flow, gate and rollback path are clear.",
@@ -727,7 +782,7 @@
     {
       "card_id": "xpz-msbuild-build",
       "title": "XPZ MSBuild Build Handoff",
-      "summary": "Plan or run post-import specify, generate and build as audited gated automation with dry-run default, watcher logs, explicit backup/reorg gates and runtime evidence.",
+      "summary": "Plan or run post-import specify, generate and build as audited gated automation with dry-run default, watcher logs, explicit build permission, import evidence, backup/reorg gates and runtime evidence.",
       "topics": [
         "xpz",
         "msbuild",
@@ -751,17 +806,23 @@
         "SpecifyAll",
         "GenerateOnly",
         "Watch-GeneXusMsBuildLog.ps1",
+        "confirm-post-import-build",
+        "after-import-log",
+        "external-import-confirmed",
         "reorg",
         "pmm00xx",
         "Update Modules"
       ],
       "guardrails": [
         "reorg exige aprovacao explicita e nao pode ser efeito colateral",
+        "build pos-import exige permissao separada e evidencia de import concluido",
+        "permissao de import nao autoriza build pos-import",
         "exitCode 0 nao prova sucesso funcional",
         "capturar watcher e logs antes de declarar build pos-import"
       ],
       "agent_actions": [
         "gerar plano/dry-run com will_execute false",
+        "exigir permission_cards antes de build real",
         "separar specify, generate, build e runtime",
         "registrar handoff e pendencias de GeneXus real"
       ],
@@ -779,7 +840,7 @@
     {
       "card_id": "xpz-msbuild-headless",
       "title": "XPZ MSBuild Headless",
-      "summary": "Treat MSBuild/headless import and export as controlled automation with dry-run default, explicit approval token for real execution and JSON logs.",
+      "summary": "Treat MSBuild/headless import and export as controlled automation with dry-run default, explicit approval token, separate import permission for real execution and JSON logs.",
       "topics": [
         "xpz",
         "msbuild",
@@ -799,16 +860,20 @@
         "headless",
         "importar XPZ",
         "exportar XPZ",
+        "confirm-automatic-import",
+        "permission_cards",
         "probe"
       ],
       "guardrails": [
         "fluxo experimental e controlado",
         "executar probe antes de importacao",
+        "import real exige permissao separada e explicita",
         "backup externo obrigatorio para KB real"
       ],
       "agent_actions": [
         "sondar ambiente",
         "preparar parametros explicitos",
+        "confirmar permission_cards antes de execucao real",
         "capturar logs"
       ],
       "portal_refs": [

@@ -34,6 +34,7 @@ MSBUILD_OPERATIONS = {
 }
 XPZ_OPERATIONS = {"import", "import-preview", "export"}
 BACKUP_REQUIRED_OPERATIONS = {"import", "build-all"}
+POST_IMPORT_BUILD_OPERATIONS = {"build-all", "specify-generate"}
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
 TEMP_ROOT = WORKSPACE_ROOT / "artifacts" / "temporary"
 MSBUILD_EXIT_CODES_CATALOG = WORKSPACE_ROOT / "documentation" / "references" / "msbuild-exit-codes.catalog.json"
@@ -106,6 +107,85 @@ def validate_delta_only_msbuild_context(operation: str, context: dict[str, Any])
         raise ValueError("Delta-only export requires explicit ObjectList; broad ExportAll is not allowed.")
     if operation in {"import", "import-preview"} and not import_items_for_context(context):
         raise ValueError("Delta-only import requires explicit IncludeItems or ObjectList inventory.")
+
+
+def permission_card(card_id: str, *, confirmed: bool = False) -> dict[str, Any]:
+    catalog = {
+        "confirm-automatic-import": {
+            "operation": "import",
+            "prompt_pt": "Pergunta obrigatoria: o usuario deseja executar import automatico agora?",
+            "required_flag": "--confirm-automatic-import",
+            "guardrail": "permissao de import automatico nao autoriza build",
+        },
+        "confirm-post-import-build": {
+            "operation": "post-import-build",
+            "prompt_pt": "Pergunta obrigatoria: o usuario deseja buildar apos import concluido?",
+            "required_flag": "--confirm-post-import-build",
+            "guardrail": "permissao de build pos-import e separada da permissao de import",
+        },
+    }
+    card = dict(catalog[card_id])
+    card.update(
+        {
+            "id": card_id,
+            "default_response": "deny",
+            "confirmed": bool(confirmed),
+            "never_infer_from_context": True,
+        }
+    )
+    return card
+
+
+def permission_cards_for_operation(
+    operation: str,
+    *,
+    confirm_automatic_import: bool = False,
+    confirm_post_import_build: bool = False,
+) -> list[dict[str, Any]]:
+    cards: list[dict[str, Any]] = []
+    if operation == "import":
+        cards.append(permission_card("confirm-automatic-import", confirmed=confirm_automatic_import))
+    if operation in POST_IMPORT_BUILD_OPERATIONS:
+        cards.append(permission_card("confirm-post-import-build", confirmed=confirm_post_import_build))
+    return cards
+
+
+def validate_after_import_log(after_import_log: Path) -> dict[str, Any]:
+    try:
+        payload = json.loads(after_import_log.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise ValueError(f"After-import log not found: {after_import_log}") from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"After-import log is not valid JSON: {after_import_log}") from exc
+    if payload.get("operation") != "import" or payload.get("will_execute") is not True or payload.get("status") != "completed":
+        raise ValueError("Post-import build requires a completed real import log.")
+    return payload
+
+
+def validate_explicit_permission_gates(
+    *,
+    operation: str,
+    confirm_automatic_import: bool,
+    confirm_post_import_build: bool,
+    after_import_log: Path | None,
+    external_import_confirmed: bool,
+) -> dict[str, Any]:
+    evidence: dict[str, Any] = {
+        "external_import_confirmed": bool(external_import_confirmed),
+        "after_import_log": normalize_plan_path(after_import_log),
+        "after_import_log_valid": False,
+    }
+    if operation == "import" and not confirm_automatic_import:
+        raise ValueError("Real automatic import requires explicit --confirm-automatic-import.")
+    if operation in POST_IMPORT_BUILD_OPERATIONS:
+        if not confirm_post_import_build:
+            raise ValueError("Real post-import build requires explicit --confirm-post-import-build.")
+        if after_import_log is None and not external_import_confirmed:
+            raise ValueError("Post-import build requires completed import evidence via --after-import-log or --external-import-confirmed.")
+        if after_import_log is not None:
+            validate_after_import_log(after_import_log)
+            evidence["after_import_log_valid"] = True
+    return evidence
 
 
 def load_msbuild_exit_codes_catalog(catalog_path: Path | None = None) -> dict[str, Any]:
@@ -410,6 +490,10 @@ def build_msbuild_run(
     execute: bool = False,
     approval_token: str | None = None,
     backup_confirmed: bool = False,
+    confirm_automatic_import: bool = False,
+    confirm_post_import_build: bool = False,
+    after_import_log: Path | None = None,
+    external_import_confirmed: bool = False,
     fix: bool = False,
     allow_reorg: bool = False,
     confirm_reorg: bool = False,
@@ -433,6 +517,11 @@ def build_msbuild_run(
     )
     validate_delta_only_msbuild_context(operation, requested_context)
     add_requested_context_command_parts(command_preview, requested_context)
+    permission_cards = permission_cards_for_operation(
+        operation,
+        confirm_automatic_import=confirm_automatic_import,
+        confirm_post_import_build=confirm_post_import_build,
+    )
     payload: dict[str, Any] = {
         "kind": "msbuild-run",
         "operation": operation,
@@ -450,6 +539,12 @@ def build_msbuild_run(
         "requested_context": requested_context,
         "timeout_seconds": timeout_seconds,
         "backup_confirmed": backup_confirmed,
+        "permission_cards": permission_cards,
+        "import_evidence": {
+            "external_import_confirmed": bool(external_import_confirmed),
+            "after_import_log": normalize_plan_path(after_import_log),
+            "after_import_log_valid": False,
+        },
         "fix": fix,
         "allow_reorg": allow_reorg,
         "confirm_reorg": confirm_reorg,
@@ -468,6 +563,13 @@ def build_msbuild_run(
 
     if not approval["approved"]:
         raise ValueError("Real GeneXus/MSBuild execution requires the approval token.")
+    payload["import_evidence"] = validate_explicit_permission_gates(
+        operation=operation,
+        confirm_automatic_import=confirm_automatic_import,
+        confirm_post_import_build=confirm_post_import_build,
+        after_import_log=after_import_log,
+        external_import_confirmed=external_import_confirmed,
+    )
     if operation in XPZ_OPERATIONS and xpz_path is None:
         raise ValueError(f"Operation '{operation}' requires an explicit XPZ path.")
     if operation in {"import", "import-preview"} and xpz_path is not None and not xpz_path.exists():
@@ -521,6 +623,8 @@ def build_msbuild_run(
             "executed_at": datetime.now(timezone.utc).isoformat(),
         }
     )
+    if operation == "import" and completed.returncode == 0:
+        payload["next_permission_card"] = permission_card("confirm-post-import-build")
     resolved_log_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
     return payload
 
@@ -533,6 +637,10 @@ def build_msbuild_plan(
     msbuild_path: Path | None = None,
     log_path: Path,
     approval_token: str | None = None,
+    confirm_automatic_import: bool = False,
+    confirm_post_import_build: bool = False,
+    after_import_log: Path | None = None,
+    external_import_confirmed: bool = False,
     object_list: list[str] | tuple[str, ...] | None = None,
     include_items: list[str] | tuple[str, ...] | None = None,
     exclude_items: list[str] | tuple[str, ...] | None = None,
@@ -562,6 +670,11 @@ def build_msbuild_plan(
     )
     validate_delta_only_msbuild_context(operation, requested_context)
     add_requested_context_command_parts(command_parts, requested_context)
+    permission_cards = permission_cards_for_operation(
+        operation,
+        confirm_automatic_import=confirm_automatic_import,
+        confirm_post_import_build=confirm_post_import_build,
+    )
 
     return {
         "kind": "msbuild-import-export",
@@ -576,6 +689,12 @@ def build_msbuild_plan(
         "log_path": normalize_plan_path(log_path),
         "command_preview": command_parts,
         "requested_context": requested_context,
+        "permission_cards": permission_cards,
+        "import_evidence": {
+            "external_import_confirmed": bool(external_import_confirmed),
+            "after_import_log": normalize_plan_path(after_import_log),
+            "after_import_log_valid": False,
+        },
         "handoff": "Execute manually or through gated msbuild-run in a reviewed GeneXus real environment only after backup, approval, logs, import/specification/build checks, and workspace gates.",
     }
 
@@ -603,6 +722,7 @@ def build_daemon_plan(
         "external_execution_required": True,
         "will_register_task": False,
         "approval": approval,
+        "permission_cards": [],
         "watch_folder": normalize_plan_path(watch_folder),
         "script_path": normalize_plan_path(script_path),
         "log_path": normalize_plan_path(log_path),
@@ -639,6 +759,10 @@ def add_msbuild_common_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--exclude-item", dest="exclude_items", action="append", default=[])
     parser.add_argument("--index-path", type=Path)
     parser.add_argument("--parallel-kb-root", type=Path)
+    parser.add_argument("--confirm-automatic-import", action="store_true")
+    parser.add_argument("--confirm-post-import-build", action="store_true")
+    parser.add_argument("--after-import-log", type=Path)
+    parser.add_argument("--external-import-confirmed", action="store_true")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -683,6 +807,10 @@ def plan_main(argv: list[str] | None = None) -> int:
             msbuild_path=args.msbuild_path,
             log_path=args.log_path,
             approval_token=args.approval_token,
+            confirm_automatic_import=args.confirm_automatic_import,
+            confirm_post_import_build=args.confirm_post_import_build,
+            after_import_log=args.after_import_log,
+            external_import_confirmed=args.external_import_confirmed,
             object_list=args.object_list,
             include_items=args.include_items,
             exclude_items=args.exclude_items,
@@ -701,6 +829,10 @@ def plan_main(argv: list[str] | None = None) -> int:
             execute=args.execute,
             approval_token=args.approval_token,
             backup_confirmed=args.backup_confirmed,
+            confirm_automatic_import=args.confirm_automatic_import,
+            confirm_post_import_build=args.confirm_post_import_build,
+            after_import_log=args.after_import_log,
+            external_import_confirmed=args.external_import_confirmed,
             fix=args.fix,
             allow_reorg=args.allow_reorg,
             confirm_reorg=args.confirm_reorg,

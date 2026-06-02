@@ -26,6 +26,8 @@ param(
 
     [switch] $AutomaticBackup,
 
+    [switch] $ConfirmAutomaticImport,
+
     [switch] $Execute
 )
 
@@ -64,7 +66,13 @@ Write-Output "Would use ImportType=DifferentObject"
 Write-Output "Would use ImportKBInformation=false"
 Write-Output "Would use IncludeItems: $($IncludeItems -join ';')"
 Write-Output "Would use ExcludeItems: $($ExcludeItems -join ';')"
+Write-Output "Permission card confirm-automatic-import default=deny confirmed=$([bool]$ConfirmAutomaticImport)"
+Write-Output "Import permission never authorizes post-import build."
 
-if ($Execute) {
-    throw "Template guard: real import requires explicit user approval, verified external backup, JSON logs, and task support checks."
+if ($Execute -and -not $ConfirmAutomaticImport) {
+    throw "Template guard: real import requires the separate ConfirmAutomaticImport permission, verified backup, JSON logs, and task support checks."
+}
+
+if ($Execute -and $ConfirmAutomaticImport) {
+    throw "Template guard: this example still does not execute; after successful import, ask separately whether the user wants post-import build."
 }

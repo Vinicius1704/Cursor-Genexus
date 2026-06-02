@@ -31,6 +31,8 @@ Leitura XPZ comeca tratando o pacote como evidencia, nao como garantia de import
 - relacao entre `Dependencies` e os tipos usados nos objetos
 - presenca de `ObjectsIdentityMapping` quando o export trouxer esse bloco
 
+Para leitura, `KnowledgeBase`, filhos `Version`/`Environment` de `Source` e `Attributes` globais sao evidencia contextual. Para pacote de importacao delta, esses blocos nao devem ser copiados: o XPZ candidato deve carregar apenas objetos novos ou alterados e dependencias minimas.
+
 ## Evidencia e confianca
 
 Leitura estrutural pode confirmar existencia de nos XML, valores e relacoes internas do pacote. Ela nao confirma que a KB destino aceita o pacote, que a especificacao passa ou que o runtime funciona.

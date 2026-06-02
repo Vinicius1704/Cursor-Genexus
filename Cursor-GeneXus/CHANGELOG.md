@@ -7,6 +7,7 @@
 - adiciona guia de repositorio, validacao, publicacao e limpeza de branches
 - expande o README externo como porta de entrada para a raiz interna `Cursor-GeneXus/`
 - conecta o novo guia aos indices, ao estado operacional e ao guia de agentes
+- corrige o composer XPZ para gerar pacote delta-only, sem copiar `KnowledgeBase`, `Version`/`Environment`, `Attributes` globais ou Dependencies antigas da referencia
 
 ## 2026-04-29
 

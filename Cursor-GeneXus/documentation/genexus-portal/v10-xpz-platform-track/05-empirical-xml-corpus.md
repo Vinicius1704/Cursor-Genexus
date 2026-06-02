@@ -29,6 +29,8 @@ Este capitulo consolida os documentos remotos de base empirica, matriz de Part T
 
 O corpus reforca que XPZ deve ser lido a partir de blocos confirmaveis: `KMW`, `Source`, `KnowledgeBase`, `Attributes`, `Dependencies`, `Objects`, `Part`, `Source` e `ObjectsIdentityMapping`. A ausencia de um bloco pode ser normal em um export parcial ou um risco para autoria, dependendo da operacao pretendida.
 
+Leitura nao implica copia. Para gerar pacote importavel, `KnowledgeBase`, `Version`, `Environment` e `Attributes` globais devem ficar fora do delta, a menos que o proprio objeto candidato seja uma criacao/alteracao explicita dessa familia. O pacote deve carregar o menor conjunto de objetos e dependencias que descreve a mudanca.
+
 ## Part Types e familias
 
 Part Types precisam ser resolvidos a partir de `Dependencies` ou referencia valida da mesma KB. A trilha local nao fixa GUIDs como verdades globais; ela ensina a extrair e reutilizar GUIDs de referencia.
@@ -44,5 +46,5 @@ Os moldes remotos inspiram os templates locais, mas o workspace versiona apenas 
 ## Uso local
 
 - use `genexus-xpz-reader` para identificar blocos e riscos
-- use `genexus-xpz-builder` para reutilizar header e Dependencies de referencia
+- use `genexus-xpz-builder` para reutilizar somente metadata minima e dependencias do delta
 - use `templates/README.md` para modelos iniciais de objeto e wrappers XPZ

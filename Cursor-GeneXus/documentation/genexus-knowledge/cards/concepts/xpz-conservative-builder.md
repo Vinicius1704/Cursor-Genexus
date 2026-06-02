@@ -19,7 +19,7 @@ source_paths:
 
 ## Summary
 
-Create or clone XPZ packages only from target-compatible reference headers, Dependencies, GUIDs and Parts.
+Create or clone XPZ packages as delta-only candidates from target-compatible reference evidence, GUIDs and Parts.
 
 ## Agent use
 
@@ -32,11 +32,12 @@ Create or clone XPZ packages only from target-compatible reference headers, Depe
 - nao inventar GUIDs
 - usar referencia da mesma KB
 - validacao local nao substitui importacao
+- nao incluir KnowledgeBase, Version, Environment, Attributes globais ou objetos inalterados no pacote
 
 ## Agent actions
 
 - extrair header de referencia
-- montar pacote conservador
+- montar pacote conservador delta-only
 - validar diffs
 
 ## Source paths

@@ -54,7 +54,7 @@
     {
       "card_id": "xpz-conservative-builder",
       "title": "XPZ Conservative Builder",
-      "summary": "Create or clone XPZ packages only from target-compatible reference headers, Dependencies, GUIDs and Parts.",
+      "summary": "Create or clone XPZ packages as delta-only candidates from target-compatible reference evidence, GUIDs and Parts.",
       "topics": [
         "xpz",
         "builder",
@@ -76,16 +76,18 @@
         "transaction",
         "GUID",
         "compose xpz",
-        "builder"
+        "builder",
+        "delta-only"
       ],
       "guardrails": [
         "nao inventar GUIDs",
         "usar referencia da mesma KB",
-        "validacao local nao substitui importacao"
+        "validacao local nao substitui importacao",
+        "nao incluir KnowledgeBase, Version, Environment, Attributes globais ou objetos inalterados no pacote"
       ],
       "agent_actions": [
         "extrair header de referencia",
-        "montar pacote conservador",
+        "montar pacote conservador delta-only",
         "validar diffs"
       ],
       "portal_refs": [
@@ -235,7 +237,7 @@
     {
       "card_id": "xpz-header-structure",
       "title": "XPZ Header Structure",
-      "summary": "Read KMW, Source, KnowledgeBase, Attributes and Dependencies before claiming that an XPZ is usable.",
+      "summary": "Read KMW, Source, KnowledgeBase, Attributes and Dependencies as evidence, but keep import packages delta-only.",
       "topics": [
         "xpz",
         "xml",
@@ -253,15 +255,18 @@
         "majorversion",
         "source block",
         "dependencies",
-        "knowledgebase"
+        "knowledgebase",
+        "delta-only"
       ],
       "guardrails": [
         "nao inventar GUIDs",
-        "nao afirmar importacao sem evidencia externa"
+        "nao afirmar importacao sem evidencia externa",
+        "nao copiar KnowledgeBase, Version, Environment ou Attributes globais para pacote delta"
       ],
       "agent_actions": [
         "identificar blocos estruturais",
-        "separar evidencia confirmada de inferencia"
+        "separar evidencia confirmada de inferencia",
+        "distinguir metadata de leitura de conteudo importavel"
       ],
       "portal_refs": [
         "documentation/genexus-portal/v10-xpz-platform-track/01-structural-reading.md"

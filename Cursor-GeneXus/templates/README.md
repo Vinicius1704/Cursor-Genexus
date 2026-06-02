@@ -6,7 +6,7 @@ Templates XML para tipos comuns de objeto GeneXus e templates PowerShell sanitiz
 
 1. Copie o template do tipo de objeto desejado.
 2. Substitua todos os `{{PLACEHOLDER}}` por dados reais do alvo.
-3. Extraia GUIDs e o header estrutural a partir de um XPZ valido da mesma KB:
+3. Extraia GUIDs, tipos de Part e evidencia estrutural a partir de um XPZ valido da mesma KB:
    ```bash
    python utilities/inspect_xpz.py referencia.xpz --json
    ```
@@ -22,17 +22,17 @@ Templates XML para tipos comuns de objeto GeneXus e templates PowerShell sanitiz
    python utilities/compose_xpz.py from-objects referencia.xpz meu_objeto.xml --out saida.xpz
    ```
 
-## Header estrutural preservado
+## Header delta-only preservado
 
-`compose_xpz.py` preserva do XPZ de referencia os blocos estruturais abaixo quando eles existem:
+`compose_xpz.py` usa o XPZ de referencia para montar um pacote de importacao minimo. O pacote gerado preserva apenas:
 
 - `KMW`
-- `Source`
-- `KnowledgeBase`
-- `Attributes`
-- `Dependencies`
+- `Source/@kb`
+- `Dependencies` vazio, preenchido depois somente com dependencias declaradas pelos XMLs dos objetos candidatos
+- `Objects` contendo somente os objetos adicionados
+- `ObjectsIdentityMapping` dos objetos adicionados
 
-Isso evita montar um XPZ com header parcial ou metadados incompativeis com a KB de destino.
+Ele nao copia `KnowledgeBase`, filhos `Version`/`Environment` de `Source`, catalogo global `Attributes`, usuario, UNCPath nem Dependencies antigas da referencia. Esses blocos podem ser lidos para diagnostico, mas nao entram no delta de importacao.
 
 ## Templates disponiveis
 
@@ -114,6 +114,8 @@ Extraia esses GUIDs da secao `Dependencies` e dos objetos existentes em um XPZ v
 
 - nunca inventar GUIDs
 - sempre usar um XPZ de referencia da mesma KB
+- gerar pacote delta-only: somente objetos novos/alterados e dependencias minimas
+- nunca incluir propriedades globais de KB, Version, Environment ou inventario completo de Attributes em pacote de importacao
 - sempre declarar no XML as variaveis usadas no source
 - validar o pacote final com `inspect_xpz.py` e, quando houver mutacao, com `genexus_platform.py validate`
 - diferenciar XML bem-formado de Source provavelmente importavel antes de gerar `import_file.xml`

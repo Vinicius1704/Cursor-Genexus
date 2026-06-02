@@ -29,7 +29,11 @@ Autoria XPZ segura depende de uma referencia real da mesma KB. O workspace pode 
 
 ## Build conservador
 
-O fluxo conservador usa um XPZ de referencia para preservar header estrutural e Dependencies. Depois aplica uma alteracao pequena, valida o XML gerado e separa o que foi confirmado localmente do que ainda precisa de importacao manual, especificacao ou build.
+O fluxo conservador usa um XPZ de referencia para obter compatibilidade estrutural, mas o pacote de importacao e delta-only. Ele preserva apenas o minimo necessario para transporte, como `KMW`, `Source/@kb`, objetos candidatos, identity mapping dos objetos candidatos e dependencias declaradas por esses objetos.
+
+Nao copie `KnowledgeBase`, propriedades de `Version` ou `Environment`, catalogo global `Attributes` nem Dependencies antigas da referencia. Esses blocos ajudam a ler o export, mas incluir tudo no XPZ candidato transforma uma alteracao cirurgica em tentativa de atualizar a KB inteira e aumenta risco de import/build.
+
+Depois aplique uma alteracao pequena, valide o XML gerado e separe o que foi confirmado localmente do que ainda precisa de importacao manual, especificacao ou build.
 
 ## Sync
 

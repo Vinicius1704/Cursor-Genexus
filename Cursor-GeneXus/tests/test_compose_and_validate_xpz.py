@@ -21,6 +21,7 @@ sys.path.insert(0, str(UTILITIES_DIR))
 from compose_xpz import (
     add_object_to_root,
     extract_header,
+    merge_dependencies,
     validate_header,
     write_xpz_output,
 )
@@ -80,6 +81,41 @@ MINIMAL_XPZ_XML = """\
 """
 
 
+REFERENCE_WITH_GLOBAL_METADATA_XML = """\
+<?xml version="1.0" encoding="utf-8"?>
+<ExportFile>
+      <KMW>
+        <MajorVersion>18</MajorVersion>
+        <MinorVersion>0</MinorVersion>
+      </KMW>
+      <Source kb="00000000-0000-0000-0000-000000000000" username="test">
+        <Version guid="11111111-1111-1111-1111-111111111111" name="TestVersion"/>
+        <Environment name="CSharpModel">
+          <Properties>
+            <Property><Name>DBMS</Name><Value>SQLServer</Value></Property>
+          </Properties>
+        </Environment>
+      </Source>
+      <KnowledgeBase>
+        <Properties>
+          <Property><Name>DefaultTheme</Name><Value>ProductionTheme</Value></Property>
+        </Properties>
+      </KnowledgeBase>
+      <Attributes>
+        <Attribute name="CustomerId" guid="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"/>
+        <Attribute name="CustomerName" guid="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+      </Attributes>
+      <Dependencies>
+        <Reference Package="GeneXus" Type="Object" Id="old-procedure-type">
+          <Properties Name="Procedure" PackageName="GeneXus"/>
+        </Reference>
+      </Dependencies>
+      <Objects/>
+      <ObjectsIdentityMapping/>
+</ExportFile>
+"""
+
+
 @contextmanager
 def make_workspace_tempdir():
     WORKSPACE_TEMP_ROOT.mkdir(parents=True, exist_ok=True)
@@ -100,6 +136,7 @@ class ComposeXpzTests(unittest.TestCase):
         self.assertEqual(header.find("./KMW/MajorVersion").text, "18")
         self.assertIsNotNone(header.find("./Source"))
         self.assertEqual(header.find("./Source").attrib["kb"], "00000000-0000-0000-0000-000000000000")
+        self.assertEqual(set(header.find("./Source").attrib), {"kb"})
 
     def test_extract_header_creates_empty_objects_section(self):
         root = ET.fromstring(MINIMAL_XPZ_XML)
@@ -107,6 +144,40 @@ class ComposeXpzTests(unittest.TestCase):
         objects = header.find("./Objects")
         self.assertIsNotNone(objects)
         self.assertEqual(len(objects.findall("./Object")), 0)
+
+    def test_extract_header_keeps_import_package_delta_only(self):
+        root = ET.fromstring(REFERENCE_WITH_GLOBAL_METADATA_XML)
+        header = extract_header(root)
+
+        self.assertIsNone(header.find("./KnowledgeBase"))
+        self.assertIsNone(header.find("./Attributes"))
+        self.assertIsNone(header.find("./Source/Version"))
+        self.assertIsNone(header.find("./Source/Environment"))
+        self.assertEqual(set(header.find("./Source").attrib), {"kb"})
+        self.assertEqual(header.findall("./Dependencies/Reference"), [])
+
+    def test_merge_dependencies_adds_only_candidate_object_dependencies(self):
+        root = ET.fromstring(REFERENCE_WITH_GLOBAL_METADATA_XML)
+        header = extract_header(root)
+        object_xml = ET.fromstring(
+            textwrap.dedent("""\
+                <ExportFile>
+                  <Dependencies>
+                    <Reference Package="GeneXus" Type="Object" Id="new-procedure-type">
+                      <Properties Name="Procedure" PackageName="GeneXus"/>
+                    </Reference>
+                  </Dependencies>
+                  <Objects>
+                    <Object name="prNew" type="new-procedure-type" guid="new-guid"/>
+                  </Objects>
+                </ExportFile>
+            """)
+        )
+
+        merge_dependencies(header.find("./Dependencies"), object_xml, header)
+
+        references = header.findall("./Dependencies/Reference")
+        self.assertEqual([ref.attrib["Id"] for ref in references], ["new-procedure-type"])
 
     def test_validate_header_passes_for_valid_header(self):
         root = ET.fromstring(MINIMAL_XPZ_XML)

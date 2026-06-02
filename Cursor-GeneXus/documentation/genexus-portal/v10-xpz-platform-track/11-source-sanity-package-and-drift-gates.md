@@ -52,6 +52,12 @@ Exemplos de blocos:
 - `Transaction`: estrutura, atributos, regras, eventos, contexto de execucao, identidade/container.
 - `WebPanel`: layout, eventos, variaveis, metadata funcional serializada, identidade/container, dependencias.
 
+## Escopo delta-only
+
+Antes de escrever XPZ ou `import_file.xml`, confira que o inventario do pacote contem somente objetos novos ou materialmente alterados e dependencias minimas. Bloqueie o pacote se ele trouxer `KnowledgeBase`, filhos `Version`/`Environment` de `Source`, catalogo global `Attributes`, objetos inalterados ou Dependencies copiadas apenas porque existiam no XPZ de referencia.
+
+Use metadata global somente para leitura, comparacao e diagnostico. Em pacote de importacao, ela aumenta risco de conflito e pode fazer o GeneXus tentar reprocessar superficies que nao pertencem a mudanca.
+
 ## Colisao de pacote
 
 Antes de gravar `NomeCurto_GUID_YYYYMMDD_nn.import_file.xml`, verifique se ja existe pacote com o mesmo prefixo `NomeCurto_GUID_YYYYMMDD` e o mesmo `nn`. Em caso de colisao, aborte a gravacao, retorne erro explicito e sugira o proximo `nn` livre sem autoincrementar nem escrever automaticamente.

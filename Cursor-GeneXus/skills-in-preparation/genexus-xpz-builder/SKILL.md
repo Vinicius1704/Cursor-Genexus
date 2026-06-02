@@ -49,23 +49,26 @@ Gerar, clonar ou modificar XPZ de forma conservadora, reaproveitando header, GUI
 ## Workflow
 
 1. Use `genexus-xpz-reader` para levantar header, Dependencies, Parts e objetos de referencia.
-2. Extraia os blocos estruturais da mesma KB de destino: `KMW`, `Source`, `KnowledgeBase`, `Attributes` e `Dependencies`.
-3. Escolha template ou objeto base compativel com a familia a ser criada.
-4. Declare o bloco primario da mudanca e abra blocos adjacentes apenas por dependencia funcional explicita.
-5. Declare variaveis usadas no Source e preserve CDATA.
-6. Em WorkWithForWeb, ancore `CDATA` por `selection`, `tab code` ou grid especifico; nao use busca generica por `<actions>`.
-7. Em UCW/FileUpload, confirme `gxControlType`, `FileUploadData`, `AttCollection=True` e eventos suportados pelo XML alvo.
-8. Antes de gerar `import_file.xml`, separe XML bem-formado de Source provavelmente importavel.
-9. Se houver XML local com Source materialmente alterado, use o gate sanitizado de SourceSanity quando disponivel e trate falha como bloqueio.
-10. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, execute gate deterministico de colisao quando houver wrapper local; em colisao, aborte e use apenas a sugestao de `nn` livre retornada pelo gate.
-11. Para `Transaction`, valide coerencia entre `Structure`, `Rules`, `Events` e sinais de Business Component.
-12. Para `Procedure` de relatorio, carregue a referencia `05b`, mantenha `parm(...)` em `Rules`, fluxo procedural em `Source`, preserve `CDATA` literal e valide coerencia `printBlock`/`RPT_INTERNAL_NAME` no layout.
-13. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
-14. Documente o que foi validado: XML, SourceSanity, colisao de pacote, envelope de importacao, estrutura, diffs e riscos remanescentes.
+2. Trate o pacote de importacao como delta: inclua somente objetos novos ou materialmente alterados e as dependencias minimas desses objetos.
+3. Use a referencia da mesma KB para obter `KMW`, `Source/@kb`, GUIDs de tipo e Parts; nao copie `KnowledgeBase`, filhos `Version`/`Environment` de `Source`, catalogo global `Attributes` nem Dependencies nao usadas pelo delta.
+4. Escolha template ou objeto base compativel com a familia a ser criada.
+5. Declare o bloco primario da mudanca e abra blocos adjacentes apenas por dependencia funcional explicita.
+6. Declare variaveis usadas no Source e preserve CDATA.
+7. Em WorkWithForWeb, ancore `CDATA` por `selection`, `tab code` ou grid especifico; nao use busca generica por `<actions>`.
+8. Em UCW/FileUpload, confirme `gxControlType`, `FileUploadData`, `AttCollection=True` e eventos suportados pelo XML alvo.
+9. Antes de gerar `import_file.xml`, separe XML bem-formado de Source provavelmente importavel.
+10. Se houver XML local com Source materialmente alterado, use o gate sanitizado de SourceSanity quando disponivel e trate falha como bloqueio.
+11. Antes de gravar pacote `NomeCurto_GUID_YYYYMMDD_nn`, execute gate deterministico de colisao quando houver wrapper local; em colisao, aborte e use apenas a sugestao de `nn` livre retornada pelo gate.
+12. Para `Transaction`, valide coerencia entre `Structure`, `Rules`, `Events` e sinais de Business Component.
+13. Para `Procedure` de relatorio, carregue a referencia `05b`, mantenha `parm(...)` em `Rules`, fluxo procedural em `Source`, preserve `CDATA` literal e valide coerencia `printBlock`/`RPT_INTERNAL_NAME` no layout.
+14. Monte o pacote com utilitarios locais como `compose_xpz.py` e valide diferencas com `genexus_platform.py validate`.
+15. Documente o que foi validado: XML, SourceSanity, colisao de pacote, envelope de importacao, estrutura, diffs e riscos remanescentes.
 
 ## Guardrails
 
 - Nunca inventar GUIDs de KB, versao, objeto, tipo de objeto ou Part.
+- Nunca empacotar propriedades globais de `KnowledgeBase`, `Version`, `Environment` ou inventario completo de `Attributes` para importacao delta.
+- Nunca incluir objeto ou atributo apenas porque existe na KB; inclua somente o que foi criado, alterado ou exigido como dependencia minima do delta.
 - Nunca chamar um XPZ de "pronto para producao" sem importacao e build reais fora do workspace.
 - Nao misturar templates sanitizados com dados reais de KB em area versionada.
 - Nao substituir o papel da revisao GeneXus: este fluxo prepara pacote, nao garante runtime.

@@ -2,6 +2,16 @@
 
 Workspace para estudar, documentar e automatizar fluxos de GeneXus com foco em contratos, documentacao generica, validacao estrutural, inspecao somente leitura de KBs, manipulacao segura de XPZ, trilha local XPZ e uma camada de conhecimento para agentes.
 
+## Repositorio Atual
+
+- GitHub: `https://github.com/Vinicius1704/Cursor-Genexus`
+- Branch default: `main`
+- Branch operacional unica: `main`
+- Raiz Git externa: contem o README de entrada, `LICENSE` e esta pasta `Cursor-GeneXus/`
+- Raiz interna operacional: esta pasta, de onde rodam `utilities/`, `tests/`, `documentation/`, `skills-in-preparation/` e `templates/`
+
+Use `main` como fonte canonica. Branches antigas ou experimentais nao fazem parte da superficie permanente do projeto, salvo pedido explicito. O contrato completo de publicacao fica em [documentation/guides/repositorio-e-publicacao.md](documentation/guides/repositorio-e-publicacao.md).
+
 ## Principios
 
 - nenhuma KB ou XPZ de terceiros pode virar memoria fixa do repositorio
@@ -79,6 +89,7 @@ Cursor-GeneXus/
 - [Documentacao](documentation/README.md) -- portal generico GeneXus
 - [Guias](documentation/guides/README.md) -- regras operacionais e playbooks do workspace
 - [Estado operacional atual](documentation/guides/estado-operacional-atual-do-projeto.md) -- mapa detalhado do que esta utilizavel, comandos, gates e validacoes
+- [Repositorio e publicacao](documentation/guides/repositorio-e-publicacao.md) -- contrato de `origin`, `main`, validacao local, commit, push e limpeza de branches
 - [Referencias](documentation/references/README.md) -- fontes oficiais, manifestos e base de erros
 - [Superpowers](documentation/superpowers/README.md) -- apoio interno de processo e organizacao
 - [Auditoria estrutural](documentation/analyses/2026-04-30-workspace-structure-audit.md) -- estado atual de pastas, contratos e maturidade

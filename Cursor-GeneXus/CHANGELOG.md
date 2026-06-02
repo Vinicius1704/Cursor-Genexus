@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-06-02
+
+- atualiza a documentacao para o repositorio `Vinicius1704/Cursor-Genexus`
+- registra `main` como branch default e branch operacional unica
+- adiciona guia de repositorio, validacao, publicacao e limpeza de branches
+- expande o README externo como porta de entrada para a raiz interna `Cursor-GeneXus/`
+- conecta o novo guia aos indices, ao estado operacional e ao guia de agentes
+
 ## 2026-04-29
 
 - atualiza indices e guias para refletir a superficie atual do workspace

@@ -16,6 +16,21 @@ Use este documento quando precisar responder uma destas perguntas:
 
 O workspace esta organizado como uma plataforma local de contratos, documentacao, skills, utilitarios Python e templates sanitizados para trabalhar com GeneXus, XPZ, KB Intelligence, K2B Tools, WorkWithPlus e GAM sem transformar uma KB externa em memoria fixa.
 
+## Repositorio E Publicacao
+
+Estado Git atual:
+
+- repositorio GitHub: `https://github.com/Vinicius1704/Cursor-Genexus`
+- branch default: `main`
+- branch operacional unica: `main`
+- remoto esperado: `origin`
+- raiz Git externa: contem o README de entrada, `LICENSE` e a pasta `Cursor-GeneXus/`
+- raiz interna operacional: `Cursor-GeneXus/`
+
+`main` deve permanecer a branch default. Mudancas de documentacao, skills, templates, manifestos e utilitarios devem ser validadas localmente antes de push para `origin/main`. Branches antigas nao sao superficie oficial do projeto depois que o conteudo estiver absorvido em `main`.
+
+O contrato detalhado fica em [repositorio-e-publicacao.md](./repositorio-e-publicacao.md).
+
 Superficies consideradas operacionais:
 
 - `utilities/workspace_contracts.py`: valida contratos editoriais, skills, portal, referencias, auditoria XPZ e manifesto dos scripts.
@@ -69,6 +84,7 @@ Para humanos:
 - [README raiz](../../README.md)
 - [Documentacao do workspace](../README.md)
 - [Guias](./README.md)
+- [Repositorio e publicacao](./repositorio-e-publicacao.md)
 - [Trilha XPZ](../genexus-portal/v10-xpz-platform-track/README.md)
 - [KB Intelligence Local Playbook](./kb-intelligence-local-playbook.md)
 - [XPZ End-to-End Operational Playbook](./xpz-end-to-end-operational-playbook.md)

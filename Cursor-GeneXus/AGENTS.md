@@ -10,6 +10,17 @@ This is a Python workspace for documenting, validating, and automating GeneXus d
 - **External inputs are ephemeral.** Work with explicit paths; temporary outputs go to `artifacts/temporary/`.
 - **Documentation is generic.** All patterns, skills, and guides must be reusable across any GeneXus KB.
 
+## Repository And Branch Policy
+
+- Current GitHub repository: `https://github.com/Vinicius1704/Cursor-Genexus`.
+- Default branch: `main`.
+- Operational branch: `main`.
+- The Git repository root contains the external README, `LICENSE`, and the internal workspace folder `Cursor-GeneXus/`.
+- Run project commands from the internal workspace folder unless a Git command needs the outer root.
+- Do not recreate old branches as an operational surface after their content is already in `main`.
+- Publish ordinary finished work to `origin/main` only after local validation.
+- Use `documentation/guides/repositorio-e-publicacao.md` for the full repository, validation, push, and branch-cleanup contract.
+
 ## Directory Structure
 
 ```

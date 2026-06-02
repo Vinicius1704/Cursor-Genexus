@@ -141,6 +141,17 @@ Reorg e gate explicito: se o build, specify ou consistency check indicar reorg, 
 
 Permissao de import automatico nunca autoriza build. Apos import real concluido com `status=completed`, o payload deve retornar `next_permission_card` perguntando se o usuario deseja buildar; sem resposta afirmativa nova, o build fica bloqueado.
 
+### Matriz de decisao de permissao
+
+| Momento | O que o workspace pode fazer | O que fica bloqueado |
+|---------|------------------------------|----------------------|
+| `msbuild-plan` ou `msbuild-run` sem `--execute` | Gerar plano/dry-run com `permission_cards`, `default_response=deny`, `confirmed=false` e `never_infer_from_context=true` | Abrir GeneXus, importar XPZ, buildar ou inferir consentimento |
+| Antes de import real | Perguntar explicitamente se o usuario autoriza import automatico daquela KB/XPZ | Usar contexto anterior, pedido amplo, XPZ recem-gerado ou token generico como permissao |
+| Import real autorizado | Executar apenas se tambem houver `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--backup-confirmed`, paths/logs explicitos e `--confirm-automatic-import` | Build, specify ou generate na mesma permissao |
+| Import real concluido | Registrar log com `operation=import`, `will_execute=true`, `status=completed` e devolver `next_permission_card` para build | Disparar BuildAll ou specify-generate automaticamente |
+| Antes de build pos-import | Perguntar de novo se o usuario deseja buildar ou rodar specify/generate | Reaproveitar o sim do import |
+| Build/specify/generate real autorizado | Executar apenas com `--confirm-post-import-build` e evidencia de import concluido por `--after-import-log` ou `--external-import-confirmed` | Rodar sem evidencia de import ou por interpretacao de historico |
+
 ## Fase 8: Documentacao derivada
 
 Use `genexus-xpz-doc-builder` apenas para documentacao sanitizada. Ela pode registrar estrutura, riscos, evidencias e lacunas, mas nao deve versionar inventario real, paths privados, GUIDs de terceiros ou dados de negocio.

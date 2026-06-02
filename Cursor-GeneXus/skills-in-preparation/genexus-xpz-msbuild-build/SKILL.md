@@ -59,6 +59,18 @@ Planejar specify, generate e BuildAll pos-import como fluxo controlado. Esta ski
 10. Use `Test-GeneXusRuntimeFreshness.example.ps1` para registrar frescor de artefatos gerados sem inferir runtime completo.
 11. Feche o handoff com estado: planejado, bloqueado, executado com logs ou pendente de validacao GeneXus real.
 
+## Matriz de decisao de permissao
+
+| Situacao | Resposta da skill | Flags/evidencias |
+|----------|-------------------|------------------|
+| Plano ou dry-run de build/specify/generate | Emitir `permission_cards` com `id=confirm-post-import-build`, `default_response=deny`, `confirmed=false` e `never_infer_from_context=true` | `will_execute=false` |
+| Usuario acabou de autorizar import | Nao buildar; aguardar import concluido e uma nova pergunta | Permissao de import nao e permissao de build |
+| Import concluido pelo workspace | Aceitar log em `--after-import-log` se tiver `operation=import`, `will_execute=true` e `status=completed` | Log deve ser explicito e revisavel |
+| Import concluido fora do workspace | Aceitar apenas `--external-import-confirmed` como declaracao externa explicita | Registrar risco no handoff |
+| BuildAll ou specify-generate real | Exigir `--execute`, token externo, `--confirm-post-import-build`, paths/logs explicitos, backup quando aplicavel e evidencia de import | Bloquear quando faltar evidencia ou permissao separada |
+
+`--confirm-post-import-build` cobre somente a execucao pedida naquela rodada. Reorg, Fix de consistencia e operacoes destrutivas continuam exigindo gates proprios alem da permissao de build.
+
 ## Guardrails
 
 - Nao executar MSBuild, GeneXus, reorg, specify, generate, build ou watcher real por default.

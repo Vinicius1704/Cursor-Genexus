@@ -99,6 +99,14 @@ XPZ import packages are delta-only. Include only newly created or materially cha
 
 Automatic import and post-import build require separate explicit user permission. Never infer either action from context, prior conversation, a generated XPZ, or the generic approval token alone. Real import requires `--confirm-automatic-import`; real `build-all` or `specify-generate` requires `--confirm-post-import-build` plus completed import evidence from `--after-import-log` or `--external-import-confirmed`.
 
+## Explicit Import/Build Permission Matrix
+
+- Planning or dry-run: emit `permission_cards` with `default_response=deny`, `confirmed=false`, `will_execute=false`, and `never_infer_from_context=true`.
+- Real import: ask the user whether automatic import is authorized, then require `--confirm-automatic-import`, the external approval token, backup confirmation, explicit paths, and JSON logging.
+- Completed import: return `next_permission_card` for `confirm-post-import-build` and stop; do not chain BuildAll or specify/generate.
+- Real post-import build: ask a new question, require `--confirm-post-import-build`, and require completed import evidence from `--after-import-log` or `--external-import-confirmed`.
+- Never infer import or build permission from context, prior messages, an XPZ you just generated, a dry-run result, or `I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`.
+
 For the current operational baseline, read `documentation/guides/estado-operacional-atual-do-projeto.md`. It is the shortest path to the public CLIs, expected validation commands, MSBuild/GeneXus gates, PATH notes, and handoff rules.
 
 ## KB Intelligence Local Workflow

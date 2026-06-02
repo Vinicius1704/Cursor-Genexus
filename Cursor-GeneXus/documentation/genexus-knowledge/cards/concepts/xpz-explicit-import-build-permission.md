@@ -42,6 +42,29 @@ Require two separate user permissions for real XPZ automation: one for automatic
 - exigir `--confirm-automatic-import` para import real
 - exigir `--confirm-post-import-build` e evidencia de import para build pos-import real
 
+## Permission cards
+
+Planos e dry-runs que mencionam import automatico, import real, BuildAll, specify-generate ou build pos-import devem emitir `permission_cards` com:
+
+- `id`: `confirm-automatic-import` ou `confirm-post-import-build`
+- `default_response`: `deny`
+- `confirmed`: `false` ate existir resposta afirmativa explicita do usuario
+- `required_flag`: `--confirm-automatic-import` para import real ou `--confirm-post-import-build` para build/specify/generate real
+- `never_infer_from_context`: `true`
+- `prompt_pt`: pergunta direta sobre a acao unica que sera executada
+
+Depois de um import real concluido com `operation=import`, `will_execute=true` e `status=completed`, o payload deve retornar `next_permission_card` com `id=confirm-post-import-build`. Esse card e apenas uma pergunta para a proxima etapa; ele nao executa BuildAll, SpecifyAll, GenerateOnly ou SpecifyAndGenerate.
+
+## Matriz de decisao de permissao
+
+| Situacao | Acao permitida | Bloqueio |
+|----------|----------------|----------|
+| Plano ou dry-run de import/build | Emitir `permission_cards` com default `deny` e `will_execute=false` | Executar GeneXus/MSBuild |
+| `msbuild-run --operation import --execute` | Rodar somente com token externo, backup confirmado e `--confirm-automatic-import` | Usar contexto, historico, intencao inferida ou token generico como permissao |
+| Import real concluido | Emitir `next_permission_card` para perguntar se deseja buildar | Encadear build automatico |
+| `build-all --execute` ou `specify-generate --execute` | Rodar somente com `--confirm-post-import-build` e evidencia por `--after-import-log` ou `--external-import-confirmed` | Reaproveitar permissao de import |
+| Usuario nega ou nao responde | Registrar bloqueio seguro e parar a etapa real | Continuar por contexto |
+
 ## Source paths
 
 - `xpz-msbuild-import-export/SKILL.md`

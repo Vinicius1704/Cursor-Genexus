@@ -34,6 +34,8 @@ $plan = [ordered]@{
             id = "confirm-post-import-build"
             default_response = "deny"
             confirmed = [bool]$ConfirmPostImportBuild
+            required_flag = "--confirm-post-import-build"
+            never_infer_from_context = $true
             prompt_pt = "Pergunta obrigatoria: o usuario deseja executar specify/generate apos import concluido?"
         }
     )

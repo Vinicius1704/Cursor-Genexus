@@ -67,6 +67,11 @@ Write-Output "Would use ImportKBInformation=false"
 Write-Output "Would use IncludeItems: $($IncludeItems -join ';')"
 Write-Output "Would use ExcludeItems: $($ExcludeItems -join ';')"
 Write-Output "Permission card confirm-automatic-import default=deny confirmed=$([bool]$ConfirmAutomaticImport)"
+Write-Output "permission_cards[0].id=confirm-automatic-import"
+Write-Output "permission_cards[0].default_response=deny"
+Write-Output "permission_cards[0].required_flag=--confirm-automatic-import"
+Write-Output "permission_cards[0].never_infer_from_context=true"
+Write-Output "next_permission_card=confirm-post-import-build after operation=import will_execute=true status=completed"
 Write-Output "Import permission never authorizes post-import build."
 
 if ($Execute -and -not $ConfirmAutomaticImport) {

@@ -96,6 +96,8 @@ O manifesto [../references/genexus-xpz-scripts-manifest.json](../references/gene
 
 Para MSBuild/GeneXus, a regra local e: `msbuild-plan` apenas planeja; `msbuild-run` e dry-run por padrao; execucao real exige `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON e gates extras quando houver import, build, consistency fix ou reorg. Import real exige `--confirm-automatic-import`; `build-all` e `specify-generate` reais exigem `--confirm-post-import-build` e evidencia de import concluido por `--after-import-log` ou `--external-import-confirmed`.
 
+Matriz de decisao de permissao: qualquer plano ou dry-run que cite import automatico ou build pos-import deve expor `permission_cards` com `default_response=deny` e `never_infer_from_context=true`. Import real so passa com `confirm-automatic-import`; import concluido devolve `next_permission_card` para build; build/specify/generate real so passa com `confirm-post-import-build` e evidencia de import concluido. A autorizacao de uma etapa nunca vira autorizacao da proxima.
+
 Export/import XPZ tambem seguem o card `xpz-delta-only-import-package`: export precisa de `ObjectList` e `ReferenceType=Minimal`; import precisa de `IncludeItems` ou `ObjectList`, `ImportType=DifferentObject` e `ImportKBInformation=false`. Nenhum card autoriza copiar propriedades globais de KB, Version, Environment ou inventario completo de Attributes.
 
 ## Limites

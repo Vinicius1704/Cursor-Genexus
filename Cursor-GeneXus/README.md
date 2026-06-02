@@ -115,6 +115,14 @@ Pacotes XPZ para importacao devem ser delta-only: somente objetos criados ou alt
 
 Import automatico e build pos-import tambem sao permissoes separadas. `msbuild-run --operation import --execute` exige `--confirm-automatic-import`; `build-all` e `specify-generate` reais exigem `--confirm-post-import-build` mais evidencia de import concluido por `--after-import-log` ou `--external-import-confirmed`. Um sim para import nunca autoriza build.
 
+Matriz de decisao de permissao:
+
+- plano ou dry-run: emitir `permission_cards` com `default_response=deny`, `confirmed=false` e `will_execute=false`;
+- import real: perguntar antes, exigir `--confirm-automatic-import`, token externo, backup e log JSON;
+- import concluido: retornar `next_permission_card=confirm-post-import-build` e parar;
+- build/specify/generate real: perguntar de novo, exigir `--confirm-post-import-build` e evidencia por `--after-import-log` ou `--external-import-confirmed`;
+- contexto anterior, intencao inferida, XPZ gerado ou token generico nunca autorizam a etapa seguinte.
+
 Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, geracao, empacotamento e handoff, use [documentation/guides/xpz-end-to-end-operational-playbook.md](documentation/guides/xpz-end-to-end-operational-playbook.md) como contrato operacional ponta a ponta.
 
 `workspace_contracts.py` executa tambem a auditoria estrutural XPZ: dez skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.

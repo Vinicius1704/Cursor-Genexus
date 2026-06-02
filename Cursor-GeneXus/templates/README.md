@@ -65,6 +65,13 @@ Papel esperado:
 - manter ObjectList, IncludeItems, ExcludeItems, IndexPath e ParallelKbRoot como contexto explicito de plano
 - manter `ConfirmAutomaticImport` e `ConfirmPostImportBuild` como permissao separada; import nao autoriza build
 
+Matriz de decisao de permissao:
+
+- `Invoke-GeneXusXpzImport.example.ps1` deve mostrar `permission_cards` para `confirm-automatic-import` com default `deny` e indicar que o proximo passo possivel e `next_permission_card=confirm-post-import-build`;
+- `Invoke-GeneXusKbBuildAll.example.ps1` e `Invoke-GeneXusKbSpecifyGenerate.example.ps1` devem mostrar `permission_cards` para `confirm-post-import-build`, `required_flag`, `never_infer_from_context`, `AfterImportLog` e `ExternalImportConfirmed`;
+- nenhum template deve executar GeneXus/MSBuild por ter recebido contexto anterior, token generico, import aprovado ou XPZ recem-gerado;
+- permissao ausente, ambigua ou negada deve aparecer como `blocked_reason`, nao como tentativa real.
+
 | Template | Uso esperado |
 |----------|--------------|
 | `Test-XpzPowerShellRuntime.example.ps1` | Validar `pwsh` 7.4+ antes de checks XPZ |

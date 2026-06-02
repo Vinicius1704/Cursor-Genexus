@@ -49,6 +49,15 @@ python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --jso
 - quando `required_cards` incluir KB Intelligence, leia tambem [kb-intelligence-local-playbook](../../guides/kb-intelligence-local-playbook.md) antes de executar `build`, `query` ou `validate-queries`.
 - se o preflight apontar drift de metadata, a unica consulta aceita antes da correcao e diagnostico minimo como `index-metadata`.
 
+## Fluxo de pergunta obrigatoria
+
+Quando `required_cards` incluir `xpz-explicit-import-build-permission`, o agente deve separar a conversa em duas permissoes:
+
+- antes de import real, emitir ou apresentar `permission_cards` com `id=confirm-automatic-import`, `default_response=deny` e pergunta direta sobre import automatico;
+- depois de import real concluido, usar `next_permission_card` com `id=confirm-post-import-build` para perguntar se o usuario deseja buildar;
+- tratar falta de resposta, resposta ambigua ou permissao anterior como negacao para a etapa real;
+- nunca transformar `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION` em permissao humana de import ou build.
+
 ## Sequencia para KB Intelligence
 
 1. Rodar preflight com a tarefa real.

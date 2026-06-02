@@ -67,6 +67,18 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo con
 14. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
 15. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
 
+## Matriz de decisao de permissao
+
+| Situacao | Resposta da skill | Flags/evidencias |
+|----------|-------------------|------------------|
+| Plano ou dry-run de import | Emitir `permission_cards` com `id=confirm-automatic-import`, `default_response=deny`, `confirmed=false` e `never_infer_from_context=true` | Sem execucao real |
+| Usuario pede import automatico | Perguntar explicitamente se autoriza import real da KB/XPZ informada | A resposta afirmativa habilita apenas a tentativa de import |
+| Import real | Exigir `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--backup-confirmed`, `--confirm-automatic-import`, paths e log JSON | Bloquear se qualquer item faltar |
+| Import concluido | Retornar `next_permission_card` para `confirm-post-import-build` | Nao executar build na mesma etapa |
+| Usuario pede import e build juntos | Separar em duas perguntas sequenciais | `--confirm-post-import-build` so pode ser considerado depois do import concluido |
+
+Permissao de import automatico nao autoriza `build-all`, `specify-generate`, SpecifyAll, GenerateOnly ou SpecifyAndGenerate. O token generico de execucao externa confirma risco operacional, mas nao substitui a pergunta humana especifica registrada nos `permission_cards`.
+
 ## Relationship with local KB Intelligence
 
 Os templates PowerShell podem demonstrar probe, export, import e sync, mas nao definem o contrato do SQLite. O contrato local e Python:

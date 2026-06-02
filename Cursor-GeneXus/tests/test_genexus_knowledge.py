@@ -550,8 +550,100 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertNotIn("ExportAll", export_template)
         self.assertIn("IncludeItems", import_template)
         self.assertIn("ImportKBInformation=false", import_template)
+        self.assertIn("confirm-automatic-import", import_template)
+        self.assertIn("permission_cards[0].default_response=deny", import_template)
+        self.assertIn("next_permission_card=confirm-post-import-build", import_template)
+        self.assertIn("Import permission never authorizes post-import build.", import_template)
         self.assertIn("delta-only", package_template)
         self.assertIn("blocked_reason", package_template)
+
+    def test_explicit_import_build_permission_is_detailed_across_surfaces(self) -> None:
+        expected_by_path = {
+            "documentation/genexus-knowledge/cards/concepts/xpz-explicit-import-build-permission.md": [
+                "## Permission cards",
+                "## Matriz de decisao de permissao",
+                "permission_cards",
+                "next_permission_card",
+                "--confirm-automatic-import",
+                "--confirm-post-import-build",
+                "--after-import-log",
+                "--external-import-confirmed",
+                "never_infer_from_context",
+            ],
+            "documentation/guides/xpz-end-to-end-operational-playbook.md": [
+                "### Matriz de decisao de permissao",
+                "permission_cards",
+                "next_permission_card",
+                "--confirm-automatic-import",
+                "--confirm-post-import-build",
+                "--after-import-log",
+                "--external-import-confirmed",
+            ],
+            "documentation/genexus-portal/v10-xpz-platform-track/10-agent-knowledge-preflight.md": [
+                "## Fluxo de pergunta obrigatoria",
+                "xpz-explicit-import-build-permission",
+                "permission_cards",
+                "next_permission_card",
+            ],
+            "documentation/genexus-knowledge/README.md": [
+                "Matriz de decisao de permissao",
+                "permission_cards",
+                "next_permission_card",
+            ],
+            "README.md": [
+                "Matriz de decisao de permissao",
+                "--confirm-automatic-import",
+                "--confirm-post-import-build",
+                "--after-import-log",
+                "--external-import-confirmed",
+            ],
+            "AGENTS.md": [
+                "Explicit Import/Build Permission Matrix",
+                "permission_cards",
+                "next_permission_card",
+                "Never infer",
+            ],
+            "skills-in-preparation/genexus-xpz-msbuild-import-export/SKILL.md": [
+                "## Matriz de decisao de permissao",
+                "permission_cards",
+                "next_permission_card",
+                "--confirm-automatic-import",
+                "--confirm-post-import-build",
+            ],
+            "skills-in-preparation/genexus-xpz-msbuild-build/SKILL.md": [
+                "## Matriz de decisao de permissao",
+                "permission_cards",
+                "--confirm-post-import-build",
+                "--after-import-log",
+                "--external-import-confirmed",
+            ],
+            "templates/README.md": [
+                "Matriz de decisao de permissao",
+                "permission_cards",
+                "next_permission_card",
+            ],
+        }
+
+        for relative_path, expected_terms in expected_by_path.items():
+            with self.subTest(relative_path=relative_path):
+                text = (ROOT / relative_path).read_text(encoding="utf-8-sig")
+                for expected_term in expected_terms:
+                    self.assertIn(expected_term, text)
+
+    def test_post_import_build_templates_describe_required_permission_metadata(self) -> None:
+        template_root = ROOT / "templates" / "powershell" / "xpz-platform"
+        for template_name in [
+            "Invoke-GeneXusKbBuildAll.example.ps1",
+            "Invoke-GeneXusKbSpecifyGenerate.example.ps1",
+        ]:
+            with self.subTest(template_name=template_name):
+                text = (template_root / template_name).read_text(encoding="utf-8-sig")
+                self.assertIn("confirm-post-import-build", text)
+                self.assertIn("default_response = \"deny\"", text)
+                self.assertIn("never_infer_from_context = $true", text)
+                self.assertIn("required_flag = \"--confirm-post-import-build\"", text)
+                self.assertIn("AfterImportLog", text)
+                self.assertIn("ExternalImportConfirmed", text)
 
     def test_agents_guide_requires_genexus_knowledge_preflight(self) -> None:
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8-sig")

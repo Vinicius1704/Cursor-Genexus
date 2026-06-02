@@ -151,10 +151,10 @@
     {
       "exit": 33,
       "category": "artefato",
-      "summary": "Export: validacao pre-export (XpzPath invalido/inseguro ou ObjectList/ExportAll inconsistentes).",
+      "summary": "Export: validacao pre-export (XpzPath invalido/inseguro, ObjectList ausente ou escopo amplo bloqueado).",
       "wrappers": ["Invoke-GeneXusXpzExport.ps1"],
       "stage": "pre-export",
-      "jsonHints": ["blockingReasons", "resolvedPaths.XpzPath", "requestedContext.ObjectList", "requestedContext.ExportAll"]
+      "jsonHints": ["blockingReasons", "resolvedPaths.XpzPath", "requestedContext.ObjectList"]
     },
     {
       "exit": 34,

@@ -67,7 +67,7 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 9. Encaminhe import/export headless controlado para `genexus-xpz-msbuild-import-export`.
 10. Encaminhe specify/generate/build pos-import, watcher, runtime freshness, KB consistency e reorg controlado para `genexus-xpz-msbuild-build`.
 11. Encaminhe automacao recorrente por agendamento para `genexus-xpz-daemon`.
-12. Se o preflight retornar cards de SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos, drift de metadados, WorkWithPlus, WorkWithWeb CDATA, UCW `gxControlType`, runtime freshness, transaction coherence ou KB consistency, trate-os como gates antes de executar a etapa roteada.
+12. Se o preflight retornar cards de SourceSanity, delta-only package, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, revisao por blocos, drift de metadados, WorkWithPlus, WorkWithWeb CDATA, UCW `gxControlType`, runtime freshness, transaction coherence ou KB consistency, trate-os como gates antes de executar a etapa roteada.
 
 ## Guardrails
 
@@ -78,6 +78,8 @@ Roteiar trabalhos XPZ para a skill correta da plataforma local, mantendo uma sep
 - Preferir caminhos relativos do workspace em skills, docs e templates versionados.
 - Tratar guardrails retornados pelo preflight da Knowledge Layer como restricoes da tarefa.
 - Separar XML bem-formado de Source provavelmente importavel em tarefas de empacotamento.
+- Manter pacote XPZ como delta-only: somente objetos novos/alterados e dependencias minimas.
+- Bloquear `KnowledgeBase`, `Version`, `Environment`, catalogo global `Attributes`, export amplo e import de KB information em pacote de importacao.
 - Tratar SQLite de KB Intelligence como derivado, regeneravel e bloqueavel por metadata.
 - Nao tratar ausencia no indice como prova de inexistencia.
 - Nao permitir reorg, Fix, build, watcher real ou setup global de skills sem aprovacao explicita e handoff externo.

@@ -35,6 +35,7 @@ python utilities/genexus_knowledge.py preflight --task "sincronizar XPZ exportad
 Os cards incrementais de maior risco sao:
 
 - `xpz-source-sanity-gate`: separa XML bem-formado de Source provavelmente importavel.
+- `xpz-delta-only-import-package`: bloqueia XPZ amplo e exige pacote com objetos novos/alterados, dependencias minimas, `ObjectList`, `IncludeItems` e `ImportKBInformation=false`.
 - `xpz-package-round-collision`: bloqueia sobrescrita de rodada `nn` ja existente.
 - `xpz-functional-block-review`: obriga declarar bloco primario e limitar blocos adjacentes.
 - `xpz-metadata-drift-gate`: bloqueia triagem ampla quando metadados e indice divergem.
@@ -93,6 +94,8 @@ O mapa pratico do que esta utilizavel hoje fica em [../guides/estado-operacional
 O manifesto [../references/genexus-xpz-scripts-manifest.json](../references/genexus-xpz-scripts-manifest.json) cobre os 132 scripts remotos de topo e 6 scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`. Cada script remoto tem modo de absorcao declarado: `python_engine`, `local_xml_gate`, `real_msbuild_gate`, `doc_generation`, `template_only`, `maintenance_reference` ou `synthetic_fixture_only`. Isso garante cobertura curada sem vendorizar scripts oficiais, inventario real de KB ou fixtures especificas de KB externa.
 
 Para MSBuild/GeneXus, a regra local e: `msbuild-plan` apenas planeja; `msbuild-run` e dry-run por padrao; execucao real exige `--execute`, `--approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, caminhos explicitos, working directory seguro, log JSON e gates extras quando houver import, build, consistency fix ou reorg.
+
+Export/import XPZ tambem seguem o card `xpz-delta-only-import-package`: export precisa de `ObjectList` e `ReferenceType=Minimal`; import precisa de `IncludeItems` ou `ObjectList`, `ImportType=DifferentObject` e `ImportKBInformation=false`. Nenhum card autoriza copiar propriedades globais de KB, Version, Environment ou inventario completo de Attributes.
 
 ## Limites
 

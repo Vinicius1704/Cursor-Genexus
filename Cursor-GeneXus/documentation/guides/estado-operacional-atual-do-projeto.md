@@ -103,11 +103,11 @@ A Knowledge Layer e o catalogo local de cards GeneXus/XPZ. Ela serve para prefli
 
 Estado esperado:
 
-- 143 cards totais.
+- 144 cards totais.
 - 105 Markdown remotos cobertos.
 - Snapshot remoto XPZ: `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`.
 - `previous_commit`: `5b6c094ac2eb8b8ac5ea01c6d12e03c985ebe85b`.
-- Cards novos ou reforcados para export task labels, pre-push, catalogo efetivo, queryability, gravabilidade transacional, exit codes MSBuild, package inventory, WorkWithWeb CDATA, UCW `gxControlType`, KB Intelligence, MSBuild/headless, BuildAll, runtime freshness, KB consistency, transaction coherence, wrapper inventory e setup global de skills.
+- Cards novos ou reforcados para pacote XPZ delta-only, export task labels, pre-push, catalogo efetivo, queryability, gravabilidade transacional, exit codes MSBuild, package inventory, WorkWithWeb CDATA, UCW `gxControlType`, KB Intelligence, MSBuild/headless, BuildAll, runtime freshness, KB consistency, transaction coherence, wrapper inventory e setup global de skills.
 
 Comandos principais:
 

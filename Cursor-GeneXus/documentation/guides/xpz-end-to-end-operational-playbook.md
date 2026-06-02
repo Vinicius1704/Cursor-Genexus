@@ -28,7 +28,7 @@ Antes de qualquer acao GeneXus/XPZ, execute:
 python utilities/genexus_knowledge.py preflight --task "descreva a tarefa" --json
 ```
 
-Leia `required_cards`, `guardrails`, `agent_actions`, `risks` e `validation_commands`. Se o preflight indicar SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, drift ou WorkWithPlus, trate esses cards como gates da frente.
+Leia `required_cards`, `guardrails`, `agent_actions`, `risks` e `validation_commands`. Se o preflight indicar delta-only package, SourceSanity, colisao de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, drift ou WorkWithPlus, trate esses cards como gates da frente.
 
 No snapshot atual, tambem trate WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence, runtime freshness, KB consistency, wrapper inventory, `xpz-skills-setup` e `xpz-msbuild-build` como cards de gate quando aparecerem no preflight.
 
@@ -103,6 +103,7 @@ Se a triagem virar autoria ou empacotamento, volte ao preflight da frente e carr
 
 Para XML local candidato, aplique os gates antes de gerar `import_file.xml`:
 
+- `xpz-delta-only-import-package`: pacote contem somente objetos novos/alterados e dependencias minimas;
 - `Test-*KbSourceSanity.ps1`: separa XML bem-formado de Source provavelmente importavel;
 - `Test-*KbPackageCollision.ps1`: bloqueia colisao de `NomeCurto_GUID_YYYYMMDD_nn`;
 - `Test-*TransactionCoherence.ps1`: diagnostica coerencia local de Transaction quando `Structure`, `Rules`, `Events` ou Business Component forem tocados;
@@ -111,12 +112,22 @@ Para XML local candidato, aplique os gates antes de gerar `import_file.xml`:
 
 Para relatorio `Procedure`, se o `Source` chama `print printBlockX`, o layout deve materializar o `PrintBlock` correspondente com `RPT_INTERNAL_NAME` coerente. Falha nesse par bloqueia o pacote.
 
+Antes de gravar XPZ ou envelope, revise o inventario:
+
+- `ObjectList` lista apenas objetos criados ou materialmente alterados;
+- `IncludeItems` deve bater com o inventario esperado para import;
+- `ExcludeItems` registra exclusoes deliberadas, como tema legado ou objeto fora da frente;
+- `KnowledgeBase`, `Source/Version`, `Source/Environment`, catalogo global `Attributes`, usuario, UNCPath e Dependencies antigas da referencia nao entram no pacote;
+- se o inventario estiver vazio, amplo ou divergente do diff, o pacote fica bloqueado.
+
 Quando a frente exigir envelope de importacao, use `Build-*ImportFileEnvelope.ps1` e `Test-*ImportFileEnvelope.ps1` como exemplos de preview. O envelope escrito ainda e candidato; ele nao prova importacao nem compatibilidade de runtime.
 
 ## Fase 7: Build pos-import externo controlado
 
 Depois de importacao real ou import-preview aprovado por gate, a etapa de especificacao, geracao e build continua sendo controlada por `genexus-xpz-msbuild-build`. A primeira acao e sempre dry-run local por `utilities/xpz_external_automation.py msbuild-run`; execucao real so ocorre com `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, paths explicitos, working directory seguro, log JSON e gates aprovados.
 
+- `msbuild-plan --operation export` exige `--object-list`; o projeto gerado usa `Objects`, `DependencyType=ReferencesTo`, `ReferenceType=Minimal` e `ExportKBInfo=false`;
+- `msbuild-plan --operation import-preview|import` exige `--include-item` ou `--object-list`; o projeto gerado usa `ImportType=DifferentObject`, `ImportKBInformation=false`, `IncludeItems` e `ExcludeItems`;
 - `msbuild-run --operation build-all` com log explicito, watcher e `will_execute: false` por padrao;
 - `msbuild-run --operation specify-generate` quando a frente separar `SpecifyAll`, `GenerateOnly` ou `SpecifyAndGenerate`;
 - `msbuild-run --operation watch-log` para acompanhar log externo ou registrar o dry-run do watcher;

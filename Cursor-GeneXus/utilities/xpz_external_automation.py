@@ -97,6 +97,17 @@ def add_requested_context_command_parts(command_parts: list[str], context: dict[
         command_parts.append(f"/property:ParallelKbRoot={context['ParallelKbRoot']}")
 
 
+def import_items_for_context(context: dict[str, Any]) -> list[str]:
+    return context["IncludeItems"] or context["ObjectList"]
+
+
+def validate_delta_only_msbuild_context(operation: str, context: dict[str, Any]) -> None:
+    if operation == "export" and not context["ObjectList"]:
+        raise ValueError("Delta-only export requires explicit ObjectList; broad ExportAll is not allowed.")
+    if operation in {"import", "import-preview"} and not import_items_for_context(context):
+        raise ValueError("Delta-only import requires explicit IncludeItems or ObjectList inventory.")
+
+
 def load_msbuild_exit_codes_catalog(catalog_path: Path | None = None) -> dict[str, Any]:
     path = (catalog_path or MSBUILD_EXIT_CODES_CATALOG).resolve()
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -261,7 +272,7 @@ def msbuild_operation_body(operation: str, *, fix: bool, allow_reorg: bool) -> s
 {close_and_trace}"""
     if operation == "import-preview":
         return f"""{open_kb}
-    <Import File="$(XpzPath)" PreviewMode="true" AutomaticBackup="false" ImportType="AllObjects" LanguageTranslations="Keep" RedefineExternalPrograms="false">
+    <Import File="$(XpzPath)" PreviewMode="true" AutomaticBackup="false" ImportType="DifferentObject" LanguageTranslations="Keep" RedefineExternalPrograms="false" ImportKBInformation="false" IncludeItems="$(IncludeItems)" ExcludeItems="$(ExcludeItems)">
       <Output TaskParameter="ImportedItems" ItemName="ImportedItem" />
     </Import>
     <Message Text="__IMPORT_PREVIEW_DONE__=true" Importance="High" />
@@ -269,7 +280,7 @@ def msbuild_operation_body(operation: str, *, fix: bool, allow_reorg: bool) -> s
 {close_and_trace}"""
     if operation == "import":
         return f"""{open_kb}
-    <Import File="$(XpzPath)" PreviewMode="false" AutomaticBackup="false" ImportType="AllObjects" LanguageTranslations="Keep" RedefineExternalPrograms="false">
+    <Import File="$(XpzPath)" PreviewMode="false" AutomaticBackup="false" ImportType="DifferentObject" LanguageTranslations="Keep" RedefineExternalPrograms="false" ImportKBInformation="false" IncludeItems="$(IncludeItems)" ExcludeItems="$(ExcludeItems)">
       <Output TaskParameter="ImportedItems" ItemName="ImportedItem" />
     </Import>
     <Message Text="__IMPORT_DONE__=true" Importance="High" />
@@ -277,7 +288,7 @@ def msbuild_operation_body(operation: str, *, fix: bool, allow_reorg: bool) -> s
 {close_and_trace}"""
     if operation == "export":
         return f"""{open_kb}
-    <Export File="$(XpzPath)" ExportAll="true" ExportKBInfo="false" />
+    <Export File="$(XpzPath)" Objects="$(ObjectList)" DependencyType="ReferencesTo" ReferenceType="Minimal" ExportKBInfo="false" />
     <Message Text="__EXPORT_DONE__=true" Importance="High" />
 {close_and_trace}"""
     if operation == "specify-generate":
@@ -338,7 +349,7 @@ def build_msbuild_project_text(
         "PropertyName": xml_escape(property_name),
         "LogPath": "" if log_path is None else xml_escape(log_path),
         "ObjectList": xml_escape(semicolon_join(normalize_item_list(object_list))),
-        "IncludeItems": xml_escape(semicolon_join(normalize_item_list(include_items))),
+        "IncludeItems": xml_escape(semicolon_join(normalize_item_list(include_items) or normalize_item_list(object_list))),
         "ExcludeItems": xml_escape(semicolon_join(normalize_item_list(exclude_items))),
         "IndexPath": "" if index_path is None else xml_escape(index_path),
         "ParallelKbRoot": "" if parallel_kb_root is None else xml_escape(parallel_kb_root),
@@ -420,6 +431,7 @@ def build_msbuild_run(
         index_path=index_path,
         parallel_kb_root=parallel_kb_root,
     )
+    validate_delta_only_msbuild_context(operation, requested_context)
     add_requested_context_command_parts(command_preview, requested_context)
     payload: dict[str, Any] = {
         "kind": "msbuild-run",
@@ -548,6 +560,7 @@ def build_msbuild_plan(
         index_path=index_path,
         parallel_kb_root=parallel_kb_root,
     )
+    validate_delta_only_msbuild_context(operation, requested_context)
     add_requested_context_command_parts(command_parts, requested_context)
 
     return {

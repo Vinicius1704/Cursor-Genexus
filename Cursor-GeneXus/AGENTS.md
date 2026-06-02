@@ -95,6 +95,8 @@ Cursor-GeneXus/
 7. All derived outputs go to `artifacts/temporary/`
 8. After work is complete, discard ephemeral data
 
+XPZ import packages are delta-only. Include only newly created or materially changed objects plus the minimum dependencies those objects require. Do not package `KnowledgeBase`, `Version`, `Environment`, global `Attributes`, unchanged objects, or broad KB metadata. MSBuild export requires `ObjectList`; import requires `IncludeItems` or `ObjectList`; local generated plans keep `ImportKBInformation=false` and `ReferenceType=Minimal`.
+
 For the current operational baseline, read `documentation/guides/estado-operacional-atual-do-projeto.md`. It is the shortest path to the public CLIs, expected validation commands, MSBuild/GeneXus gates, PATH notes, and handoff rules.
 
 ## KB Intelligence Local Workflow

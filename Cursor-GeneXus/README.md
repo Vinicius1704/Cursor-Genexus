@@ -111,6 +111,8 @@ O preflight retorna skills, cards, guardrails, riscos e validacoes esperadas. El
 
 Na trilha XPZ atual, o preflight tambem cobre gates de SourceSanity, colisao deterministica de pacote `import_file`, revisao por blocos funcionais, `Procedure` de relatorio, wrappers de metadata/setup audit, drift de metadados, ordem de importacao WorkWithPlus controlada, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence, runtime freshness, KB consistency, build pos-import e setup global de skills.
 
+Pacotes XPZ para importacao devem ser delta-only: somente objetos criados ou alterados e dependencias minimas desses objetos. O projeto bloqueia `KnowledgeBase`, `Version`, `Environment`, `Attributes` globais, objetos inalterados e exports amplos como conteudo de pacote. Para MSBuild, export exige `ObjectList`; import exige `IncludeItems` ou `ObjectList`; `ImportKBInformation=false` e `ReferenceType=Minimal` sao defaults locais.
+
 Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, geracao, empacotamento e handoff, use [documentation/guides/xpz-end-to-end-operational-playbook.md](documentation/guides/xpz-end-to-end-operational-playbook.md) como contrato operacional ponta a ponta.
 
 `workspace_contracts.py` executa tambem a auditoria estrutural XPZ: dez skills locais da trilha ficam `audited` quando o playbook, os templates sanitizados, os planos externos e o catalogo exportado permanecem coerentes. Esse selo nao substitui validacao externa real no GeneXus.
@@ -120,7 +122,7 @@ Quando a tarefa atravessar setup de pasta paralela, sync, indice, triagem, gerac
 O mapa completo de uso fica em [documentation/guides/estado-operacional-atual-do-projeto.md](documentation/guides/estado-operacional-atual-do-projeto.md). Em resumo:
 
 - o projeto esta utilizavel para preflight, documentacao, validacao de contratos, leitura/edicao/composicao XPZ, KB Intelligence derivado e dry-runs MSBuild/GeneXus;
-- a Knowledge Layer deve manter `143` cards, `105` Markdown remotos e `error_count = 0`;
+- a Knowledge Layer deve manter `144` cards, `105` Markdown remotos e `error_count = 0`;
 - o manifesto XPZ deve cobrir `132` scripts remotos de topo e `6` scripts de manutencao do snapshot `b00e213f09710cdd2ad5799adc95b3b4a0fb82b6`;
 - PowerShell operacional para templates XPZ e `pwsh` 7.4 ou superior; Windows PowerShell 5.1 nao e runtime valido para essa superficie;
 - `xpz_external_automation.py msbuild-plan` nunca executa;

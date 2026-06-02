@@ -56,6 +56,7 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
             "xpz-functional-block-review",
             "xpz-metadata-drift-gate",
             "xpz-wwp-import-order",
+            "xpz-delta-only-import-package",
         ]:
             with self.subTest(card_id=card_id):
                 self.assertIn(card_id, cards)
@@ -66,6 +67,7 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("bloco primario", cards["xpz-functional-block-review"]["query_terms"])
         self.assertIn("index-metadata", cards["xpz-metadata-drift-gate"]["query_terms"])
         self.assertIn("WorkWithPlus", cards["xpz-wwp-import-order"]["query_terms"])
+        self.assertIn("ImportKBInformation=false", cards["xpz-delta-only-import-package"]["query_terms"])
 
     def test_latest_remote_delta_cards_are_available(self) -> None:
         from utilities.genexus_knowledge import load_knowledge_manifest
@@ -260,7 +262,9 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
         self.assertIn("xpz-package-round-collision", payload["required_cards"])
         self.assertIn("xpz-functional-block-review", payload["required_cards"])
         self.assertIn("xpz-report-procedure-packaging-gate", payload["required_cards"])
+        self.assertIn("xpz-delta-only-import-package", payload["required_cards"])
         self.assertTrue(any("XML bem-formado" in guardrail for guardrail in payload["guardrails"]))
+        self.assertTrue(any("delta-only" in guardrail.lower() for guardrail in payload["guardrails"]))
         self.assertTrue(any("nao sobrescrever" in guardrail for guardrail in payload["guardrails"]))
         self.assertTrue(any("CDATA" in guardrail for guardrail in payload["guardrails"]))
 
@@ -514,6 +518,16 @@ class GenexusKnowledgeLayerTests(unittest.TestCase):
             "Test-XpzSetupAudit.ps1",
             (template_root / "Test-KbSetupAudit.example.ps1").read_text(encoding="utf-8-sig"),
         )
+        export_template = (template_root / "Invoke-GeneXusXpzExport.example.ps1").read_text(encoding="utf-8-sig")
+        import_template = (template_root / "Invoke-GeneXusXpzImport.example.ps1").read_text(encoding="utf-8-sig")
+        package_template = (template_root / "New-XpzImportPackage.example.ps1").read_text(encoding="utf-8-sig")
+        self.assertIn("ObjectList", export_template)
+        self.assertIn("ReferenceType=Minimal", export_template)
+        self.assertNotIn("ExportAll", export_template)
+        self.assertIn("IncludeItems", import_template)
+        self.assertIn("ImportKBInformation=false", import_template)
+        self.assertIn("delta-only", package_template)
+        self.assertIn("blocked_reason", package_template)
 
     def test_agents_guide_requires_genexus_knowledge_preflight(self) -> None:
         text = (ROOT / "AGENTS.md").read_text(encoding="utf-8-sig")

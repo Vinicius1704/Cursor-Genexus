@@ -19,6 +19,11 @@ param(
 
     [string] $UpdateFilePath,
 
+    [Parameter(Mandatory = $true)]
+    [string[]] $IncludeItems,
+
+    [string[]] $ExcludeItems = @(),
+
     [switch] $AutomaticBackup,
 
     [switch] $Execute
@@ -43,6 +48,10 @@ if ($work.Path.StartsWith("C:\Program Files (x86)", [System.StringComparison]::O
     throw "WorkingDirectory must not be under Program Files (x86)."
 }
 
+if (-not $IncludeItems -or $IncludeItems.Count -eq 0) {
+    throw "Delta-only import preview requires IncludeItems for created or changed objects."
+}
+
 Write-Output "PREVIEW_ONLY"
 Write-Output "Would open KB: $($kb.Path)"
 Write-Output "Would import XPZ: $($xpz.Path)"
@@ -51,6 +60,10 @@ Write-Output "Would use GeneXusDir: $GeneXusDir"
 Write-Output "Would use MsBuildPath: $MsBuildPath"
 Write-Output "Would request UpdateFilePath: $UpdateFilePath"
 Write-Output "Would request AutomaticBackup: $([bool]$AutomaticBackup)"
+Write-Output "Would use ImportType=DifferentObject"
+Write-Output "Would use ImportKBInformation=false"
+Write-Output "Would use IncludeItems: $($IncludeItems -join ';')"
+Write-Output "Would use ExcludeItems: $($ExcludeItems -join ';')"
 
 if ($Execute) {
     throw "Template guard: real import requires explicit user approval, verified external backup, JSON logs, and task support checks."

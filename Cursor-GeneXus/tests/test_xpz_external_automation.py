@@ -38,6 +38,7 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
             msbuild_path=Path(r"C:\GeneXus\MSBuild.exe"),
             log_path=Path("artifacts/temporary/msbuild-import.json"),
             approval_token=APPROVAL_TOKEN,
+            include_items=["Procedure:ProcA"],
         )
 
         self.assertEqual(plan["kind"], "msbuild-import-export")
@@ -80,6 +81,7 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
             xpz_path=Path(r"C:\Packages\export.xpz"),
             msbuild_path=Path(r"C:\GeneXus\MSBuild.exe"),
             log_path=Path("artifacts/temporary/msbuild-export.json"),
+            object_list=["Procedure:ProcA"],
         )
 
         self.assertFalse(plan["approval"]["approved"])
@@ -143,6 +145,8 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
                     working_directory=temp_dir,
                     log_path=temp_dir / f"{operation}.json",
                     xpz_path=Path(r"C:\Packages\candidate.xpz"),
+                    object_list=["Procedure:ProcA"] if operation == "export" else [],
+                    include_items=["Procedure:ProcA"] if operation in {"import", "import-preview"} else [],
                 )
                 self.assertEqual(operation, payload["operation"])
                 self.assertFalse(payload["will_execute"])
@@ -171,6 +175,28 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
             self.assertIn("ParallelKb", payload["requested_context"]["ParallelKbRoot"])
             log_payload = json.loads((temp_dir / "export.json").read_text(encoding="utf-8"))
             self.assertEqual(["Theme:Legacy"], log_payload["requested_context"]["ExcludeItems"])
+
+    def test_msbuild_plan_blocks_broad_export_without_object_list(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_plan
+
+        with self.assertRaisesRegex(ValueError, "ObjectList"):
+            build_msbuild_plan(
+                operation="export",
+                kb_path=Path(r"C:\ExternalKb"),
+                xpz_path=Path(r"C:\Packages\export.xpz"),
+                log_path=Path("artifacts/temporary/msbuild-export.json"),
+            )
+
+    def test_msbuild_plan_blocks_import_without_explicit_inventory(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_plan
+
+        with self.assertRaisesRegex(ValueError, "IncludeItems"):
+            build_msbuild_plan(
+                operation="import-preview",
+                kb_path=Path(r"C:\ExternalKb"),
+                xpz_path=Path(r"C:\Packages\candidate.xpz"),
+                log_path=Path("artifacts/temporary/msbuild-import-preview.json"),
+            )
 
     def test_msbuild_exit_code_catalog_classifies_known_codes(self) -> None:
         from utilities.xpz_external_automation import classify_msbuild_exit_code
@@ -211,6 +237,7 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
                     approval_token=APPROVAL_TOKEN,
                     msbuild_path=Path(sys.executable),
                     genexus_dir=temp_dir,
+                    include_items=["Procedure:ProcA"],
                 )
 
     def test_msbuild_run_execute_uses_runner_and_writes_json_log(self) -> None:
@@ -274,9 +301,52 @@ class XpzExternalAutomationPlanTests(unittest.TestCase):
                 fix=False,
                 allow_reorg=False,
                 property_name="Name",
+                object_list=["Procedure:ProcA"] if operation == "export" else [],
+                include_items=["Procedure:ProcA"] if operation in {"import", "import-preview"} else [],
             )
             self.assertIn(expected, project, msg=operation)
             self.assertIn("CloseKnowledgeBase", project, msg=operation)
+
+    def test_generated_msbuild_imports_are_delta_only(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_project_text
+
+        project = build_msbuild_project_text(
+            operation="import",
+            kb_path=Path(r"C:\ExternalKb"),
+            geneXus_dir=Path(r"C:\Program Files (x86)\GeneXus\GeneXus18"),
+            xpz_path=Path(r"C:\Packages\candidate.xpz"),
+            fix=False,
+            allow_reorg=False,
+            property_name="Name",
+            include_items=["Procedure:ProcA", "Transaction:TrnA"],
+            exclude_items=["Theme:Legacy"],
+        )
+
+        self.assertIn('ImportKBInformation="false"', project)
+        self.assertIn('ImportType="DifferentObject"', project)
+        self.assertIn('IncludeItems="$(IncludeItems)"', project)
+        self.assertIn('ExcludeItems="$(ExcludeItems)"', project)
+        self.assertNotIn('ImportType="AllObjects"', project)
+
+    def test_generated_msbuild_export_is_delta_only(self) -> None:
+        from utilities.xpz_external_automation import build_msbuild_project_text
+
+        project = build_msbuild_project_text(
+            operation="export",
+            kb_path=Path(r"C:\ExternalKb"),
+            geneXus_dir=Path(r"C:\Program Files (x86)\GeneXus\GeneXus18"),
+            xpz_path=Path(r"C:\Packages\candidate.xpz"),
+            fix=False,
+            allow_reorg=False,
+            property_name="Name",
+            object_list=["Procedure:ProcA", "Transaction:TrnA"],
+        )
+
+        self.assertIn('Objects="$(ObjectList)"', project)
+        self.assertIn('DependencyType="ReferencesTo"', project)
+        self.assertIn('ReferenceType="Minimal"', project)
+        self.assertIn('ExportKBInfo="false"', project)
+        self.assertNotIn('ExportAll="true"', project)
 
 
 if __name__ == "__main__":

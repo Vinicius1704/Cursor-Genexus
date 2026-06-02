@@ -102,6 +102,60 @@
       "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-conservative-builder.md"
     },
     {
+      "card_id": "xpz-delta-only-import-package",
+      "title": "XPZ Delta-Only Import Package",
+      "summary": "Build XPZ import packages as explicit deltas with only created or materially changed objects plus minimum dependencies.",
+      "topics": [
+        "xpz",
+        "package",
+        "delta"
+      ],
+      "source_paths": [
+        "xpz-builder/SKILL.md",
+        "scripts/New-XpzImportPackage.ps1"
+      ],
+      "skills": [
+        "genexus-xpz-builder",
+        "genexus-xpz-msbuild-import-export"
+      ],
+      "query_terms": [
+        "delta-only",
+        "ObjectList",
+        "IncludeItems",
+        "ImportKBInformation=false",
+        "ReferenceType=Minimal",
+        "KnowledgeBase",
+        "Version",
+        "Environment",
+        "Attributes globais",
+        "ExportAll"
+      ],
+      "guardrails": [
+        "pacote XPZ deve ser delta-only",
+        "nao incluir KnowledgeBase, Version, Environment, Attributes globais ou objetos inalterados",
+        "export MSBuild deve ter ObjectList explicito e ReferenceType=Minimal",
+        "import MSBuild deve ter IncludeItems ou ObjectList e ImportKBInformation=false",
+        "preview/dry-run nao prova importacao, specify, build ou runtime"
+      ],
+      "agent_actions": [
+        "declarar inventario de objetos criados ou alterados",
+        "bloquear pacote se o inventario estiver vazio ou amplo demais",
+        "revisar XPZ candidato procurando metadata global indevida",
+        "planejar import-preview antes de import real"
+      ],
+      "portal_refs": [
+        "documentation/genexus-portal/v10-xpz-platform-track/11-source-sanity-package-and-drift-gates.md",
+        "documentation/genexus-portal/v10-xpz-platform-track/02-conservative-build-and-sync.md"
+      ],
+      "confidence": "confirmed",
+      "card_type": "concept",
+      "frameworks": [
+        "genexus"
+      ],
+      "kb_scope": "xpz",
+      "card_path": "documentation/genexus-knowledge/cards/concepts/xpz-delta-only-import-package.md"
+    },
+    {
       "card_id": "xpz-daemon-automation",
       "title": "XPZ Daemon Automation",
       "summary": "Automate XPZ watch or scheduler flows only after the manual flow, gate and rollback path are clear.",

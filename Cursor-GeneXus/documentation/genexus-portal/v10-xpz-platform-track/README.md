@@ -22,6 +22,8 @@ relacionados:
   - 09-history-and-traceability.md
   - 10-agent-knowledge-preflight.md
   - 11-source-sanity-package-and-drift-gates.md
+  - 12-export-task-labels-and-package-inventory.md
+  - 13-pre-push-review.md
   - ../../guides/estado-operacional-atual-do-projeto.md
   - ../../guides/kb-intelligence-local-playbook.md
   - ../../guides/xpz-end-to-end-operational-playbook.md
@@ -65,7 +67,7 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - plano, dry-run e execucao gated de MSBuild/headless com token, paths explicitos, working directory seguro e logs JSON
 - build/specify/generate pos-import como fluxo gated, com backup, gate de reorg, watcher, runtime freshness e KB consistency
 - automacao recorrente apenas depois de gate e aprovacao explicita
-- Source sanity, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, wrapper inventory, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
+- Source sanity, pacote delta-only, colisao deterministica de pacote, `Procedure` de relatorio, metadata wrapper, setup audit, wrapper inventory, WorkWithWeb CDATA, UCW `gxControlType`, transaction coherence e drift de metadados antes de empacotar, auditar setup ou consultar indice amplo
 
 ## Skills da trilha
 
@@ -93,6 +95,8 @@ Para uma frente XPZ completa, a fonte operacional e o [XPZ End-to-End Operationa
 - [Historico e rastreabilidade](09-history-and-traceability.md)
 - [Preflight agentico da Knowledge Layer](10-agent-knowledge-preflight.md)
 - [Source sanity, pacotes e drift](11-source-sanity-package-and-drift-gates.md)
+- [Export task labels e inventario de pacote](12-export-task-labels-and-package-inventory.md)
+- [Revisao pre-push](13-pre-push-review.md)
 - [Estado Operacional Atual do Projeto](../../guides/estado-operacional-atual-do-projeto.md)
 - [KB Intelligence Local Playbook](../../guides/kb-intelligence-local-playbook.md)
 - [XPZ End-to-End Operational Playbook](../../guides/xpz-end-to-end-operational-playbook.md)

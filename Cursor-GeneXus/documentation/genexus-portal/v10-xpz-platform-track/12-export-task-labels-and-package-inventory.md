@@ -29,10 +29,30 @@ A rodada `b00e213` adiciona a superficie curada de `exportTaskLabel`, inventario
 - tratar `exportTaskLabel` como contrato de rastreabilidade do pacote;
 - resolver alias `WorkWith` para `WorkWithForWeb` quando o inventario real confirmar esse tipo;
 - exigir inventario do pacote antes de declarar cobertura de importacao;
+- cruzar `exportTaskLabel`, `ObjectList`, `IncludeItems` e XML candidato antes de gerar XPZ;
 - manter historico `export-task-label-matrix-*` apenas como fonte resumida de aprendizado.
+
+## Contrato Delta-Only
+
+O inventario de pacote deve representar o delta real da frente:
+
+- objetos criados;
+- objetos materialmente alterados;
+- dependencias minimas desses objetos.
+
+Nao entram por default:
+
+- propriedades globais de `KnowledgeBase`;
+- `Source/Version` ou `Source/Environment`;
+- catalogo global `Attributes`;
+- objetos inalterados;
+- Dependencies herdadas da referencia sem uso pelo delta.
+
+Para export MSBuild, `ObjectList` e obrigatorio e `ReferenceType=Minimal` e o padrao local. Para import MSBuild, `IncludeItems` ou `ObjectList` e obrigatorio e `ImportKBInformation=false` e o padrao local.
 
 ## Bloqueios
 
 - nao copiar XPZ ou JSON bruto de KB externa;
 - nao declarar que o pacote importa no GeneXus sem validacao externa;
 - nao aceitar divergencia entre label, ObjectList e inventario.
+- nao aceitar pacote cujo inventario esteja vazio, amplo demais ou contaminado por metadata global.

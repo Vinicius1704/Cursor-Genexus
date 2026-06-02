@@ -54,7 +54,8 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 7. Para UCW, catalogue `gxControlType`, SDT e propriedades confirmadas, sem extrapolar de outro controle.
 8. Para Transaction, leia `Structure`, `Rules`, `Events` e Business Component como conjunto de coerencia.
 9. Separe evidencia confirmada de inferencia: GUID presente e confirmado nao e igual a compatibilidade de importacao.
-10. Liste riscos como header parcial, Dependencies ausentes, CDATA quebrado ou escapado indevidamente, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
+10. Quando a leitura preparar um pacote de importacao, classifique `KnowledgeBase`, `Source/Version`, `Source/Environment` e `Attributes` globais como metadata de contexto, nao como conteudo a copiar para o delta.
+11. Liste riscos como pacote amplo demais, header parcial, Dependencies ausentes, CDATA quebrado ou escapado indevidamente, variaveis faltantes, Source com gate pendente ou objetos sem mapeamento.
 
 ## Guardrails
 
@@ -62,6 +63,7 @@ Ler XPZ ou XML exportado pelo GeneXus de forma estrutural, extraindo familias de
 - Nao inferir sucesso de importacao ou build a partir de XML bem formado.
 - Nao inventar significado de GUID quando ele nao esta mapeado em `Dependencies`.
 - Nao persistir inventarios reais de KB ou de terceiros em areas versionadas.
+- Nao recomendar copia de `KnowledgeBase`, `Version`, `Environment` ou `Attributes` globais para pacote delta-only.
 - Nao transformar warning de SourceSanity em aprovacao automatica.
 - Nao tratar `CDATA` com entidades XML escapadas como Source literal valido quando o conteudo deveria permanecer codigo GeneXus cru.
 - Nao concluir em escopo maior que o bloco funcional sustentado pela evidencia.

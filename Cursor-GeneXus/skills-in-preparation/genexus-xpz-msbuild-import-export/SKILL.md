@@ -54,14 +54,16 @@ Orientar importacao e exportacao XPZ via MSBuild ou modo headless como fluxo con
 1. Rode probe/dry-run para localizar ferramentas e validar comando sem abrir ou alterar KB.
 2. Gere plano local com `python utilities/xpz_external_automation.py msbuild-plan --operation probe|import-preview|import|export ...`.
 3. Para dry-run executavel, use `python utilities/xpz_external_automation.py msbuild-run --operation OP --kb-path PATH --working-directory PATH --log-path PATH ...` sem `--execute`; o resultado deve manter `will_execute: false`.
-4. Para execucao real, exigir `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--kb-path`, `--working-directory`, `--log-path`, `--xpz-path` quando aplicavel e log sob `artifacts/temporary` quando estiver dentro do repo.
-5. Em `import`, exigir `--backup-confirmed`; em qualquer fix/reorg, exigir a flag especifica e evidencia de backup.
-6. Capture logs JSON completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
-7. Quando houver `ObjectList`, `IncludeItems`, `ExcludeItems`, `IndexPath` ou `ParallelKbRoot`, registre esses campos como `requested_context` do plano; eles nao substituem inventario real.
-8. Classifique exit codes com `documentation/references/msbuild-exit-codes.catalog.json` antes de decidir retry, abort ou validacao externa.
-9. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
-10. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
-11. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
+4. Para `export`, exigir `--object-list` com os objetos criados ou alterados; export amplo fica bloqueado. O projeto gerado deve usar `Objects="$(ObjectList)"`, `DependencyType="ReferencesTo"`, `ReferenceType="Minimal"` e `ExportKBInfo="false"`.
+5. Para `import-preview` ou `import`, exigir `--include-item` ou `--object-list` como inventario esperado; o projeto gerado deve usar `ImportType="DifferentObject"`, `ImportKBInformation="false"`, `IncludeItems="$(IncludeItems)"` e `ExcludeItems="$(ExcludeItems)"`.
+6. Para execucao real, exigir `--execute --approval-token I_ACCEPT_EXTERNAL_GENEXUS_EXECUTION`, `--kb-path`, `--working-directory`, `--log-path`, `--xpz-path` quando aplicavel e log sob `artifacts/temporary` quando estiver dentro do repo.
+7. Em `import`, exigir `--backup-confirmed`; em qualquer fix/reorg, exigir a flag especifica e evidencia de backup.
+8. Capture logs JSON completos fora da superficie versionada e separe erro de ferramenta, erro de XPZ e erro da KB.
+9. Registre `ObjectList`, `IncludeItems`, `ExcludeItems`, `IndexPath` ou `ParallelKbRoot` como `requested_context` do plano; eles nao substituem inventario real, mas uma lista vazia bloqueia pacote delta-only.
+10. Classifique exit codes com `documentation/references/msbuild-exit-codes.catalog.json` antes de decidir retry, abort ou validacao externa.
+11. Quando houver WorkWithPlus, separar base, aplicacao/pattern e instancias/custom em fases controladas.
+12. Encaminhe qualquer pacote gerado para leitura e validacao antes de uso posterior.
+13. Se o export gerar entrada para KB Intelligence, entregar para `genexus-xpz-sync` e `genexus_kb_intelligence.py build`; MSBuild nao substitui o motor local de indice.
 
 ## Relationship with local KB Intelligence
 
@@ -79,6 +81,9 @@ Use logs MSBuild como evidencia de ferramenta. Use `index-metadata` como evidenc
 - O workspace nunca executa por default; dry-run e o estado normal.
 - Execucao real dentro do ambiente local so passa por `msbuild-run --execute` com token, paths explicitos, working directory seguro, log JSON e gates aplicaveis.
 - Nao executar importacao real sem approval explicito, backup externo e revisao humana.
+- Nao exportar sem `ObjectList`; export amplo e fora do contrato da trilha XPZ.
+- Nao importar com `ImportKBInformation=true`; propriedades globais de KB/Version/Environment nao pertencem a pacote delta.
+- Nao tratar `AllObjects` como import seguro; o default local e `DifferentObject` com `IncludeItems`/`ObjectList`.
 - Nao embutir caminhos privados em scripts versionados.
 - Nao afirmar sucesso se ha apenas log de comando iniciado; confirme resultado final.
 - Nao misturar estrutura base WorkWithPlus com instancia de pattern no mesmo raciocinio de importacao.

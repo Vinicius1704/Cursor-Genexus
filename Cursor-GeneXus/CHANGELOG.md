@@ -8,6 +8,8 @@
 - expande o README externo como porta de entrada para a raiz interna `Cursor-GeneXus/`
 - conecta o novo guia aos indices, ao estado operacional e ao guia de agentes
 - corrige o composer XPZ para gerar pacote delta-only, sem copiar `KnowledgeBase`, `Version`/`Environment`, `Attributes` globais ou Dependencies antigas da referencia
+- detalha o contrato XPZ delta-only em documentacao, skills, scripts PowerShell, cards e Knowledge Layer
+- bloqueia planos MSBuild de export sem `ObjectList` e import sem `IncludeItems`/`ObjectList`, mantendo `ImportKBInformation=false` e `ReferenceType=Minimal`
 
 ## 2026-04-29
 

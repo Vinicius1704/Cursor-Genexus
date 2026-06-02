@@ -72,10 +72,12 @@ Fornecer um catalogo de erros de compilacao GeneXus, padroes de validacao pre-bu
 Antes de importar um XPZ, verificar:
 
 1. **Header valido**: MajorVersion, MinorVersion, Build presentes
-2. **Variaveis declaradas**: toda variavel usada no Source tem `<Variable>` correspondente
-3. **Nomes de objetos**: chamadas `.Call()` referenciam objetos que existem na KB destino
-4. **CDATA intacto**: Source blocks usam `<![CDATA[...]]>` 
-5. **Dependencies completas**: todos os GUIDs de tipo de objeto e parte estao mapeados
+2. **Escopo delta-only**: pacote contem somente objetos novos/alterados e dependencias minimas
+3. **Metadata global ausente**: pacote de importacao nao traz `KnowledgeBase`, `Version`, `Environment` nem catalogo global `Attributes`
+4. **Variaveis declaradas**: toda variavel usada no Source tem `<Variable>` correspondente
+5. **Nomes de objetos**: chamadas `.Call()` referenciam objetos que existem na KB destino
+6. **CDATA intacto**: Source blocks usam `<![CDATA[...]]>`
+7. **Dependencies completas**: todos os GUIDs de tipo de objeto e parte usados no delta estao mapeados
 
 ## Diagnostic Workflow
 
@@ -129,6 +131,7 @@ python utilities/genexus_platform.py validate antes.xpz depois.xpz
 - Errors (src) bloqueiam build e devem ser corrigidos
 - Erros pre-existentes na KB podem ser disparados ao reimportar um objeto
 - Nunca ignorar spc0047 -- pode causar truncamento de dados ou calculo errado
+- Nunca importar XPZ amplo por comodidade; excesso de metadata ou atributos globais pode causar conflito de import/build
 
 ## Outputs
 

@@ -17,9 +17,8 @@ param(
 
     [string] $MsBuildPath,
 
+    [Parameter(Mandatory = $true)]
     [string] $ObjectList,
-
-    [switch] $ExportAll,
 
     [switch] $Execute
 )
@@ -38,8 +37,8 @@ if ($work.Path.StartsWith("C:\Program Files (x86)", [System.StringComparison]::O
     throw "WorkingDirectory must not be under Program Files (x86)."
 }
 
-if (-not $ObjectList -and -not $ExportAll) {
-    throw "Export preview requires ObjectList or ExportAll."
+if ([string]::IsNullOrWhiteSpace($ObjectList)) {
+    throw "Delta-only export preview requires ObjectList with the created or changed objects."
 }
 
 Write-Output "PREVIEW_ONLY"
@@ -49,7 +48,10 @@ Write-Output "Would use WorkingDirectory: $($work.Path)"
 Write-Output "Would use GeneXusDir: $GeneXusDir"
 Write-Output "Would use MsBuildPath: $MsBuildPath"
 Write-Output "Would export ObjectList: $ObjectList"
-Write-Output "Would export all: $([bool]$ExportAll)"
+Write-Output "Would use DependencyType=ReferencesTo"
+Write-Output "Would use ReferenceType=Minimal"
+Write-Output "Would use ExportKBInfo=false"
+Write-Output "Broad KB export is outside this template."
 
 if ($Execute) {
     throw "Template guard: review, add JSON logging, backup policy, and explicit MSBuild task support checks before enabling execution."

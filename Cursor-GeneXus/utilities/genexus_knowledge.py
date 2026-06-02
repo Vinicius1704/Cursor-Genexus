@@ -438,7 +438,7 @@ PROFILE_RULES = {
     },
     "msbuild": {
         "tokens": {"msbuild", "headless", "importar", "exportar"},
-        "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-wwp-import-order"],
+        "required_cards": ["xpz-msbuild-headless", "xpz-header-structure", "xpz-delta-only-import-package", "xpz-wwp-import-order"],
         "recommended_skills": ["genexus-xpz-workflow", "genexus-xpz-msbuild-import-export", "genexus-validation-and-gxtest"],
         "risks": ["MSBuild/headless e fluxo externo gated; dry-run e padrao, execucao real exige approval token, backup quando aplicavel e logs JSON completos."],
         "confidence": "controlled_external",
@@ -491,6 +491,7 @@ PROFILE_RULES = {
         "required_cards": [
             "xpz-header-structure",
             "xpz-conservative-builder",
+            "xpz-delta-only-import-package",
             "xpz-object-families-risk",
             "xpz-functional-block-review",
             "xpz-source-sanity-gate",
@@ -560,6 +561,9 @@ def augment_required_cards(required_cards: list[str], task: str) -> list[str]:
         add("xpz-transaction-coherence")
     if any(term in lower for term in ["import_file", "import file", "envelope"]):
         add("xpz-import-envelope")
+        add("xpz-delta-only-import-package")
+    if any(term in lower for term in ["objectlist", "includeitems", "importkbinformation", "exportall", "delta-only"]):
+        add("xpz-delta-only-import-package")
     if any(term in lower for term in ["wrapper inventory", "inventario de wrapper", "inventariar wrapper"]):
         add("xpz-wrapper-inventory")
     return augmented
